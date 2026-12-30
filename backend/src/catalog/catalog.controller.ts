@@ -5,6 +5,7 @@ import { NeedAny } from '../auth/guard';
 import { fail } from '../common/errors';
 import { OTHER_TEMPLATES } from './restaurant-seed';
 import { RESTAURANT_CATEGORIES, RESTAURANT_ITEMS, RESTAURANT_OPTIONS, RESTAURANT_RAW, RESTAURANT_RECIPES } from './catalog-data';
+import { catalogNeedsReview } from './needs-review';
 
 /**
  * قائمة أصناف جاهزة: بتتحمّل مرة واحدة على النشاط، وكل صنف فيها قابل للتعديل والحذف.
@@ -22,6 +23,9 @@ export class CatalogController {
   }
 
   /** تحميل القائمة. `activityId` اختياري: تحميلها على نشاط معيّن وقت إنشائه. */
+  /** «أسعار وبيانات تحتاج تأكيد»: كل رقم في القائمة الافتراضية مش من ملف أحمد. بيقرا من ملف القائمة نفسه. */
+  @NeedAny('items_edit', 'settings', 'reports') @Get('needs-review') needsReview() { return catalogNeedsReview(); }
+
   @NeedAny('items_edit', 'settings') @Post('seed') seed(@Body() b: any) {
     const template = String(b?.template ?? 'RESTAURANT').toUpperCase();
     const id = Number(b?.activityId) > 0 ? Number(b.activityId) : 0;

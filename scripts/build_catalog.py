@@ -228,7 +228,7 @@ T.append(' */')
 T.append('')
 T.append("export interface SeedRaw { name: string; unit: string; weight: boolean; costPiasters: number; category: string; packBase: number; openingStock: number }")
 T.append("export interface SeedItem { name: string; pricePiasters: number; costPiasters: number; category: string; station: 'KITCHEN' | 'DRINKS' | 'NONE'; kind?: 'SOLD' | 'PLAY_TICKET' }")
-T.append("export interface SeedRecipe { item: string; parts: { component: string; qtyPerUnit: number; wastePct: number; wastePrepPct: number; wasteCookPct: number }[] }")
+T.append("export interface SeedRecipe { item: string; parts: { component: string; qtyPerUnit: number; wastePct: number; wastePrepPct: number; wasteCookPct: number; basis: 'R' | 'C' | 'D' | 'N' }[] }")
 T.append("export interface SeedOptionGroup { item: string; group: string; name: string; required: boolean; multiple: boolean; options: { name: string; priceDeltaPiasters: number; isDefault: boolean }[] }")
 T.append('')
 T.append(f'export const RESTAURANT_CATEGORIES = [{", ".join(q(c) for c in CATEGORIES)}];')
@@ -251,10 +251,10 @@ T.append('export const RESTAURANT_RECIPES: SeedRecipe[] = [')
 for it in ITEMS:
     if not it['components']:
         continue
-    parts = ', '.join("{{ component: {}, qtyPerUnit: {:g}, wastePct: {}, wastePrepPct: {}, wasteCookPct: {} }}".format(
+    parts = ', '.join("{{ component: {}, qtyPerUnit: {:g}, wastePct: {}, wastePrepPct: {}, wasteCookPct: {}, basis: {} }}".format(
         q(c['material']), c['qty'],
         round((1 + c['wastePrepPct'] / 100) * (1 + c['wasteCookPct'] / 100) * 100 - 100),
-        c['wastePrepPct'], c['wasteCookPct']) for c in it['components'])
+        c['wastePrepPct'], c['wasteCookPct'], q(c['code'])) for c in it['components'])
     T.append(f"  {{ item: {q(it['name'])}, parts: [{parts}] }},")
 T.append('];')
 T.append('')
