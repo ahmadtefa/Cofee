@@ -35,12 +35,16 @@ export class VarianceService {
     });
     const soldUnits = new Map<number, number>();
     for (const l of soldLines) soldUnits.set(l.itemId, (soldUnits.get(l.itemId) ?? 0) + l.qty);
-    const recipes = await this.db.recipeComponent.findMany({ select: { itemId: true, componentId: true, qtyPerUnit: true, wastePct: true } });
+    const recipes = await this.db.recipeComponent.findMany({ select: { itemId: true, componentId: true, qtyPerUnit: true, wastePct: true, wastePrepPct: true, wasteCookPct: true } });
     const allowance = new Map<number, number>();
     for (const r of recipes) {
       const units = soldUnits.get(r.itemId) ?? 0;
       if (!units) continue;
-      allowance.set(r.componentId, (allowance.get(r.componentId) ?? 0) + Math.round((r.qtyPerUnit * units * r.wastePct) / 100));
+      // الفقد المركّب: تجهيز ثم طهي (١+تجهيز)×(١+طهي) − ١، ولو الحقلين مش مستخدمين بنرجع للسماحية الكلية
+      const combined = (r.wastePrepPct || r.wasteCookPct)
+        ? Math.round(((1 + r.wastePrepPct / 100) * (1 + r.wasteCookPct / 100) - 1) * 100)
+        : r.wastePct;
+      allowance.set(r.componentId, (allowance.get(r.componentId) ?? 0) + Math.round((r.qtyPerUnit * units * combined) / 100));
     }
     // المعدود: آخر جرد مُرحَّل جوّه الفترة
     const take = await this.db.stocktake.findFirst({ where: { status: 'POSTED', postedAt: { gte: from, lt: to } }, orderBy: [{ postedAt: 'desc' }, { id: 'desc' }], include: { lines: true } });

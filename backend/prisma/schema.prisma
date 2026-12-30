@@ -1102,8 +1102,12 @@ model RecipeComponent {
   componentId Int
   component   Item     @relation("RecipePart", fields: [activityId, componentId], references: [activityId, id])
   qtyPerUnit  Int
-  /// سماحية الهالك على المكوّن (٪). حسابية بس: بتفسّر جزء من فرق الجرد، ومش بتغيّر تكلفة الصنف ولا المخزون.
+  /// سماحية الهالك الكلية على المكوّن (٪). حسابية بس: بتفسّر جزء من فرق الجرد، ومش بتغيّر تكلفة الصنف ولا المخزون.
   wastePct    Int      @default(0)
+  /// فقد التجهيز (تقشير/تنظيف) ٪ — منفصل عن فقد الطهي زي ما المراجعة بتطلب
+  wastePrepPct Int     @default(0)
+  /// فقد الطهي (تسوية/تبخير) ٪
+  wasteCookPct Int     @default(0)
 
   @@unique([activityId, itemId, componentId])
   @@unique([activityId, id])

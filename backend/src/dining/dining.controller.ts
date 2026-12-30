@@ -21,6 +21,10 @@ export class DiningController {
   @Need('sell') @Get('dining/tables') grid() { return this.d.grid(); }
   @NeedAny('settings', 'items_edit') @Post('dining/tables') addTable(@Body() b: any) { return this.d.saveTable(b ?? {}); }
   @NeedAny('settings', 'items_edit') @Put('dining/tables/:id') editTable(@Param('id', ParseIntPipe) id: number, @Body() b: any) { return this.d.saveTable({ ...(b ?? {}), id }); }
+  /** عدد ترابيزات القسم: زيادة بتولّد مرقمة بكود QR، ونقص بيوقف من الأعلى (واللي عليها حساب بتفضل). */
+  @NeedAny('settings', 'items_edit') @Post('dining/areas/:id/tables-count') count(@Param('id', ParseIntPipe) id: number, @Body() b: any) {
+    return this.d.setAreaCount(id, Number(b?.count), b?.numbering === 'VENUE' ? 'VENUE' : 'AREA');
+  }
   @NeedAny('settings', 'items_edit') @Delete('dining/tables/:id') delTable(@Param('id', ParseIntPipe) id: number) { return this.d.deleteTable(id); }
   @NeedAny('settings', 'items_edit') @Post('dining/tables/:id/token') rotate(@Param('id', ParseIntPipe) id: number) { return this.d.rotateToken(id); }
 

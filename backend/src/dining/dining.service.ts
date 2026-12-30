@@ -99,6 +99,42 @@ export class DiningService {
     if (other) fail(`في ترابيزة رقم ${number} بالفعل.`, 'اختار رقم تاني، أو عدّل الترابيزة الموجودة.');
   }
 
+  /**
+   * عدد ترابيزات القسم: زيادة = بتتولد مرقمة بكود QR، ونقص = بتتوقف من الأعلى.
+   * الترابيزة اللي عليها حساب مفتوح ما بتتمسحش — بتفضل زي ما هي (مش بتتوقف) لحد ما الحساب يقفل.
+   * الترقيم: متصل جوه القسم (افتراضي) أو متصل على المكان كله.
+   */
+  async setAreaCount(areaId: number, count: number, numbering: 'AREA' | 'VENUE' = 'AREA') {
+    const area = await this.db.diningArea.findFirst({ where: { id: areaId } });
+    if (!area) fail('القسم مش موجود.', 'اختار قسم من القايمة.');
+    if (!Number.isInteger(count) || count < 0 || count > 500) fail('عدد الترابيزات غير صحيح.', 'اكتب عدد من ٠ لـ٥٠٠.');
+    const active = await this.db.diningTable.findMany({ where: { areaId, active: true }, orderBy: { number: 'desc' } });
+    const open = new Set((await this.db.tableSession.findMany({ where: { status: 'OPEN', table: { areaId } }, select: { tableId: true } })).map(s => s.tableId));
+    let created = 0, stopped = 0;
+    const keptOpen: number[] = [];
+    if (count > active.length) {
+      const base = numbering === 'VENUE'
+        ? ((await this.db.diningTable.aggregate({ _max: { number: true } }))._max.number ?? 0)
+        : ((await this.db.diningTable.aggregate({ where: { areaId }, _max: { number: true } }))._max.number ?? 0);
+      for (let i = 1; i <= count - active.length; i++) {
+        const number = base + i;
+        // رقم مستخدم في قسم تاني (ترقيم المكان) أو في نفس القسم: نتخطاه
+        const taken = await this.db.diningTable.findFirst({ where: { number } });
+        if (taken) { await this.db.diningTable.update({ where: { id: taken.id }, data: { active: true, areaId } }); created++; continue; }
+        await this.db.diningTable.create({ data: { activityId: act(), areaId, number, token: randomBytes(12).toString('hex') } });
+        created++;
+      }
+    } else if (count < active.length) {
+      for (const t of active) {
+        if (active.length - stopped <= count) break;
+        if (open.has(t.id)) { keptOpen.push(t.number); continue; } // عليها حساب: بتفضل
+        await this.db.diningTable.update({ where: { id: t.id }, data: { active: false } });
+        stopped++;
+      }
+    }
+    return { area: area.name, count, created, stopped, keptOpen, tables: (await this.grid()).find(a => a.id === areaId)?.tables ?? [] };
+  }
+
   async deleteTable(id: number) {
     const open = await this.db.tableSession.count({ where: { tableId: id, status: 'OPEN' } });
     if (open) fail('الترابيزة عليها حساب مفتوح.', 'اقفل الحساب الأول وبعدين امسحها.');
@@ -354,7 +390,7 @@ export class DiningService {
   }
 
   /** حفظ وصفة الصنف كاملة (بتمسح القديمة وتكتب الجديدة في نفس المعاملة). */
-  async saveRecipe(itemId: number, parts: { componentId: number; qtyPerUnit: number; wastePct?: number }[]) {
+  async saveRecipe(itemId: number, parts: { componentId: number; qtyPerUnit: number; wastePct?: number; wastePrepPct?: number; wasteCookPct?: number }[]) {
     const item = await this.db.item.findFirst({ where: { id: itemId } });
     if (!item) fail('الصنف مش موجود.', 'اختار صنف من قائمة الأصناف.');
     if (item.kind === 'RAW') fail('المادة الخام مش بيتعملها وصفة.', 'الوصفة بتتعمل لصنف بيتباع.');
@@ -362,8 +398,9 @@ export class DiningService {
     for (const p of clean) {
       if (p.componentId === itemId) fail('الصنف مش ممكن يكون مكوّن لنفسه.', 'شيل السطر ده من الوصفة.');
       if (!Number.isInteger(p.qtyPerUnit) || p.qtyPerUnit <= 0) fail(`كمية المكوّن غير صحيحة في «${item.name}».`, 'اكتب كمية صحيحة أكبر من صفر (جرام للموزون، قطعة للقطعة).');
-      if (p.wastePct !== undefined && (!Number.isInteger(p.wastePct) || p.wastePct < 0 || p.wastePct > 100))
-        fail(`سماحية الهالك غير صحيحة في «${item.name}».`, 'اكتب نسبة من ٠ لـ١٠٠، أو سيبها صفر.');
+      for (const [label, v] of [['سماحية الهالك', p.wastePct], ['فقد التجهيز', p.wastePrepPct], ['فقد الطهي', p.wasteCookPct]] as const)
+        if (v !== undefined && (!Number.isInteger(v) || v < 0 || v > 100))
+          fail(`${label} غير صحيحة في «${item.name}».`, 'اكتب نسبة من ٠ لـ١٠٠، أو سيبها صفر.');
     }
     const ids = [...new Set(clean.map(p => p.componentId))];
     const components = await this.db.item.findMany({ where: { id: { in: ids } }, select: { id: true, name: true, kind: true, active: true } });
@@ -374,7 +411,8 @@ export class DiningService {
     if (clean.length && !ids.length) fail('الوصفة فاضية.', 'ضيف مكوّن واحد على الأقل، أو امسح الوصفة كلها.');
     return this.db.$transaction(async tx => {
       await tx.recipeComponent.deleteMany({ where: { itemId } });
-      for (const p of clean) await tx.recipeComponent.create({ data: { activityId: act(), itemId, componentId: p.componentId, qtyPerUnit: p.qtyPerUnit, wastePct: p.wastePct ?? 0 } });
+      for (const p of clean) await tx.recipeComponent.create({ data: { activityId: act(), itemId, componentId: p.componentId, qtyPerUnit: p.qtyPerUnit,
+        wastePct: p.wastePct ?? 0, wastePrepPct: p.wastePrepPct ?? 0, wasteCookPct: p.wasteCookPct ?? 0 } });
       return this.recipe(itemId);
     });
   }

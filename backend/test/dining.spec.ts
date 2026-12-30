@@ -535,4 +535,26 @@ describe('المطعم: ترابيزات وطلبات ومطبخ ووصفات و
     await request(h).post(`/dining/sessions/${sess!.id}/lines`).set(auth()).send({ lines: [{ itemId: juice.id, qty: 1 }] }).expect(201);
     await request(h).post(`/dining/sessions/${sess!.id}/cancel`).set(auth()).send({}).expect(201);
   });
+
+  it('عدد الترابيزات بيتحدد للقسم: زيادة بتولّد مرقمة، ونقص بيوقف اللي فوق ويسيب اللي عليها حساب', async () => {
+    const h = app.getHttpServer();
+    const area = (await request(h).post('/dining/areas').set(auth()).send({ name: 'التراس' })).body;
+    // ١٠ ترابيزات مرقمة جوه القسم
+    const made = (await request(h).post(`/dining/areas/${area.id}/tables-count`).set(auth()).send({ count: 10 })).body;
+    expect(made.created).toBe(10);
+    expect(made.tables.length).toBe(10);
+    expect(made.tables.every((t: any) => t.number > 0)).toBe(true);
+    // فتح حساب على أعلى ترابيزة، وبعدين تقليل العدد لـ٦
+    const top = made.tables.slice().sort((a: any, b: any) => b.number - a.number)[0];
+    const session = (await request(h).post(`/dining/tables/${top.id}/open`).set(auth()).send({})).body;
+    const shrunk = (await request(h).post(`/dining/areas/${area.id}/tables-count`).set(auth()).send({ count: 6 })).body;
+    expect(shrunk.tables.length).toBe(6);
+    expect(shrunk.keptOpen).toContain(top.number);
+    expect((await db.diningTable.findUnique({ where: { id: top.id } }))!.active).toBe(true);
+    // ترقيم على المكان كله: الأرقام بتكمل بعد آخر رقم في كل الأقسام
+    const venue = (await request(h).post(`/dining/areas/${area.id}/tables-count`).set(auth()).send({ count: 8, numbering: 'VENUE' })).body;
+    const numbers = venue.tables.map((t: any) => t.number);
+    expect(new Set(numbers).size).toBe(numbers.length);
+    await request(h).post(`/dining/sessions/${session.id}/cancel`).set(auth()).send({}).expect(201);
+  });
 });
