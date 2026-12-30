@@ -26,6 +26,9 @@ const OPEN = [/^\/auth\b/, /^\/setup\b/, /^\/ping\b/, /^\/activities\b/, /^\/lic
  */
 const OPEN_MENU = /^\/menu\/([A-Za-z0-9]{6,64})(\/|$)/;
 
+/** صفحة المنيو والكروت: بيفتحها متصفح العميل من غير حساب. الكروت محمية بمفتاح الشاشة، والنشاط بيتحدد منه. */
+const OPEN_PAGES = /^\/(m(\/[A-Za-z0-9]{6,64})?(\/app\.(js|css))?|cards(\/(app\.(js|css)|qr\.js))?)$/;
+
 const OPEN_DISPLAY_READ = /^\/(display(\/live|\/app\.css|\/app\.js)?|tv(\/[A-Za-z0-9]{1,12})?)$/;
 
 /**
@@ -49,6 +52,20 @@ export class ActivityInterceptor implements NestInterceptor {
           });
         }, e => sub.error(e));
       });
+    }
+    if (OPEN_PAGES.test(path.split('?')[0])) {
+      // صفحة الكروت محتاجة نشاط: بيتحدد من مفتاح الشاشة اللي في الرابط
+      const key = String(req.query?.k ?? '');
+      if (path.startsWith('/cards') && path !== '/cards/app.js' && path !== '/cards/app.css' && path !== '/cards/qr.js') {
+        return new Observable(sub => {
+          this.db.setting.findFirst({ where: { key: { startsWith: 'displayKey:' }, value: key } }).then(row => {
+            const id = row ? Number(row.key.split(':')[1]) : 0;
+            if (!id) return sub.error(new BadRequestException('رابط الكروت ده مش شغال. افتحه من البرنامج من جديد.'));
+            runInActivity(id, () => { next.handle().subscribe({ next: v => sub.next(v), error: e => sub.error(e), complete: () => sub.complete() }); });
+          }, e => sub.error(e));
+        });
+      }
+      return next.handle();
     }
     if (OPEN.some(r => r.test(path))) return next.handle();
     if (req.method === 'GET' && OPEN_DISPLAY_READ.test(path.split('?')[0])) return next.handle();

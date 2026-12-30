@@ -432,4 +432,30 @@ describe('المطعم: ترابيزات وطلبات ومطبخ ووصفات و
     expect(logged).toBeTruthy();
     await request(h).post(`/dining/sessions/${s.id}/cancel`).set(auth()).send({}).expect(201);
   });
+
+  it('صفحة منيو العميل بتفتح من الـQR، وكروت الترابيزات فيها QR الطلب وQR الواي فاي', async () => {
+    const h = app.getHttpServer();
+    const tok = (await db.diningTable.findUnique({ where: { id: table.id } }))!.token;
+    const page = await request(h).get(`/m/${tok}`);
+    expect(page.status).toBe(200);
+    expect(page.text).toContain('المنيو');
+    expect((await request(h).get('/m/app.js')).status).toBe(200);
+    expect((await request(h).get('/m/app.css')).status).toBe(200);
+    // الواي فاي: حفظ وقراءة
+    const saved = (await request(h).post('/dining/wifi').set(auth()).send({ ssid: 'Cafe-Guest', pass: 'pass1234', auth: 'WPA' })).body;
+    expect(saved.payload).toBe('WIFI:T:WPA;S:Cafe-Guest;P:pass1234;;');
+    expect((await request(h).get('/dining/wifi').set(auth())).body.ssid).toBe('Cafe-Guest');
+    // الكروت: محتاجة مفتاح الشاشة، وفيه QR للطلب وللواي فاي
+    const noKey = await request(h).get('/cards');
+    expect([400, 403]).toContain(noKey.status);
+    // مفتاح الشاشة (زي ما شاشة العرض بتعمله) هو اللي بيحمي صفحة الكروت
+    await db.setting.upsert({ where: { key: 'displayKey:1' }, create: { key: 'displayKey:1', value: 'cards-key-1' }, update: { value: 'cards-key-1' } });
+    const key = 'cards-key-1';
+    const cards = await request(h).get(`/cards?k=${key}`);
+    expect(cards.status).toBe(200);
+    expect(cards.text).toContain('data-cards');
+    expect(cards.text).toContain('Cafe-Guest');
+    expect(cards.text).toContain(`/m/${tok}`);
+    expect((await request(h).get('/cards/qr.js')).status).toBe(200);
+  });
 });
