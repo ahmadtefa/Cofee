@@ -1,4 +1,4 @@
-import { BadRequestException, CallHandler, ExecutionContext, Injectable, NestInterceptor } from '@nestjs/common';
+import { BadRequestException, CallHandler, ExecutionContext, Injectable, NestInterceptor, NotFoundException } from '@nestjs/common';
 import { Observable } from 'rxjs';
 import { runInActivity } from './activity-context';
 import { PrismaService } from '../prisma.service';
@@ -20,6 +20,12 @@ const OPEN = [/^\/auth\b/, /^\/setup\b/, /^\/ping\b/, /^\/activities\b/, /^\/lic
  * line the interceptor answers 400 before the redirect ever runs - the TV address would open a blank
  * JSON page on every device that has no account.
  */
+/**
+ * منيو العميل بالـQR: صفحة عامة، والنشاط بييجي من كود الترابيزة نفسه مش من هيدر.
+ * الكود هو اللي بيحدد النشاط، فكل قراءة وكتابة في الطلب ده بتتم في نشاط صاحب الترابيزة.
+ */
+const OPEN_MENU = /^\/menu\/([A-Za-z0-9]{6,64})(\/|$)/;
+
 const OPEN_DISPLAY_READ = /^\/(display(\/live|\/app\.css|\/app\.js)?|tv(\/[A-Za-z0-9]{1,12})?)$/;
 
 /**
@@ -33,6 +39,17 @@ export class ActivityInterceptor implements NestInterceptor {
   intercept(ctx: ExecutionContext, next: CallHandler): Observable<unknown> {
     const req = ctx.switchToHttp().getRequest();
     const path: string = req.path ?? req.url ?? '';
+    const menu = OPEN_MENU.exec(path.split('?')[0]);
+    if (menu) {
+      return new Observable(sub => {
+        this.db.diningTable.findFirst({ where: { token: menu[1], active: true }, select: { activityId: true } }).then(t => {
+          if (!t) return sub.error(new NotFoundException('المنيو ده مش شغال. امسح الكود اللي على الترابيزة تاني، أو اطلب من الكاشيير.'));
+          runInActivity(t.activityId, () => {
+            next.handle().subscribe({ next: v => sub.next(v), error: e => sub.error(e), complete: () => sub.complete() });
+          });
+        }, e => sub.error(e));
+      });
+    }
     if (OPEN.some(r => r.test(path))) return next.handle();
     if (req.method === 'GET' && OPEN_DISPLAY_READ.test(path.split('?')[0])) return next.handle();
     const raw = req.headers?.['x-activity'] ?? req.query?.activity;

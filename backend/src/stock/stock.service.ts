@@ -13,7 +13,7 @@ export class StockService {
 
   /** Single place that changes stock. Never lets stock go below zero. */
   async move(tx: Prisma.TransactionClient, itemId: number, type: 'RECEIVE'|'SALE'|'RETURN'|'ADJUST'|'WRITE_OFF'|'PURCHASE'|'PURCHASE_RETURN',
-             qty: number, userId: number, note?: string, refSaleId?: number) {
+             qty: number, userId: number, note?: string, refSaleId?: number, refOrderLineId?: number) {
     if (!Number.isInteger(qty) || qty === 0) fail('الكمية غير صحيحة.', 'اكتب عدد صحيح غير صفر.');
     if (qty < 0) {
       const r = await tx.item.updateMany({ where: { id: itemId, stock: { gte: -qty } }, data: { stock: { increment: qty } } });
@@ -29,7 +29,7 @@ export class StockService {
     } else {
       await tx.item.update({ where: { id: itemId }, data: { stock: { increment: qty } } });
     }
-    await tx.stockMove.create({ data: { activityId: act(),  itemId, type, qty, note, refSaleId, userId } });
+    await tx.stockMove.create({ data: { activityId: act(),  itemId, type, qty, note, refSaleId, refOrderLineId, userId } });
     if (qty < 0 && (type === 'SALE' || type === 'WRITE_OFF')) await this.consumeBatches(tx, itemId, -qty);
     if (qty < 0) {
       // reorder alert: opens once when the item reaches its minimum and stays until a purchase covers it or someone dismisses it

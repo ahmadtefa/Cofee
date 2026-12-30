@@ -17,6 +17,9 @@ import { marginSettings } from '../common/reprice';
 // A cashier must never receive cost, so the till gets this one flag instead of the number behind it.
 const withV = (i: any) => { const { image, ...rest } = i; return { ...rest, imageV: image ? image.updatedAt.getTime() : null, noReceiptOrValue: (i.costPiasters ?? 0) === 0 }; };
 const IMG = { select: { updatedAt: true } };
+// المطعم: محطة الطلب (مطبخ / مشروبات / لا شيء) ونوع الصنف (يباع / مادة خام / تذكرة لعب)
+const stationOf = (v: any) => (v === 'KITCHEN' || v === 'DRINKS' ? v : 'NONE');
+const kindOf = (v: any) => (v === 'RAW' || v === 'PLAY_TICKET' ? v : 'SOLD');
 const UNITS = { select: { id: true, name: true, factor: true, pricePiasters: true, barcode: true }, orderBy: { factor: 'asc' as const } };
 
 @Controller('items')
@@ -296,7 +299,8 @@ export class ItemsController {
       costPiasters: b.costPiasters ?? 0, pricePiasters: b.pricePiasters, wholesalePricePiasters: this.wholesale(b.wholesalePricePiasters),
       minStock: b.minStock ?? 0, hasExpiry: b.hasExpiry === true, shelf: this.shelf(b.shelf), scaleCode, supplierId: supplierId ?? null,
       marginSalePct: this.marginPct(b.marginSalePct) ?? null, marginWholesalePct: this.marginPct(b.marginWholesalePct) ?? null,
-      marginInstMonthlyPct: this.marginPct(b.marginInstMonthlyPct) ?? null, priceSource: this.priceSource(b.priceSource) ?? 'MANUAL' } });
+      marginInstMonthlyPct: this.marginPct(b.marginInstMonthlyPct) ?? null, priceSource: this.priceSource(b.priceSource) ?? 'MANUAL',
+      station: stationOf(b.station), kind: kindOf(b.kind) } });
   }
   /**
    * The code printed on a label. An item that already has a barcode keeps it untouched, so every label already
@@ -356,7 +360,8 @@ export class ItemsController {
       costPiasters: b.costPiasters, pricePiasters: b.pricePiasters, wholesalePricePiasters: this.wholesale(b.wholesalePricePiasters),
       minStock: b.minStock, active: b.active, ...(b.hasExpiry === undefined ? {} : { hasExpiry: b.hasExpiry === true }), shelf: this.shelf(b.shelf), scaleCode, supplierId,
       marginSalePct: this.marginPct(b.marginSalePct), marginWholesalePct: this.marginPct(b.marginWholesalePct), marginInstMonthlyPct: this.marginPct(b.marginInstMonthlyPct),
-      priceSource: this.priceSource(b.priceSource) } });
+      priceSource: this.priceSource(b.priceSource),
+      ...(b.station === undefined ? {} : { station: stationOf(b.station) }), ...(b.kind === undefined ? {} : { kind: kindOf(b.kind) }) } });
     const parts: string[] = [];
     if (priceMoved) parts.push(`السعر من ${before!.pricePiasters / 100} لـ ${b.pricePiasters / 100}`);
     if (costMoved) parts.push(`التكلفة من ${before!.costPiasters / 100} لـ ${b.costPiasters / 100}`);

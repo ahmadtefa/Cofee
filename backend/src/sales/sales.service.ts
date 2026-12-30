@@ -13,6 +13,17 @@ import { businessDate, businessDayWindow } from '../kayan/kayan-map';
 import { KayanService } from '../kayan/kayan.service';
 import { schedule } from '../installments/installments.controller';
 import { PRICE_DEFAULTS, instalmentPrice, pctOf } from '../common/pricing';
+import { recipeCosts, recipeParts } from '../dining/recipe';
+
+/** خيارات داخلية لإنشاء فاتورة من غير واجهة: فاتورة ترابيزة مطعم. */
+export interface CreateOpts {
+  /** المخزون اتخصم قبل كده (وقت إرسال الطلب للمطبخ)، فالبيع ما يخصمش تاني. */
+  stockPosted?: boolean;
+  /** الأسعار جاية من سطور الطلب المحفوظة على السيرفر، مش من شاشة: ما فيش فحص «السعر اتغير». */
+  pricesFromServer?: boolean;
+  /** الترابيزة اللي الفاتورة اتقفلت منها. */
+  table?: { sessionId: number; tableNumber: number; area: string };
+}
 
 export interface ReturnInput {
   lines?: { saleLineId: number; qty: number }[];
@@ -42,7 +53,7 @@ export interface SaleInput {
 export class SalesService {
   constructor(private db: PrismaService, private stock: StockService, private auth: AuthService, private kayan: KayanService) {}
 
-  async create(userId: number, input: SaleInput) {
+  async create(userId: number, input: SaleInput, opts?: CreateOpts) {
     const key = typeof input.clientKey === 'string' && input.clientKey.length > 0 && input.clientKey.length <= 100 ? input.clientKey : undefined;
     // Retry after a dropped connection: the same key returns the sale that was already saved (never a second one).
     if (key) {
@@ -50,7 +61,7 @@ export class SalesService {
       if (prev && prev.userId === userId) return prev;
     }
     try {
-      return await this.createNew(userId, input, key);
+      return await this.createNew(userId, input, key, opts);
     } catch (e: any) {
       if (key && e?.code === 'P2002') { // two identical requests at once: the loser returns the winner's sale
         const prev = await this.db.sale.findUnique({ where: { activityId_clientKey: { activityId: act(), clientKey: key } }, include: { lines: true } });
@@ -60,7 +71,7 @@ export class SalesService {
     }
   }
 
-  private async createNew(userId: number, input: SaleInput, clientKey?: string) {
+  private async createNew(userId: number, input: SaleInput, clientKey?: string, opts?: CreateOpts) {
     if (!input.lines?.length) fail('الفاتورة فاضية.', 'أضف صنف واحد على الأقل.');
     const shift = await this.db.shift.findFirst({ where: { userId, closedAt: null } });
     if (!shift) fail('مفيش وردية مفتوحة.', 'افتح وردية بالضغط على «فتح وردية» وبعدين ابدأ البيع.');
@@ -91,7 +102,7 @@ export class SalesService {
       // The cashier screen sends the price it showed. If it changed since the scan, stop and tell the screen the new prices.
       // A line with an explicit override (price_edit permission) is exempt: its price comes from the override below.
       // An instalment line is exempt too: its price is not a list price the screen showed, it is computed below.
-      const changed = input.lines.flatMap(l => {
+      const changed = opts?.pricesFromServer ? [] : input.lines.flatMap(l => {
         const it = byId.get(l.itemId);
         const cur = unitOf(l)?.pricePiasters ?? it?.pricePiasters;
         return it && l.overridePricePiasters === undefined && l.priceList !== 'INSTALMENT' && l.unitPricePiasters !== undefined && l.unitPricePiasters !== cur
@@ -126,6 +137,8 @@ export class SalesService {
           if (row) fail(`الصنف ${row.name} موقوف، ومش هينفع يتباع.`, 'حذف الصنف من الفاتورة، أو تفعيله من شاشة الأصناف لو مسموح.');
         }
       }
+      // تكلفة الصنف المعمول بتتحسب من مكوناته (وصفة)، والباقي من تكلفته المسجلة
+      const recipeCost = await recipeCosts(tx, ids);
       const lines = input.lines.map(l => {
         const it = byId.get(l.itemId);
         if (!it) fail('صنف في الفاتورة مش موجود أو متوقف.', 'احذفه من الفاتورة وجرّب تاني.');
@@ -154,7 +167,7 @@ export class SalesService {
         const gross = lineAmount(it!.unitType, price, l.qty);
         if (ld < 0 || ld > gross) fail(`خصم «${it!.name}» غير صحيح.`, 'الخصم لازم يكون من صفر لحد سعر السطر.');
         subtotal += gross - ld; grossAll += gross; lineDiscAll += ld;
-        return { itemId: it!.id, qty: l.qty, unitPricePiasters: price, unitCostPiasters: it!.costPiasters * factor, unitName: u?.name ?? null, unitFactor: factor, lineDiscountPiasters: ld, unitType: it!.unitType,
+        return { itemId: it!.id, qty: l.qty, unitPricePiasters: price, unitCostPiasters: (recipeCost.get(it!.id) ?? it!.costPiasters) * factor, unitName: u?.name ?? null, unitFactor: factor, lineDiscountPiasters: ld, unitType: it!.unitType,
           listPricePiasters: overridden ? list : null, priceEditedById: overridden ? userId : null, priceList };
       });
       const discount = input.discountPiasters ?? 0;
@@ -211,6 +224,7 @@ export class SalesService {
       const sale = await tx.sale.create({ data: {
         activityId: act(), number: c[0].value, clientKey, loyaltyPhone, partyId: partyForSale, creditPiasters: credit, shiftId: shift!.id, userId, subtotalPiasters: subtotal, discountPiasters: discount,
         totalPiasters: total, cashPiasters: cash, cardPiasters: card, changePiasters: change, vatPct, vatPiasters, brandId: brand?.id ?? null,
+        tableSessionId: opts?.table?.sessionId ?? null, tableNumber: opts?.table?.tableNumber ?? null, tableArea: opts?.table?.area ?? null,
         lines: { create: lines.map(({ unitType, ...rest }) => rest) } }, include: { lines: true } });
       // التقسيط: نفس الباقي اللي اتسجل على العميل بيتقسم على أقساط بتاريخ أول قسط، كله في نفس المعاملة
       if (input.installments) {
@@ -223,13 +237,26 @@ export class SalesService {
         await tx.installmentPlan.create({ data: { activityId: act(), saleId: sale.id, partyId: partyForSale!, totalPiasters: credit,
           downPiasters: cash + card, count, every, firstDueAt: first, userId, installments: { create: schedule(credit, count, first, every) } } });
       }
-      for (const l of [...lines].sort((a, b) => a.itemId - b.itemId))
-        await this.stock.move(tx, l.itemId, 'SALE', -l.qty * l.unitFactor, userId, undefined, sale.id);
+      // فاتورة مطعم: المخزون اتخصم وقت إرسال الطلب للمطبخ، فمفيش خصم تاني هنا
+      if (!opts?.stockPosted) {
+        for (const l of [...lines].sort((a, b) => a.itemId - b.itemId)) {
+          const parts = await recipeParts(tx, l.itemId);
+          if (parts.length) {
+            // صنف معمول: مفيش رصيد للصنف نفسه، المواد الخام هي اللي بتتخصم
+            for (const p of parts) {
+              const qty = p.qtyPerUnit * l.qty * l.unitFactor;
+              if (qty !== 0) await this.stock.move(tx, p.componentId, 'SALE', -qty, userId, undefined, sale.id);
+            }
+          } else {
+            await this.stock.move(tx, l.itemId, 'SALE', -l.qty * l.unitFactor, userId, undefined, sale.id);
+          }
+        }
+      }
       if (loyaltyPhone) await this.countLoyalty(tx, loyaltyPhone, sale.id);
       if (overriddenLines.length) await audit(tx, { userId, action: 'price_override', ref: String(sale.number), detail: overriddenLines.join('، ') });
       // an item that was never received (or whose cost was never typed) sells at a cost of zero, so the profit on it
       // is unknown: the log keeps who sold it, when, which item and on which invoice
-      const blind = [...new Set(input.lines.map(l => l.itemId))].filter(x => (byId.get(x)?.costPiasters ?? 0) === 0);
+      const blind = [...new Set(input.lines.map(l => l.itemId))].filter(x => (recipeCost.get(x) ?? byId.get(x)?.costPiasters ?? 0) === 0);
       if (blind.length)
         await audit(tx, { userId, action: 'sale_zero_cost', ref: String(sale.number),
           detail: `بيع بتكلفة صفر: ${blind.map(x => `${byId.get(x)!.name} (${input.lines.filter(l => l.itemId === x).reduce((a, l) => a + l.qty, 0)})`).join('، ')}` });
