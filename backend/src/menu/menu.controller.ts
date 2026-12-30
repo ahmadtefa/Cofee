@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, Req } from '@nestjs/common';
 import { Public } from '../auth/guard';
 import { PrismaService } from '../prisma.service';
 import { DiningService } from '../dining/dining.service';
@@ -12,9 +12,30 @@ import { activityId as act } from '../common/activity-context';
  */
 @Controller()
 export class MenuController {
-  /** حد بسيط للطلبات: ٨ طلبات في الدقيقة للترابيزة الواحدة (منع العبث بالكود). */
+  /**
+   * حد بسيط للطلبات على الترابيزة الواحدة (منع العبث بالكود، مش منع العملاء).
+   * الافتراضي ٦٠ في الدقيقة وبيتظبط من الإعدادات (`menuRatePerMinute`)، والطلبات اللي جاية
+   * من شبكة المكان المحلية (١٠/١٧٢/١٩٢/١٢٧) مش بتتحسب: كل العملاء على نفس شبكة الواي فاي،
+   * فحد بالـIP كان هيمنعهم كلهم. الرقم بيتحسب لكل ترابيزة، مش لكل IP.
+   */
   private hits = new Map<string, number[]>();
+  private limit = 60;
+
+  /** هل الطلب جاي من شبكة محلية؟ (الواي فاي بتاع المكان) */
+  private isLan(ip?: string) {
+    const s = String(ip ?? '').replace('::ffff:', '');
+    return s === '::1' || s === '127.0.0.1' || s.startsWith('127.') || s.startsWith('10.') ||
+      s.startsWith('192.168.') || /^172\.(1[6-9]|2\d|3[01])\./.test(s);
+  }
   constructor(private db: PrismaService, private dining: DiningService) {}
+
+  private limitReadAt = 0;
+  private async refreshLimit() {
+    if (Date.now() - this.limitReadAt < 60000) return;
+    this.limitReadAt = Date.now();
+    const v = Number((await this.db.setting.findUnique({ where: { key: 'menuRatePerMinute' } }))?.value ?? 0);
+    this.limit = Number.isFinite(v) && v > 0 ? Math.min(v, 600) : 60;
+  }
 
   private async table(token: string) {
     const t = await this.db.diningTable.findFirst({ where: { token, active: true }, include: { area: true } });
@@ -22,10 +43,12 @@ export class MenuController {
     return t;
   }
 
-  private guardRate(token: string) {
+  private guardRate(token: string, ip?: string) {
+    // شبكة المكان: مفيش حد على الترابيزة (كل العملاء على نفس الـIP)
+    if (this.isLan(ip)) return;
     const now = Date.now();
     const list = (this.hits.get(token) ?? []).filter(t => now - t < 60000);
-    if (list.length >= 8) fail('استنى شوية قبل ما تبعت طلب تاني.', 'جرّب بعد دقيقة، أو نادي الكاشيير.');
+    if (list.length >= this.limit) fail('استنى شوية قبل ما تبعت طلب تاني.', 'جرّب بعد دقيقة، أو نادي الكاشيير.');
     list.push(now);
     this.hits.set(token, list);
   }
@@ -33,6 +56,7 @@ export class MenuController {
   /** منيو الترابيزة: اسم المحل، رقم الترابيزة، والأقسام بأصنافها وأسعارها. */
   @Public() @Get('menu/:token') async menu(@Param('token') token: string) {
     const table = await this.table(token);
+    await this.refreshLimit();
     const cats = await this.db.category.findMany({ orderBy: { name: 'asc' } });
     const items = await this.db.item.findMany({
       where: { activityId: act(), active: true, kind: { in: ['SOLD', 'PLAY_TICKET'] } },
@@ -74,9 +98,10 @@ export class MenuController {
   }
 
   /** شكوى العميل: زرار «طلبي اتأخر» — بتظهر للكاشيير فورًا، واحدة كل دقيقتين. */
-  @Public() @Post('menu/:token/complaint') async complaint(@Param('token') token: string, @Body() b: any) {
+  @Public() @Post('menu/:token/complaint') async complaint(@Param('token') token: string, @Body() b: any, @Req() r: any) {
     const table = await this.table(token);
-    this.guardRate(`${token}:complaint`);
+    await this.refreshLimit();
+    this.guardRate(`${token}:complaint`, r?.ip ?? r?.socket?.remoteAddress);
     const session = await this.db.tableSession.findFirst({ where: { tableId: table.id, status: 'OPEN' } });
     if (!session) fail('مفيش طلب مفتوح على الترابيزة.', 'لو الطلب خلص، نادي الكاشيير.');
     const recent = await this.db.orderComplaint.findFirst({ where: { sessionId: session.id, at: { gte: new Date(Date.now() - 120000) } } });
@@ -89,9 +114,10 @@ export class MenuController {
   }
 
   /** طلب العميل: بيتضاف على فاتورة الترابيزة (أو بيفتح واحدة) وبيتبعت للمطبخ على طول. */
-  @Public() @Post('menu/:token/order') async order(@Param('token') token: string, @Body() b: any) {
+  @Public() @Post('menu/:token/order') async order(@Param('token') token: string, @Body() b: any, @Req() r: any) {
     const table = await this.table(token);
-    this.guardRate(token);
+    await this.refreshLimit();
+    this.guardRate(token, r?.ip ?? r?.socket?.remoteAddress);
     // مفتاح إرسال من شاشة العميل: أي إعادة إرسال بنفس المفتاح ترجّع نفس الطلب (مفيش تكرار ولا طلبين متزامنين)
     const key = typeof b?.clientKey === 'string' && b.clientKey.length > 0 && b.clientKey.length <= 100 ? b.clientKey : null;
     if (key) {
@@ -122,7 +148,18 @@ export class MenuController {
     }
     let session = await this.db.tableSession.findFirst({ where: { tableId: table.id, status: 'OPEN' } });
     if (!session) session = await this.db.tableSession.create({ data: { activityId: act(), tableId: table.id, openedById: 0 } });
-    const added = await this.dining.addLines(0, session.id, lines, 'QR', key ?? undefined);
+    let added: any;
+    try {
+      added = await this.dining.addLines(0, session.id, lines, 'QR', key ?? undefined);
+    } catch (e: any) {
+      // سباق على نفس المفتاح: طلبين بنفس clientKey دخلوا في نفس اللحظة، واحد بس اللي بيتسجل
+      // (قيد unique على activityId+clientKey). التاني بيرجع نفس الطلب بدل ما يرمي خطأ سيرفر.
+      if (key && String(e?.code ?? '') === 'P2002') {
+        const done = await this.db.orderRound.findUnique({ where: { activityId_clientKey: { activityId: act(), clientKey: key } }, include: { lines: true, tickets: true } });
+        if (done) return { ok: true, duplicate: true, tableNumber: table.number, sessionId: done.sessionId, lines: done.lines.length, tickets: done.tickets.length };
+      }
+      throw e;
+    }
     const sent = await this.dining.send(0, session.id, added.roundId);
     return { ok: true, tableNumber: table.number, sessionId: session.id, lines: lines.length, tickets: sent.tickets };
   }

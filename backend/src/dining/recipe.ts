@@ -8,7 +8,10 @@ export interface RecipePart { componentId: number; qtyPerUnit: number }
 /** المكونات اللي بتتخصم لوحدة واحدة من الصنف. */
 export async function recipeParts(tx: any, itemId: number): Promise<RecipePart[]> {
   const rows = await tx.recipeComponent.findMany({ where: { itemId }, select: { componentId: true, qtyPerUnit: true } });
-  return rows.map((r: any) => ({ componentId: r.componentId, qtyPerUnit: r.qtyPerUnit }));
+  // ترتيب ثابت بالـcomponentId: كل الطلبات بتقفل صفوف المخزون بنفس الترتيب، فمفيش deadlock بين طلبين
+  // بيخصموا نفس المواد بترتيب مختلف (اتشاف تحت حمل ٥٠–٢٠٠ مستخدم متزامن).
+  return rows.map((r: any) => ({ componentId: r.componentId, qtyPerUnit: r.qtyPerUnit }))
+    .sort((a: RecipePart, b: RecipePart) => a.componentId - b.componentId);
 }
 
 /** تكلفة الوحدة الواحدة من صنف = مجموع (تكلفة المادة × الكمية). */

@@ -53,6 +53,24 @@ export class DiningService {
 
   // ---------- الترابيزات ----------
   /** شبكة الترابيزات: كل قسم وترابيزاته وحالتها والحساب المفتوح عليها. */
+
+  /**
+   * معاملة أطول من الافتراضي: خصم المخزون وإصدار التذاكر بيقعدوا شوية تحت الحمل،
+   * والافتراضي (٥ ثواني) كان بيرجّع P2028 «مش قادر أبدأ معاملة» مع ٢٠٠ مستخدم متزامن.
+   * ولو قاعدة البيانات رجّعت تعارض/قفل، بنعيد المحاولة مرة واحدة قبل ما نبلّغ الخطأ.
+   */
+  private async tx<T>(fn: (tx: any) => Promise<T>): Promise<T> {
+    const opts = { timeout: 20000, maxWait: 15000 };
+    try { return await this.db.$transaction(fn, opts); }
+    catch (e: any) {
+      const code = String(e?.code ?? '');
+      const msg = String(e?.message ?? '');
+      const retry = code === 'P2034' || code === 'P2028' || msg.includes('40P01') || msg.includes('deadlock') || msg.includes('could not serialize');
+      if (!retry) throw e;
+      return this.db.$transaction(fn, opts);
+    }
+  }
+
   async grid() {
     const areas = await this.db.diningArea.findMany({ where: { active: true }, orderBy: [{ sortOrder: 'asc' }, { id: 'asc' }] });
     const tables = await this.db.diningTable.findMany({ where: { active: true }, orderBy: [{ number: 'asc' }] });
@@ -153,7 +171,7 @@ export class DiningService {
   async open(userId: number, tableId: number, guests?: number) {
     const table = await this.db.diningTable.findFirst({ where: { id: tableId, active: true } });
     if (!table) fail('الترابيزة مش موجودة.', 'اختار ترابيزة من الشبكة، أو ضيفها من شاشة الترابيزات.');
-    return this.db.$transaction(async tx => {
+    return this.tx(async (tx: any) => {
       await tx.$queryRaw`SELECT id FROM "DiningTable" WHERE id = ${tableId} FOR UPDATE`;
       const open = await tx.tableSession.findFirst({ where: { tableId, status: 'OPEN' } });
       if (open) {
@@ -194,7 +212,7 @@ export class DiningService {
     // خيارات الأصناف (السكر/الحليب/الحجم/إضافات): الاختيار الإجباري لازم يكون موجود أو ليه افتراضي
     const groups = await this.db.itemOptionGroup.findMany({ where: { itemId: { in: ids } }, orderBy: { sortOrder: 'asc' },
       include: { options: { where: { active: true } } } });
-    return this.db.$transaction(async tx => {
+    return this.tx(async (tx: any) => {
       const round = await tx.orderRound.create({ data: { activityId: act(), sessionId, source, byUserId: source === 'QR' ? 0 : userId, clientKey: clientKey ?? null } });
       for (const l of lines) {
         const it = items.find(i => i.id === l.itemId);
@@ -231,7 +249,7 @@ export class DiningService {
    * وبتتفتح تذكرة لكل محطة في الدورة.
    */
   async send(userId: number, sessionId: number, roundId?: number) {
-    return this.db.$transaction(async tx => {
+    return this.tx(async (tx: any) => {
       const session = await tx.tableSession.findFirst({ where: { id: sessionId, status: 'OPEN' }, include: { table: true } });
       if (!session) fail('الحساب ده مقفول أو مش موجود.', 'افتح حساب جديد على الترابيزة.');
       const drafts = await tx.orderLine.findMany({ where: { status: 'DRAFT', ...(roundId ? { roundId } : {}), round: { sessionId } }, orderBy: { id: 'asc' } });
@@ -270,7 +288,7 @@ export class DiningService {
 
   /** إلغاء سطر: مسموح طول ما المطبخ ما بدأش. المواد اللي اتخصمت بترجع للمخزن. */
   async cancelLine(userId: number, lineId: number, opts: { reason?: string; manager?: boolean } = {}) {
-    return this.db.$transaction(async tx => {
+    return this.tx(async (tx: any) => {
       const line = await tx.orderLine.findFirst({ where: { id: lineId }, include: { round: { include: { session: { include: { table: true } } } } } });
       if (!line) fail('السطر مش موجود.', 'حدّث شاشة الحساب وجرّب تاني.');
       if (line.status === 'CANCELLED') return { ok: true };
@@ -308,7 +326,7 @@ export class DiningService {
 
   /** إلغاء الحساب كله قبل التحصيل: كل السطور ترجع، والتذاكر تتلغي. */
   async cancelSession(userId: number, sessionId: number, reason?: string) {
-    return this.db.$transaction(async tx => {
+    return this.tx(async (tx: any) => {
       const session = await tx.tableSession.findFirst({ where: { id: sessionId }, include: { table: true } });
       if (!session) fail('الحساب مش موجود.', 'رجّع لشبكة الترابيزات.');
       if (session.status !== 'OPEN') fail('الحساب ده مقفول بالفعل.', 'ارجع لشبكة الترابيزات.');
@@ -365,9 +383,9 @@ export class DiningService {
       if (!(g.options ?? []).filter(o => (o.name ?? '').trim()).length) fail(`مجموعة «${g.name}» ملهاش اختيارات.`, 'ضيف اختيار واحد على الأقل، أو امسح المجموعة.');
       if (g.required && !(g.options ?? []).some(o => o.isDefault)) fail(`مجموعة «${g.name}» إجبارية وملهاش اختيار افتراضي.`, 'حدد اختيار افتراضي عشان الكاشيير ما يتوقفش.');
     }
-    await this.db.$transaction(async tx => {
+    await this.tx(async (tx: any) => {
       const old = await tx.itemOptionGroup.findMany({ where: { itemId }, select: { id: true } });
-      if (old.length) await tx.itemOption.deleteMany({ where: { groupId: { in: old.map(o => o.id) } } });
+      if (old.length) await tx.itemOption.deleteMany({ where: { groupId: { in: old.map((o: any) => o.id) } } });
       await tx.itemOptionGroup.deleteMany({ where: { itemId } });
       for (const [i, g] of clean.entries()) {
         const created = await tx.itemOptionGroup.create({ data: { activityId: act(), itemId, name: g.name.trim(), required: !!g.required, multiple: !!g.multiple, sortOrder: g.sortOrder ?? i } });
@@ -409,7 +427,7 @@ export class DiningService {
       if (!c || !c.active) fail('مكوّن في الوصفة مش موجود أو متوقف.', 'اختار مادة خام من المخزن.');
     }
     if (clean.length && !ids.length) fail('الوصفة فاضية.', 'ضيف مكوّن واحد على الأقل، أو امسح الوصفة كلها.');
-    return this.db.$transaction(async tx => {
+    return this.tx(async (tx: any) => {
       await tx.recipeComponent.deleteMany({ where: { itemId } });
       for (const p of clean) await tx.recipeComponent.create({ data: { activityId: act(), itemId, componentId: p.componentId, qtyPerUnit: p.qtyPerUnit,
         wastePct: p.wastePct ?? 0, wastePrepPct: p.wastePrepPct ?? 0, wasteCookPct: p.wasteCookPct ?? 0 } });
