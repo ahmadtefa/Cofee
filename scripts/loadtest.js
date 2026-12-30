@@ -83,6 +83,14 @@ async function level(name, concurrency, seconds, task) {
     for (const line of rows) { const [id, number, token] = line.split('|'); tokens.push({ id: Number(id), number: Number(number), token }); }
   }
   out.setup.tables = tokens.length;
+  // رصيد كبير للمواد الخام: الاختبار بيقيس السيرفر مش المخزون (المخزون بيخلص في أول ٢٠ ثانية)
+  {
+    const raw = ((await call('GET', '/items?kind=RAW')).json || []);
+    const raws = Array.isArray(raw) ? raw.filter((i) => i.kind === 'RAW') : [];
+    let topped = 0;
+    for (const m of raws) { const r = await call('POST', '/stock/receive', { itemId: m.id, qty: 100000 }); if (r.status === 201) topped++; }
+    out.setup.toppedUpRaw = topped;
+  }
   await call('POST', '/shift/open', { floatPiasters: 0 });
   const itemsRaw = (await call('GET', '/items')).json;
   const items = Array.isArray(itemsRaw) ? itemsRaw : (itemsRaw.items || itemsRaw.rows || []);
