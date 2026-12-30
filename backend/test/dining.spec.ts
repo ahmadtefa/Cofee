@@ -255,4 +255,29 @@ describe('المطعم: ترابيزات وطلبات ومطبخ ووصفات و
     expect((await db.item.findUnique({ where: { id: bean.id } }))!.stock).toBe(beans);
     expect((await db.item.findUnique({ where: { id: coffee.id } }))!.stock).toBe(coffeeStock);
   });
+
+  it('الخدمة سطر مستقل ومقفولة افتراضيًا، والضريبة بتتحسب بعدها', async () => {
+    const h = app.getHttpServer();
+    const plain = (await request(h).post('/sales').set(auth()).send({ lines: [{ itemId: coffee.id, qty: 2 }], cashPiasters: 7000 })).body;
+    expect(plain.servicePiasters).toBe(0); expect(plain.totalPiasters).toBe(7000);
+    await request(h).put('/settings').set(auth()).send({ servicePct: '12' }).expect(200);
+    const withService = (await request(h).post('/sales').set(auth()).send({ lines: [{ itemId: coffee.id, qty: 2 }], cashPiasters: 7840 })).body;
+    expect(withService.servicePiasters).toBe(840); // ١٢٪ من ٧٠٠٠
+    expect(withService.totalPiasters).toBe(7840);
+    await request(h).put('/settings').set(auth()).send({ servicePct: '0' }).expect(200);
+    const after = (await request(h).post('/sales').set(auth()).send({ lines: [{ itemId: coffee.id, qty: 1 }], cashPiasters: 3500 })).body;
+    expect(after.servicePiasters).toBe(0);
+  });
+
+  it('تقرير تذاكر اللعب منفصل عن الأكل والمشروبات', async () => {
+    const h = app.getHttpServer();
+    const ticket = (await request(h).post('/items').set(auth()).send({ name: 'تذكرة لعب', pricePiasters: 2000, kind: 'PLAY_TICKET' })).body;
+    await request(h).post('/sales').set(auth()).send({ lines: [{ itemId: ticket.id, qty: 3 }], cashPiasters: 6000 }).expect(201);
+    await request(h).post('/sales').set(auth()).send({ lines: [{ itemId: coffee.id, qty: 1 }], cashPiasters: 3500 }).expect(201);
+    const from = new Date(Date.now() - 3600000).toISOString().slice(0, 10);
+    const to = new Date().toISOString().slice(0, 10);
+    const r = (await request(h).get(`/reports/play-tickets?from=${from}&to=${to}`).set(auth())).body;
+    expect(r.totalQty).toBe(3); expect(r.totalPiasters).toBe(6000);
+    expect(r.items[0].name).toBe('تذكرة لعب');
+  });
 });

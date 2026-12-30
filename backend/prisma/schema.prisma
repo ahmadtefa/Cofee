@@ -304,6 +304,7 @@ model Sale {
   cashPiasters       Int              @default(0)
   cardPiasters       Int              @default(0)
   changePiasters     Int              @default(0)
+  servicePiasters    Int              @default(0) // الخدمة (نسبة من الأصناف بعد الخصم) — سطر مستقل، مقفولة افتراضيًا
   vatPct             Int              @default(0) // ض.ق.م وقت الفاتورة (0 = مش مسجّل)
   vatPiasters        Int              @default(0) // جزء الضريبة جوه الإجمالي الشامل
   status             SaleStatus       @default(POSTED)

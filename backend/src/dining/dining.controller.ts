@@ -2,12 +2,13 @@ import { Body, Controller, Delete, Get, Param, ParseIntPipe, Post, Put, Query, R
 import { DiningService } from './dining.service';
 import { VarianceService } from './variance.service';
 import { StockService } from '../stock/stock.service';
+import { PrismaService } from '../prisma.service';
 import { Need, NeedAny } from '../auth/guard';
 import { fail } from '../common/errors';
 
 @Controller()
 export class DiningController {
-  constructor(private d: DiningService, private v: VarianceService, private stock: StockService) {}
+  constructor(private d: DiningService, private v: VarianceService, private stock: StockService, private db: PrismaService) {}
 
   // ---- الأقسام والترابيزات (مدير أو صاحب المحل) ----
   @NeedAny('settings', 'items_edit') @Get('dining/areas') areas() { return this.d.areas(); }
@@ -51,6 +52,27 @@ export class DiningController {
     const f = from ? new Date(`${from}T00:00:00`) : new Date(new Date().getFullYear(), new Date().getMonth(), 1);
     const t = to ? new Date(new Date(`${to}T00:00:00`).getTime() + 86400000) : new Date();
     return this.v.report(f, t);
+  }
+
+  /** تقرير تذاكر اللعب: إيراد منفصل جانب الأكل والمشروبات (نفس الدرج ونفس الفاتورة). */
+  @Need('reports') @Get('reports/play-tickets') async playTickets(@Query('from') from?: string, @Query('to') to?: string) {
+    const ok = (v?: string) => !v || /^\d{4}-\d{2}-\d{2}$/.test(v);
+    if (!ok(from) || !ok(to)) fail('التاريخ غير صحيح.', 'اختار التاريخ من التقويم (سنة-شهر-يوم).');
+    const f = from ? new Date(`${from}T00:00:00`) : new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+    const t = to ? new Date(new Date(`${to}T00:00:00`).getTime() + 86400000) : new Date();
+    const rows = await this.db.saleLine.findMany({
+      where: { item: { kind: 'PLAY_TICKET' }, sale: { at: { gte: f, lt: t }, status: { in: ['POSTED', 'PARTIALLY_RETURNED'] } } },
+      select: { itemId: true, qty: true, unitPricePiasters: true, lineDiscountPiasters: true, item: { select: { name: true } } },
+    });
+    const by = new Map<number, { itemId: number; name: string; qty: number; amountPiasters: number }>();
+    for (const r of rows) {
+      const cur = by.get(r.itemId) ?? { itemId: r.itemId, name: r.item.name, qty: 0, amountPiasters: 0 };
+      cur.qty += r.qty;
+      cur.amountPiasters += r.unitPricePiasters * r.qty - r.lineDiscountPiasters;
+      by.set(r.itemId, cur);
+    }
+    const list = [...by.values()].sort((a, b) => b.amountPiasters - a.amountPiasters);
+    return { from: f, to: t, items: list, totalPiasters: list.reduce((n, r) => n + r.amountPiasters, 0), totalQty: list.reduce((n, r) => n + r.qty, 0) };
   }
 
   /** هالك سريع في خطوتين: صنف + كمية (والسبب اختياري، افتراضي «هالك»). */

@@ -12,7 +12,9 @@ import { forgetIdleCache } from '../auth/sessions';
 // ceiling is a mode plus one number: no limit (the default), a percentage, or a money amount.
 const DEFAULTS: Record<string, string> = { shopName: 'المحل', receiptFooter: 'شكراً لزيارتكم', maxDiscountMode: 'NONE', maxDiscountPct: '10', maxDiscountAmountPiasters: '0', shopAddress: '', shopPhone: '', cashierReturnMaxPiasters: '50000', returnWindowHours: '24', cashierSeesDrawer: '1', drawerAutoOpen: '0', minMarginPct: '10', drawerPrinter: '', vatRegistered: '0', vatPct: '0', backupExternalDir: '', labelCodeLen: '6', sessionIdleMinutes: '30', networkExposure: 'lan',
   // الخزنة والبنك: إيداع تلقائي عند قفل الوردية، وفي أنهي حساب
-  shiftCloseDeposits: '1', shiftCloseSafeId: '', shiftCloseBankId: '', ...SCALE_DEFAULTS, ...PRICE_DEFAULTS };
+  shiftCloseDeposits: '1', shiftCloseSafeId: '', shiftCloseBankId: '',
+  // المطعم: خدمة بنسبة (٠ = مقفولة)، ومدة منع تكرار طلب العميل بالثواني، ووقت تجهيز كل قسم بالدقايق
+  servicePct: '0', qrDupWindowSec: '120', prepMinutesKitchen: '15', prepMinutesDrinks: '10', ...SCALE_DEFAULTS, ...PRICE_DEFAULTS };
 
 /** The discount ceiling every caller reads the same way: an explicit mode wins; a shop that saved a
  *  percentage before the mode existed keeps its percentage; a shop that never set anything has no limit. */

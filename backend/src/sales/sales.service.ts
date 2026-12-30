@@ -192,7 +192,10 @@ export class SalesService {
       const overAmountCap = capMode === 'AMOUNT' && cappedDisc > maxAmount;
       if (!can(user!, 'discount_unlimited') && (overPctCap || overAmountCap))
         fail(capMode === 'AMOUNT' ? `الخصم أكبر من المسموح (${(maxAmount / 100).toFixed(2)}).` : `الخصم أكبر من المسموح (${maxPct}%).`, 'قلّل الخصم أو اطلب صاحب المحل.', 403);
-      const total = subtotal - discount;
+      // الخدمة: نسبة من الأصناف بعد الخصم، سطر مستقل (أصناف ← خدمة ← ضريبة ← إجمالي). مقفولة افتراضيًا (٠٪).
+      const servicePct = Math.max(0, Math.min(100, Number((await tx.setting.findUnique({ where: { key: 'servicePct' } }))?.value ?? 0) || 0));
+      const service = servicePct > 0 ? Math.round(((subtotal - discount) * servicePct) / 100) : 0;
+      const total = subtotal - discount + service;
       // VAT snapshot at sale time: prices are tax-inclusive, so the receipt shows the split from the stored rate
       // Tax is computed only when the shop says it is registered: the rate is kept while it is off,
       // so turning registration back on restores the same percentage without retyping it.
@@ -223,7 +226,7 @@ export class SalesService {
       const brand = await tx.activityBrand.findFirst({ where: { activityId: act() }, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }] });
       const sale = await tx.sale.create({ data: {
         activityId: act(), number: c[0].value, clientKey, loyaltyPhone, partyId: partyForSale, creditPiasters: credit, shiftId: shift!.id, userId, subtotalPiasters: subtotal, discountPiasters: discount,
-        totalPiasters: total, cashPiasters: cash, cardPiasters: card, changePiasters: change, vatPct, vatPiasters, brandId: brand?.id ?? null,
+        totalPiasters: total, servicePiasters: service, cashPiasters: cash, cardPiasters: card, changePiasters: change, vatPct, vatPiasters, brandId: brand?.id ?? null,
         tableSessionId: opts?.table?.sessionId ?? null, tableNumber: opts?.table?.tableNumber ?? null, tableArea: opts?.table?.area ?? null,
         lines: { create: lines.map(({ unitType, ...rest }) => rest) } }, include: { lines: true } });
       // التقسيط: نفس الباقي اللي اتسجل على العميل بيتقسم على أقساط بتاريخ أول قسط، كله في نفس المعاملة
@@ -240,6 +243,8 @@ export class SalesService {
       // فاتورة مطعم: المخزون اتخصم وقت إرسال الطلب للمطبخ، فمفيش خصم تاني هنا
       if (!opts?.stockPosted) {
         for (const l of [...lines].sort((a, b) => a.itemId - b.itemId)) {
+          // تذكرة اللعب بتتباع من غير مخزون: ملهاش رصيد تتخصم منه
+          if (byId.get(l.itemId)?.kind === 'PLAY_TICKET') continue;
           const parts = await recipeParts(tx, l.itemId);
           if (parts.length) {
             // صنف معمول: مفيش رصيد للصنف نفسه، المواد الخام هي اللي بتتخصم

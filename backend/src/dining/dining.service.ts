@@ -187,6 +187,11 @@ export class DiningService {
         await tx.orderLine.update({ where: { id: l.id }, data: { ticketId: tickets.get(key)! } });
       }
       for (const l of drafts) {
+        // تذكرة اللعب ملهاش مخزون: بتتسجل في الدخل بس
+        if ((await tx.item.findUnique({ where: { id: l.itemId }, select: { kind: true } }))?.kind === 'PLAY_TICKET') {
+          await tx.orderLine.update({ where: { id: l.id }, data: { status: 'SENT', sentAt: new Date() } });
+          continue;
+        }
         const parts = await recipeParts(tx, l.itemId);
         if (parts.length) {
           for (const p of parts) {
