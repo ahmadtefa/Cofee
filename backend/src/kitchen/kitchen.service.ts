@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma.service';
 import { activityId as act } from '../common/activity-context';
 import { fail } from '../common/errors';
+import { audit } from '../common/audit';
 
 /**
  * شاشة المطبخ وشاشة المشروبات: كروت الطلبات، «جاهز»، وعدّاد الكاشيير.
@@ -55,6 +56,16 @@ export class KitchenService {
     // التسليم بعد ما المطبخ/البار يعلّم «جاهز» — مش قبل كده
     if (t.status !== 'READY') fail('الطلب لسه ما اتعلمش جاهز من المطبخ.', 'استنى لحد ما المحطة تضغط «جاهز»، وبعدها سلّم.');
     return this.db.kitchenTicket.update({ where: { id: ticketId }, data: { status: 'SERVED', servedAt: new Date(), servedById: userId } });
+  }
+
+  /** «رجوع للمطبخ»: الكابتن رجّع الطلب — بيرجع قيد التحضير ويظهر للمحطة تاني، من غير أي أثر مالي. */
+  async back(userId: number, ticketId: number) {
+    const t = await this.db.kitchenTicket.findFirst({ where: { id: ticketId } });
+    if (!t) fail('التذكرة مش موجودة.', 'حدّث الشاشة وجرّب تاني.');
+    if (t.status === 'CANCELLED') fail('التذكرة دي اتلغت.', 'حدّث الشاشة.');
+    const updated = await this.db.kitchenTicket.update({ where: { id: ticketId }, data: { status: 'PREPARING', readyAt: null, servedAt: null, servedById: null } });
+    await audit(this.db, { userId, action: 'kitchen_back', ref: String(ticketId), detail: `رجوع للمطبخ للتذكرة ${ticketId}` });
+    return updated;
   }
 
   /** عدّاد الكاشيير: كام طلب في المطبخ وكام في المشروبات، وأقدم طلب مستني من إمتى. */

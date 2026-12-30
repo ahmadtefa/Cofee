@@ -90,6 +90,12 @@ export class MenuController {
   @Public() @Post('menu/:token/order') async order(@Param('token') token: string, @Body() b: any) {
     const table = await this.table(token);
     this.guardRate(token);
+    // مفتاح إرسال من شاشة العميل: أي إعادة إرسال بنفس المفتاح ترجّع نفس الطلب (مفيش تكرار ولا طلبين متزامنين)
+    const key = typeof b?.clientKey === 'string' && b.clientKey.length > 0 && b.clientKey.length <= 100 ? b.clientKey : null;
+    if (key) {
+      const done = await this.db.orderRound.findUnique({ where: { activityId_clientKey: { activityId: act(), clientKey: key } }, include: { lines: true, tickets: true } });
+      if (done) return { ok: true, duplicate: true, tableNumber: table.number, sessionId: done.sessionId, lines: done.lines.length, tickets: done.tickets.length };
+    }
     const lines = (b?.lines ?? []).filter((l: any) => l && Number.isInteger(Number(l.itemId)) && Number(l.qty) > 0)
       .map((l: any) => ({ itemId: Number(l.itemId), qty: Number(l.qty), note: typeof l.note === 'string' ? l.note.slice(0, 200) : undefined }));
     if (!lines.length) fail('الطلب فاضي.', 'اختار صنف واحد على الأقل.');
@@ -105,7 +111,7 @@ export class MenuController {
     }
     let session = await this.db.tableSession.findFirst({ where: { tableId: table.id, status: 'OPEN' } });
     if (!session) session = await this.db.tableSession.create({ data: { activityId: act(), tableId: table.id, openedById: 0 } });
-    const added = await this.dining.addLines(0, session.id, lines, 'QR');
+    const added = await this.dining.addLines(0, session.id, lines, 'QR', key ?? undefined);
     const sent = await this.dining.send(0, session.id, added.roundId);
     return { ok: true, tableNumber: table.number, sessionId: session.id, lines: lines.length, tickets: sent.tickets };
   }

@@ -5,6 +5,7 @@ import { StockService } from '../stock/stock.service';
 import { PrismaService } from '../prisma.service';
 import { Need, NeedAny } from '../auth/guard';
 import { fail } from '../common/errors';
+import { audit } from '../common/audit';
 
 @Controller()
 export class DiningController {
@@ -75,13 +76,35 @@ export class DiningController {
     return { from: f, to: t, items: list, totalPiasters: list.reduce((n, r) => n + r.amountPiasters, 0), totalQty: list.reduce((n, r) => n + r.qty, 0) };
   }
 
-  /** هالك سريع في خطوتين: صنف + كمية (والسبب اختياري، افتراضي «هالك»). */
+  /**
+   * هالك سريع في خطوتين: صنف + كمية (والسبب اختياري، افتراضي «هالك»).
+   * فوق الحد المحدد في الإعدادات بيحتاج مدير بسبب مكتوب، ونفس الصنف بنفس الكمية خلال دقيقتين بيتوقف
+   * (إلا لو المدير عدّاه بنفسه) — عشان ما يتسجلش الهالك مرتين بالغلط.
+   */
   @Need('stock_writeoff') @Post('stock/waste') async waste(@Body() b: any, @Req() r: any) {
     const itemId = Number(b?.itemId), qty = Number(b?.qty);
     if (!Number.isInteger(itemId) || itemId <= 0) fail('اختار الصنف.', 'اختار المادة اللي اتلقت بايظة من القايمة.');
     if (!Number.isInteger(qty) || qty <= 0) fail('الكمية غير صحيحة.', 'اكتب كمية صحيحة أكبر من صفر.');
-    await this.stock.writeOff(itemId, qty, (b?.reason ?? '').trim() || 'هالك', r.user.sub);
-    return { ok: true, itemId, qty };
+    const item = await this.db.item.findFirst({ where: { id: itemId }, select: { id: true, name: true, costPiasters: true, unitType: true } });
+    if (!item) fail('الصنف مش موجود.', 'اختار المادة من القايمة.');
+    const manager = r.user.perms.includes('void_inv');
+    const reason = (b?.reason ?? '').trim();
+    const setting = async (k: string, d: number) => { const v = Number((await this.db.setting.findUnique({ where: { key: k } }))?.value ?? d); return Number.isFinite(v) ? v : d; };
+    // تكرار: نفس الصنف بنفس الكمية خلال دقيقتين
+    const dup = await this.db.stockMove.findFirst({ where: { itemId, type: 'WRITE_OFF', qty: -qty, at: { gte: new Date(Date.now() - 120000) } }, orderBy: { id: 'desc' } });
+    if (dup && !(b?.override === true && manager))
+      fail(`الهالك ده اتسجل حالًا («${item.name}» × ${qty}).`, 'لو ده مش تكرار، المدير يقدر يعدّيه بنفسه.');
+    // حد الاعتماد: فوق الرقم محتاج مدير + سبب
+    const above = await setting('wasteApprovalAbove', 0);
+    // الموزون: التكلفة لكل كيلو والكمية بالجرام
+    const value = item.unitType === 'WEIGHT' ? Math.round((qty * item.costPiasters) / 1000) : qty * item.costPiasters;
+    if (above > 0 && value > above) {
+      if (!manager) fail(`هالك بقيمة ${value / 100} أكبر من الحد (${above / 100}).`, 'محتاج موافقة المدير بسبب مكتوب.', 403);
+      if (!reason) fail('هالك فوق الحد محتاج سبب مكتوب.', 'اكتب سبب الهالك (بايظ، كوباية وقعت، ...).');
+    }
+    await this.stock.writeOff(itemId, qty, reason || 'هالك', r.user.sub);
+    await audit(this.db, { userId: r.user.sub, action: 'waste', ref: String(itemId), detail: `هالك «${item.name}» × ${qty}${reason ? `: ${reason}` : ''}`, amountPiasters: value });
+    return { ok: true, itemId, qty, valuePiasters: value, needsApprovalAbovePiasters: above };
   }
 
   // ---- الوصفات ----

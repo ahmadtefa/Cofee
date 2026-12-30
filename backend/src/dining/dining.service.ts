@@ -148,7 +148,7 @@ export class DiningService {
   }
 
   /** إضافة طلب للحساب: بيفضل مسودة لحد ما يتبعت للمطبخ. */
-  async addLines(userId: number, sessionId: number, lines: AddLine[], source: 'CASHIER' | 'QR' = 'CASHIER') {
+  async addLines(userId: number, sessionId: number, lines: AddLine[], source: 'CASHIER' | 'QR' = 'CASHIER', clientKey?: string) {
     if (!lines?.length) fail('مفيش أصناف في الطلب.', 'اختار صنف واحد على الأقل.');
     const session = await this.db.tableSession.findFirst({ where: { id: sessionId, status: 'OPEN' }, include: { table: true } });
     if (!session) fail('الحساب ده مقفول أو مش موجود.', 'افتح حساب جديد على الترابيزة، أو اختار ترابيزة تانية.');
@@ -156,7 +156,7 @@ export class DiningService {
     const items = await this.db.item.findMany({ where: { id: { in: ids }, active: true } });
     const costs = await recipeCosts(this.db, ids);
     return this.db.$transaction(async tx => {
-      const round = await tx.orderRound.create({ data: { activityId: act(), sessionId, source, byUserId: source === 'QR' ? 0 : userId } });
+      const round = await tx.orderRound.create({ data: { activityId: act(), sessionId, source, byUserId: source === 'QR' ? 0 : userId, clientKey: clientKey ?? null } });
       for (const l of lines) {
         const it = items.find(i => i.id === l.itemId);
         if (!it) fail('صنف في الطلب مش موجود أو متوقف.', 'شيله من الطلب واختار صنف تاني.');

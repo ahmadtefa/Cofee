@@ -15,6 +15,7 @@ export class KitchenController {
   /** المحطة فتحت التذكرة: «قيد التحضير» أوتوماتيك. */
   @Need('sell') @Post('kitchen/tickets/:id/start') start(@Param('id', ParseIntPipe) id: number, @Req() r: any) { return this.k.start(r.user.sub, id); }
   @Need('sell') @Post('kitchen/tickets/:id/ready') ready(@Param('id', ParseIntPipe) id: number, @Req() r: any) { return this.k.ready(r.user.sub, id); }
+  @Need('sell') @Post('kitchen/tickets/:id/back') back(@Param('id', ParseIntPipe) id: number, @Req() r: any) { return this.k.back(r.user.sub, id); }
   @Need('sell') @Post('kitchen/tickets/:id/served') served(@Param('id', ParseIntPipe) id: number, @Req() r: any) { return this.k.served(r.user.sub, id); }
   /** عدّاد الكاشيير: عدد الطلبات اللي في المطبخ وتفاصيلها. */
   @Need('sell') @Get('kitchen/counter') counter() { return this.k.counter(); }

@@ -1028,10 +1028,12 @@ model OrderRound {
   at         DateTime        @default(now())
   source     OrderSource     @default(CASHIER)
   byUserId   Int?
+  clientKey  String? // مفتاح إرسال من شاشة العميل: نفس المفتاح بيرجّع نفس الطلب، مفيش طلبين متزامنين
   lines      OrderLine[]
   tickets    KitchenTicket[]
 
   @@unique([activityId, id])
+  @@unique([activityId, clientKey])
   @@index([activityId, sessionId])
 }
 
