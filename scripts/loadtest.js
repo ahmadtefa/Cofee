@@ -157,9 +157,11 @@ async function level(name, concurrency, seconds, task) {
     if (!sid) continue;
     await call('POST', `/dining/sessions/${sid}/lines`, { lines: [{ itemId: sellable[settleTargets.length % sellable.length].id, qty: 1 }] });
     await call('POST', `/dining/sessions/${sid}/send`, {});
-    settleTargets.push({ sid });
+    // المدفوع = إجمالي الحساب بالظبط (الحساب فيه مئات الأصناف بعد حمل الطلبات)
+    const bill = (await call('GET', `/dining/sessions/${sid}`)).json || {};
+    settleTargets.push({ sid, total: bill.totalPiasters || 0 });
   }
-  const settles = await Promise.all(settleTargets.map((s) => call('POST', `/dining/sessions/${s.sid}/settle`, { cashPiasters: 100000 })));
+  const settles = await Promise.all(settleTargets.map((s) => call('POST', `/dining/sessions/${s.sid}/settle`, { cashPiasters: Math.max(100, s.total) })));
   const numbers = settles.map((s) => s.json && s.json.saleNumber).filter((n) => typeof n === 'number');
   const sorted = [...numbers].sort((a, b) => a - b);
   out.checks.settle = {
