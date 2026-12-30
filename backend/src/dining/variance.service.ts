@@ -69,7 +69,16 @@ export class VarianceService {
       };
     }).filter(r => r.opening || r.received || r.sold || r.wasted || r.adjust || r.counted !== null || r.allowanceQty);
 
+    // استهلاك بدون رصيد: حركات اتباعت والمخزون كان خلص (الأكل اتعمل والعميل اتحصل)
+    const shortMoves = await this.db.stockMove.findMany({ where: { at: { gte: from, lt: to }, note: { contains: 'استهلاك بدون رصيد' } },
+      select: { itemId: true, qty: true } });
     const cost = new Map(items.map(i => [i.id, i.costPiasters]));
+    const shortStock = {
+      moves: shortMoves.length,
+      qty: shortMoves.reduce((n, m) => n + Math.abs(m.qty), 0),
+      valuePiasters: shortMoves.reduce((n, m) => n + Math.abs(m.qty) * (cost.get(m.itemId) ?? 0), 0),
+      items: [...new Set(shortMoves.map(m => m.itemId))].map(id => items.find(i => i.id === id)?.name).filter(Boolean),
+    };
     const totals = {
       countedItems: rows.filter(r => r.counted !== null).length,
       allowanceQty: rows.reduce((n, r) => n + r.allowanceQty, 0),
@@ -78,6 +87,7 @@ export class VarianceService {
       expectedLossValuePiasters: rows.reduce((n, r) => n + (r.expectedLoss ?? 0) * (cost.get(r.itemId) ?? 0), 0),
       shortageValuePiasters: rows.reduce((n, r) => n + (r.valuePiasters ?? 0), 0),
       unexplainedValuePiasters: rows.reduce((n, r) => n + (r.unexplainedValuePiasters ?? 0), 0),
+      shortStock,
     };
     return { from, to, stocktake: take ? { id: take.id, number: take.number, postedAt: take.postedAt } : null, rows, totals };
   }

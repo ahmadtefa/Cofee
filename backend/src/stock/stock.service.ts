@@ -13,8 +13,23 @@ export class StockService {
 
   /** Single place that changes stock. Never lets stock go below zero. */
   async move(tx: Prisma.TransactionClient, itemId: number, type: 'RECEIVE'|'SALE'|'RETURN'|'ADJUST'|'WRITE_OFF'|'PURCHASE'|'PURCHASE_RETURN',
-             qty: number, userId: number, note?: string, refSaleId?: number, refOrderLineId?: number) {
+             qty: number, userId: number, note?: string, refSaleId?: number, refOrderLineId?: number,
+             opts?: { allowNegative?: boolean }) {
     if (!Number.isInteger(qty) || qty === 0) fail('الكمية غير صحيحة.', 'اكتب عدد صحيح غير صفر.');
+    // المطعم: استهلاك بدون رصيد مسموح — الأكل اتعمل والعميل لازم يتحصل. البيع بينزل بالسالب،
+    // والحركة بتتسجل بملاحظة واضحة عشان تطلع في تقرير الفروق كـ«استهلاك بدون رصيد».
+    if (qty < 0 && opts?.allowNegative) {
+      const it = await tx.item.findUnique({ where: { id: itemId }, select: { stock: true, name: true, minStock: true, active: true } });
+      const short = (it?.stock ?? 0) + qty < 0;
+      await tx.item.update({ where: { id: itemId }, data: { stock: { increment: qty } } });
+      await tx.stockMove.create({ data: { activityId: act(), itemId, type, qty, note: short ? `${note ? note + ' — ' : ''}استهلاك بدون رصيد` : note, refSaleId, refOrderLineId, userId } });
+      if (short && it?.active) {
+        // تنبيه واحد للمدير والكاشيير لحد ما البضاعة تتستلم (مش تنبيه لكل طلب)
+        const open = await tx.stockAlert.findFirst({ where: { itemId, resolvedAt: null }, select: { id: true } });
+        if (!open) await tx.stockAlert.create({ data: { activityId: act(), itemId } });
+      }
+      return;
+    }
     if (qty < 0) {
       const r = await tx.item.updateMany({ where: { id: itemId, stock: { gte: -qty } }, data: { stock: { increment: qty } } });
       if (r.count === 0) {
