@@ -14,7 +14,7 @@ describe('المطعم: ترابيزات وطلبات ومطبخ ووصفات و
   beforeAll(async () => {
     const m = await Test.createTestingModule({ imports: [AppModule] }).compile();
     app = m.createNestApplication(); await app.init(); db = app.get(PrismaService);
-    await db.$executeRawUnsafe('TRUNCATE "OrderComplaint","RecipeComponent","KitchenTicket","OrderLine","OrderRound","TableSession","DiningTable","DiningArea","StockMove","SaleLine","Sale","Shift","Item","Counter","Setting","User" RESTART IDENTITY CASCADE');
+    await db.$executeRawUnsafe('TRUNCATE "StocktakeLine","Stocktake","OrderComplaint","RecipeComponent","KitchenTicket","OrderLine","OrderRound","TableSession","DiningTable","DiningArea","StockMove","SaleLine","Sale","Shift","Item","Counter","Setting","User" RESTART IDENTITY CASCADE');
     await app.get(AuthService).onModuleInit();
     const h = app.getHttpServer();
     const l = await request(h).post('/auth/login').send({ username: 'admin', password: 'admin1234' });
@@ -405,10 +405,12 @@ describe('المطعم: ترابيزات وطلبات ومطبخ ووصفات و
   it('فرق جرد كبير بيطلع تحذير قبل الترحيل، والتأكيد بيمرّره', async () => {
     const h = app.getHttpServer();
     await request(h).put('/settings').set(auth()).send({ stocktakeVarianceWarnPct: '5' }).expect(200);
+    // صنف نضيف عشان الفرق يبقى معروف
+    const sugar = (await request(h).post('/items').set(auth()).send({ name: 'سكر جرد', pricePiasters: 100, costPiasters: 1000, unitType: 'WEIGHT', unit: 'كيلو' })).body;
+    await request(h).post('/stock/receive').set(auth()).send({ itemId: sugar.id, qty: 1000 }).expect(201);
     const draft = (await request(h).post('/stocktakes').set(auth()).send({ note: 'جرد اختبار' })).body;
-    const stock = (await db.item.findUnique({ where: { id: bean.id } }))!.stock;
-    // ناقص ١٠٠ جرام = ٦ جنيه من قيمة صغيرة → فوق ٥٪
-    await request(h).post(`/stocktakes/${draft.number}/lines`).set(auth()).send({ itemId: bean.id, countedQty: stock - 100 }).expect(201);
+    // ناقص ١٠٠ جرام من ١٠٠٠ = ١٠٪ → فوق ٥٪
+    await request(h).post(`/stocktakes/${draft.number}/lines`).set(auth()).send({ itemId: sugar.id, countedQty: 900 }).expect(201);
     const blocked = await request(h).post(`/stocktakes/${draft.number}/post`).set(auth()).send({});
     expect(blocked.status).toBe(409); expect(blocked.body.message).toContain('فرق الجرد');
     await request(h).post(`/stocktakes/${draft.number}/post`).set(auth()).send({ confirm: true }).expect(201);

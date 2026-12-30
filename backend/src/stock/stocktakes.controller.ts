@@ -134,6 +134,10 @@ export class StocktakesController {
       // الرصيد اتغير من وقت الجرد؟ بنوقف ونطلب تأكيد بالكمية النهائية
       const moved = lines.filter(l => l.stock !== l.bookQty)
         .map(l => ({ itemId: l.itemId, name: l.name, bookQty: l.bookQty, currentQty: l.stock, countedQty: l.countedQty }));
+      if (moved.length && !confirm) {
+        fail(`الرصيد اتغير في ${moved.length} صنف من وقت الجرد. راجع الكمية النهائية قبل الترحيل.`,
+          'شوف الرصيد وقت الجرد والرصيد الحالي، وأكّد الكمية اللي هتترحّل.', 409);
+      }
       // تحذير الفرق الكبير: فوق النسبة المحددة في الإعدادات بيظهر الفرق والقيمة قبل الترحيل (مش منع)
       const warnPct = Number((await tx.setting.findUnique({ where: { key: 'stocktakeVarianceWarnPct' } }))?.value ?? 5);
       const bookValue = lines.reduce((n, l) => n + l.bookQty * l.costPiasters, 0);
@@ -143,10 +147,6 @@ export class StocktakesController {
       if (warnPct > 0 && bookValue > 0 && variancePct > warnPct && !confirm) {
         fail(`فرق الجرد ${varianceValue / 100} (${variancePct.toFixed(1)}% من قيمة المخزون) أكبر من الحد المسموح ${warnPct}%.`,
           'راجع الأصناف اللي عليها فرق، وبعدها رحّل المحضر مع التأكيد.', 409);
-      }
-      if (moved.length && !confirm) {
-        fail(`الرصيد اتغير في ${moved.length} صنف من وقت الجرد. راجع الكمية النهائية قبل الترحيل.`,
-          'شوف الرصيد وقت الجرد والرصيد الحالي، وأكّد الكمية اللي هتترحّل.', 409);
       }
       for (const l of lines) {
         const diff = l.countedQty - l.stock; // بالفرق بس، عشان ما يدوسش على حركة حصلت بعد الجرد
