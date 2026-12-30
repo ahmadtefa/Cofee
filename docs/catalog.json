@@ -1,0 +1,6029 @@
+{
+ "generated": "docs/catalog.json",
+ "categories": [
+  "مشروبات ساخنة",
+  "مشروبات باردة",
+  "مشروبات غازية",
+  "فطار",
+  "ساندوتشات",
+  "بيتزا ومعجنات",
+  "مشويات",
+  "مقبلات وسلطات",
+  "حلويات",
+  "تذاكر لعب",
+  "مواد خام"
+ ],
+ "materials": [
+  {
+   "name": "بن مطحون إسبريسو",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 65000,
+   "costPerBase": 65.0,
+   "note": "كيلو بن محمص مطحون للمكبس/الإسبريسو",
+   "weeklyNet": 11018.0,
+   "weeklyBuy": 11242.9,
+   "openingUnits": 12,
+   "openingStock": 12000
+  },
+  {
+   "name": "بن ناعم تركي",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 55000,
+   "costPerBase": 55.0,
+   "note": "طحن ناعم للتركي",
+   "weeklyNet": 1960.0,
+   "weeklyBuy": 2000.0,
+   "openingUnits": 2,
+   "openingStock": 2000
+  },
+  {
+   "name": "قهوة سريعة الذوبان",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 140000,
+   "costPerBase": 140.0,
+   "note": "نسكافيه/جولد",
+   "weeklyNet": 252.0,
+   "weeklyBuy": 252.0,
+   "openingUnits": 1,
+   "openingStock": 1000
+  },
+  {
+   "name": "كيس شاي أسود",
+   "base": "pc",
+   "pack": 1,
+   "unitLabel": "قطعة",
+   "costPiasters": 75,
+   "costPerBase": 75.0,
+   "note": "كيس ٢ جم فردي",
+   "weeklyNet": 1722.0,
+   "weeklyBuy": 1722.0,
+   "openingUnits": 1722,
+   "openingStock": 1722
+  },
+  {
+   "name": "نعناع طازج",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 6000,
+   "costPerBase": 6.0,
+   "note": "",
+   "weeklyNet": 1575.0,
+   "weeklyBuy": 1852.9,
+   "openingUnits": 2,
+   "openingStock": 2000
+  },
+  {
+   "name": "قرفة مطحونة",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 18000,
+   "costPerBase": 18.0,
+   "note": "",
+   "weeklyNet": 182.0,
+   "weeklyBuy": 182.0,
+   "openingUnits": 1,
+   "openingStock": 1000
+  },
+  {
+   "name": "كاكاو بودرة",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 38000,
+   "costPerBase": 38.0,
+   "note": "",
+   "weeklyNet": 1680.0,
+   "weeklyBuy": 1680.0,
+   "openingUnits": 2,
+   "openingStock": 2000
+  },
+  {
+   "name": "شوكولاتة دارك للتسييح",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 42000,
+   "costPerBase": 42.0,
+   "note": "",
+   "weeklyNet": 0.0,
+   "weeklyBuy": 0.0,
+   "openingUnits": 1,
+   "openingStock": 1000
+  },
+  {
+   "name": "فانيليا سائلة",
+   "base": "ml",
+   "pack": 1000,
+   "unitLabel": "لتر",
+   "costPiasters": 90000,
+   "costPerBase": 90.0,
+   "note": "زجاجة ١ لتر",
+   "weeklyNet": 308.0,
+   "weeklyBuy": 308.0,
+   "openingUnits": 1,
+   "openingStock": 1000
+  },
+  {
+   "name": "كراميل صوص",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 35000,
+   "costPerBase": 35.0,
+   "note": "",
+   "weeklyNet": 0.0,
+   "weeklyBuy": 0.0,
+   "openingUnits": 1,
+   "openingStock": 1000
+  },
+  {
+   "name": "سكر أبيض",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 3200,
+   "costPerBase": 3.2,
+   "note": "",
+   "weeklyNet": 24145.8,
+   "weeklyBuy": 24145.8,
+   "openingUnits": 25,
+   "openingStock": 25000
+  },
+  {
+   "name": "سكر بني",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 4500,
+   "costPerBase": 4.5,
+   "note": "",
+   "weeklyNet": 1075.2,
+   "weeklyBuy": 1075.2,
+   "openingUnits": 2,
+   "openingStock": 2000
+  },
+  {
+   "name": "عسل نحل",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 25000,
+   "costPerBase": 25.0,
+   "note": "",
+   "weeklyNet": 3346.0,
+   "weeklyBuy": 3346.0,
+   "openingUnits": 4,
+   "openingStock": 4000
+  },
+  {
+   "name": "لبن كامل الدسم",
+   "base": "ml",
+   "pack": 1000,
+   "unitLabel": "لتر",
+   "costPiasters": 4200,
+   "costPerBase": 4.2,
+   "note": "لبن معقّم ١ لتر",
+   "weeklyNet": 162120.0,
+   "weeklyBuy": 162120.0,
+   "openingUnits": 163,
+   "openingStock": 163000
+  },
+  {
+   "name": "لبن بودرة",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 32000,
+   "costPerBase": 32.0,
+   "note": "",
+   "weeklyNet": 1400.0,
+   "weeklyBuy": 1400.0,
+   "openingUnits": 2,
+   "openingStock": 2000
+  },
+  {
+   "name": "لبن مكثف محلى",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 12000,
+   "costPerBase": 12.0,
+   "note": "",
+   "weeklyNet": 0.0,
+   "weeklyBuy": 0.0,
+   "openingUnits": 1,
+   "openingStock": 1000
+  },
+  {
+   "name": "كريمة خفق",
+   "base": "ml",
+   "pack": 1000,
+   "unitLabel": "لتر",
+   "costPiasters": 15000,
+   "costPerBase": 15.0,
+   "note": "",
+   "weeklyNet": 3360.0,
+   "weeklyBuy": 3360.0,
+   "openingUnits": 4,
+   "openingStock": 4000
+  },
+  {
+   "name": "زبادي طبيعي",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 5500,
+   "costPerBase": 5.5,
+   "note": "",
+   "weeklyNet": 20274.8,
+   "weeklyBuy": 20274.8,
+   "openingUnits": 21,
+   "openingStock": 21000
+  },
+  {
+   "name": "جبنة كريمي",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 26000,
+   "costPerBase": 26.0,
+   "note": "",
+   "weeklyNet": 5040.0,
+   "weeklyBuy": 5040.0,
+   "openingUnits": 6,
+   "openingStock": 6000
+  },
+  {
+   "name": "مركز عصير برتقال",
+   "base": "ml",
+   "pack": 1000,
+   "unitLabel": "لتر",
+   "costPiasters": 18000,
+   "costPerBase": 18.0,
+   "note": "مركز تخفيف ١+٤",
+   "weeklyNet": 10500.0,
+   "weeklyBuy": 10500.0,
+   "openingUnits": 11,
+   "openingStock": 11000
+  },
+  {
+   "name": "مركز عصير تفاح",
+   "base": "ml",
+   "pack": 1000,
+   "unitLabel": "لتر",
+   "costPiasters": 20000,
+   "costPerBase": 20.0,
+   "note": "مركز تخفيف ١+٤",
+   "weeklyNet": 7492.8,
+   "weeklyBuy": 7492.8,
+   "openingUnits": 8,
+   "openingStock": 8000
+  },
+  {
+   "name": "برتقال طازج",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 2500,
+   "costPerBase": 2.5,
+   "note": "",
+   "weeklyNet": 63000.0,
+   "weeklyBuy": 157500.0,
+   "openingUnits": 158,
+   "openingStock": 158000
+  },
+  {
+   "name": "ليمون طازج",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 3500,
+   "costPerBase": 3.5,
+   "note": "",
+   "weeklyNet": 37121.0,
+   "weeklyBuy": 86327.9,
+   "openingUnits": 87,
+   "openingStock": 87000
+  },
+  {
+   "name": "لب مانجو طازج",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 12000,
+   "costPerBase": 12.0,
+   "note": "مانجو مقشر من غير نوى",
+   "weeklyNet": 21000.0,
+   "weeklyBuy": 30434.8,
+   "openingUnits": 31,
+   "openingStock": 31000
+  },
+  {
+   "name": "مانجو مجمد مكعبات",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 13000,
+   "costPerBase": 13.0,
+   "note": "",
+   "weeklyNet": 15750.0,
+   "weeklyBuy": 21283.8,
+   "openingUnits": 22,
+   "openingStock": 22000
+  },
+  {
+   "name": "فراولة طازجة",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 9000,
+   "costPerBase": 9.0,
+   "note": "",
+   "weeklyNet": 14049.0,
+   "weeklyBuy": 15270.7,
+   "openingUnits": 16,
+   "openingStock": 16000
+  },
+  {
+   "name": "شراب كولا مركز",
+   "base": "ml",
+   "pack": 1000,
+   "unitLabel": "لتر",
+   "costPiasters": 9000,
+   "costPerBase": 9.0,
+   "note": "بيبة/كولا مركز لنظام post-mix",
+   "weeklyNet": 16800.0,
+   "weeklyBuy": 16800.0,
+   "openingUnits": 17,
+   "openingStock": 17000
+  },
+  {
+   "name": "ماء مكربن",
+   "base": "ml",
+   "pack": 1000,
+   "unitLabel": "لتر",
+   "costPiasters": 300,
+   "costPerBase": 0.3,
+   "note": "مياه فلتر + غاز CO2 — التكلفة على اللتر",
+   "weeklyNet": 67200.0,
+   "weeklyBuy": 67200.0,
+   "openingUnits": 68,
+   "openingStock": 68000
+  },
+  {
+   "name": "كولا كانز ٣٣٠",
+   "base": "pc",
+   "pack": 1,
+   "unitLabel": "قطعة",
+   "costPiasters": 1800,
+   "costPerBase": 1800.0,
+   "note": "",
+   "weeklyNet": 175.0,
+   "weeklyBuy": 175.0,
+   "openingUnits": 175,
+   "openingStock": 175
+  },
+  {
+   "name": "صودا كانز ٣٣٠",
+   "base": "pc",
+   "pack": 1,
+   "unitLabel": "قطعة",
+   "costPiasters": 1500,
+   "costPerBase": 1500.0,
+   "note": "",
+   "weeklyNet": 105.0,
+   "weeklyBuy": 105.0,
+   "openingUnits": 105,
+   "openingStock": 105
+  },
+  {
+   "name": "مياه معدنية ٦٠٠ مل",
+   "base": "pc",
+   "pack": 1,
+   "unitLabel": "قطعة",
+   "costPiasters": 500,
+   "costPerBase": 500.0,
+   "note": "",
+   "weeklyNet": 280.0,
+   "weeklyBuy": 280.0,
+   "openingUnits": 280,
+   "openingStock": 280
+  },
+  {
+   "name": "مياه (فلتر)",
+   "base": "ml",
+   "pack": 1000,
+   "unitLabel": "لتر",
+   "costPiasters": 150,
+   "costPerBase": 0.15,
+   "note": "تكلفة الفلتر والصيانة على اللتر",
+   "weeklyNet": 447370.0,
+   "weeklyBuy": 447370.0,
+   "openingUnits": 448,
+   "openingStock": 448000
+  },
+  {
+   "name": "طماطم",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 2200,
+   "costPerBase": 2.2,
+   "note": "",
+   "weeklyNet": 35110.6,
+   "weeklyBuy": 38163.7,
+   "openingUnits": 39,
+   "openingStock": 39000
+  },
+  {
+   "name": "خيار",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 2500,
+   "costPerBase": 2.5,
+   "note": "",
+   "weeklyNet": 11957.4,
+   "weeklyBuy": 11957.4,
+   "openingUnits": 12,
+   "openingStock": 12000
+  },
+  {
+   "name": "جزر",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 1800,
+   "costPerBase": 1.8,
+   "note": "",
+   "weeklyNet": 1999.2,
+   "weeklyBuy": 2408.7,
+   "openingUnits": 3,
+   "openingStock": 3000
+  },
+  {
+   "name": "بصل أبيض",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 2000,
+   "costPerBase": 2.0,
+   "note": "",
+   "weeklyNet": 14138.6,
+   "weeklyBuy": 16633.6,
+   "openingUnits": 17,
+   "openingStock": 17000
+  },
+  {
+   "name": "بصل أحمر",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 2200,
+   "costPerBase": 2.2,
+   "note": "",
+   "weeklyNet": 2629.2,
+   "weeklyBuy": 3093.2,
+   "openingUnits": 4,
+   "openingStock": 4000
+  },
+  {
+   "name": "بصل أخضر",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 3000,
+   "costPerBase": 3.0,
+   "note": "",
+   "weeklyNet": 470.4,
+   "weeklyBuy": 588.0,
+   "openingUnits": 1,
+   "openingStock": 1000
+  },
+  {
+   "name": "ثوم",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 9000,
+   "costPerBase": 9.0,
+   "note": "",
+   "weeklyNet": 2347.8,
+   "weeklyBuy": 2762.1,
+   "openingUnits": 3,
+   "openingStock": 3000
+  },
+  {
+   "name": "كرفس",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 4000,
+   "costPerBase": 4.0,
+   "note": "",
+   "weeklyNet": 4247.6,
+   "weeklyBuy": 5309.5,
+   "openingUnits": 6,
+   "openingStock": 6000
+  },
+  {
+   "name": "بقدونس",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 3000,
+   "costPerBase": 3.0,
+   "note": "",
+   "weeklyNet": 4592.0,
+   "weeklyBuy": 5740.0,
+   "openingUnits": 6,
+   "openingStock": 6000
+  },
+  {
+   "name": "كزبرة خضراء",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 3000,
+   "costPerBase": 3.0,
+   "note": "",
+   "weeklyNet": 2100.0,
+   "weeklyBuy": 2500.0,
+   "openingUnits": 3,
+   "openingStock": 3000
+  },
+  {
+   "name": "ريحان طازج",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 4000,
+   "costPerBase": 4.0,
+   "note": "",
+   "weeklyNet": 315.0,
+   "weeklyBuy": 370.6,
+   "openingUnits": 1,
+   "openingStock": 1000
+  },
+  {
+   "name": "سبانخ صغيرة",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 6000,
+   "costPerBase": 6.0,
+   "note": "",
+   "weeklyNet": 6000.4,
+   "weeklyBuy": 7059.3,
+   "openingUnits": 8,
+   "openingStock": 8000
+  },
+  {
+   "name": "خس رومين",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 4500,
+   "costPerBase": 4.5,
+   "note": "",
+   "weeklyNet": 5135.2,
+   "weeklyBuy": 6419.0,
+   "openingUnits": 7,
+   "openingStock": 7000
+  },
+  {
+   "name": "كرنب أخضر",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 2000,
+   "costPerBase": 2.0,
+   "note": "",
+   "weeklyNet": 764.4,
+   "weeklyBuy": 1019.2,
+   "openingUnits": 2,
+   "openingStock": 2000
+  },
+  {
+   "name": "كرنب بنفسجي",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 3000,
+   "costPerBase": 3.0,
+   "note": "",
+   "weeklyNet": 378.0,
+   "weeklyBuy": 504.0,
+   "openingUnits": 1,
+   "openingStock": 1000
+  },
+  {
+   "name": "بطاطس",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 2200,
+   "costPerBase": 2.2,
+   "note": "",
+   "weeklyNet": 56350.0,
+   "weeklyBuy": 70437.5,
+   "openingUnits": 71,
+   "openingStock": 71000
+  },
+  {
+   "name": "توت بري مجفف",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 38000,
+   "costPerBase": 38.0,
+   "note": "",
+   "weeklyNet": 2889.6,
+   "weeklyBuy": 2889.6,
+   "openingUnits": 3,
+   "openingStock": 3000
+  },
+  {
+   "name": "دقيق فاخر",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 2800,
+   "costPerBase": 2.8,
+   "note": "",
+   "weeklyNet": 48795.6,
+   "weeklyBuy": 49791.4,
+   "openingUnits": 50,
+   "openingStock": 50000
+  },
+  {
+   "name": "خميرة فورية",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 16000,
+   "costPerBase": 16.0,
+   "note": "",
+   "weeklyNet": 43.7,
+   "weeklyBuy": 43.7,
+   "openingUnits": 1,
+   "openingStock": 1000
+  },
+  {
+   "name": "ملح",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 800,
+   "costPerBase": 0.8,
+   "note": "",
+   "weeklyNet": 2184.7,
+   "weeklyBuy": 2184.7,
+   "openingUnits": 3,
+   "openingStock": 3000
+  },
+  {
+   "name": "فلفل أسود مطحون",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 40000,
+   "costPerBase": 40.0,
+   "note": "",
+   "weeklyNet": 262.5,
+   "weeklyBuy": 262.5,
+   "openingUnits": 1,
+   "openingStock": 1000
+  },
+  {
+   "name": "فلفل أبيض مطحون",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 50000,
+   "costPerBase": 50.0,
+   "note": "",
+   "weeklyNet": 0.0,
+   "weeklyBuy": 0.0,
+   "openingUnits": 1,
+   "openingStock": 1000
+  },
+  {
+   "name": "أوريغانو مجفف",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 35000,
+   "costPerBase": 35.0,
+   "note": "",
+   "weeklyNet": 42.0,
+   "weeklyBuy": 42.0,
+   "openingUnits": 1,
+   "openingStock": 1000
+  },
+  {
+   "name": "ريحان مجفف",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 30000,
+   "costPerBase": 30.0,
+   "note": "",
+   "weeklyNet": 42.0,
+   "weeklyBuy": 42.0,
+   "openingUnits": 1,
+   "openingStock": 1000
+  },
+  {
+   "name": "مارجرام مجفف",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 32000,
+   "costPerBase": 32.0,
+   "note": "",
+   "weeklyNet": 25.2,
+   "weeklyBuy": 25.2,
+   "openingUnits": 1,
+   "openingStock": 1000
+  },
+  {
+   "name": "زعتر مجفف",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 20000,
+   "costPerBase": 20.0,
+   "note": "",
+   "weeklyNet": 25.2,
+   "weeklyBuy": 25.2,
+   "openingUnits": 1,
+   "openingStock": 1000
+  },
+  {
+   "name": "بقدونس مجفف",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 35000,
+   "costPerBase": 35.0,
+   "note": "",
+   "weeklyNet": 733.6,
+   "weeklyBuy": 733.6,
+   "openingUnits": 1,
+   "openingStock": 1000
+  },
+  {
+   "name": "ثوم بودرة",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 30000,
+   "costPerBase": 30.0,
+   "note": "",
+   "weeklyNet": 259.0,
+   "weeklyBuy": 259.0,
+   "openingUnits": 1,
+   "openingStock": 1000
+  },
+  {
+   "name": "بصل بودرة",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 26000,
+   "costPerBase": 26.0,
+   "note": "",
+   "weeklyNet": 133.0,
+   "weeklyBuy": 133.0,
+   "openingUnits": 1,
+   "openingStock": 1000
+  },
+  {
+   "name": "خردل جاف",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 22000,
+   "costPerBase": 22.0,
+   "note": "",
+   "weeklyNet": 266.0,
+   "weeklyBuy": 266.0,
+   "openingUnits": 1,
+   "openingStock": 1000
+  },
+  {
+   "name": "زيت زيتون بكر",
+   "base": "ml",
+   "pack": 1000,
+   "unitLabel": "لتر",
+   "costPiasters": 42000,
+   "costPerBase": 42.0,
+   "note": "",
+   "weeklyNet": 5642.0,
+   "weeklyBuy": 5642.0,
+   "openingUnits": 6,
+   "openingStock": 6000
+  },
+  {
+   "name": "زيت نباتي للقلي",
+   "base": "ml",
+   "pack": 1000,
+   "unitLabel": "لتر",
+   "costPiasters": 9500,
+   "costPerBase": 9.5,
+   "note": "",
+   "weeklyNet": 16275.0,
+   "weeklyBuy": 16275.0,
+   "openingUnits": 17,
+   "openingStock": 17000
+  },
+  {
+   "name": "خل بلسمي",
+   "base": "ml",
+   "pack": 1000,
+   "unitLabel": "لتر",
+   "costPiasters": 12000,
+   "costPerBase": 12.0,
+   "note": "",
+   "weeklyNet": 495.6,
+   "weeklyBuy": 495.6,
+   "openingUnits": 1,
+   "openingStock": 1000
+  },
+  {
+   "name": "خل تفاح",
+   "base": "ml",
+   "pack": 1000,
+   "unitLabel": "لتر",
+   "costPiasters": 6000,
+   "costPerBase": 6.0,
+   "note": "",
+   "weeklyNet": 2044.0,
+   "weeklyBuy": 2044.0,
+   "openingUnits": 3,
+   "openingStock": 3000
+  },
+  {
+   "name": "صوص طماطم بيوريه",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 7500,
+   "costPerBase": 7.5,
+   "note": "",
+   "weeklyNet": 6300.0,
+   "weeklyBuy": 6300.0,
+   "openingUnits": 7,
+   "openingStock": 7000
+  },
+  {
+   "name": "معجون طماطم",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 9000,
+   "costPerBase": 9.0,
+   "note": "",
+   "weeklyNet": 1335.6,
+   "weeklyBuy": 1335.6,
+   "openingUnits": 2,
+   "openingStock": 2000
+  },
+  {
+   "name": "كاتشب",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 7500,
+   "costPerBase": 7.5,
+   "note": "",
+   "weeklyNet": 14453.6,
+   "weeklyBuy": 14453.6,
+   "openingUnits": 15,
+   "openingStock": 15000
+  },
+  {
+   "name": "مايونيز",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 9000,
+   "costPerBase": 9.0,
+   "note": "",
+   "weeklyNet": 10220.0,
+   "weeklyBuy": 10220.0,
+   "openingUnits": 11,
+   "openingStock": 11000
+  },
+  {
+   "name": "مايونيز قليل الدسم",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 11000,
+   "costPerBase": 11.0,
+   "note": "",
+   "weeklyNet": 5579.0,
+   "weeklyBuy": 5579.0,
+   "openingUnits": 6,
+   "openingStock": 6000
+  },
+  {
+   "name": "طحينة",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 13000,
+   "costPerBase": 13.0,
+   "note": "",
+   "weeklyNet": 15295.0,
+   "weeklyBuy": 15295.0,
+   "openingUnits": 16,
+   "openingStock": 16000
+  },
+  {
+   "name": "مرق دجاج بودرة",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 26000,
+   "costPerBase": 26.0,
+   "note": "",
+   "weeklyNet": 504.0,
+   "weeklyBuy": 504.0,
+   "openingUnits": 1,
+   "openingStock": 1000
+  },
+  {
+   "name": "عجين معجنات (فطير/كرواسون)",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 7000,
+   "costPerBase": 7.0,
+   "note": "عجين مورّق مجمد",
+   "weeklyNet": 26600.0,
+   "weeklyBuy": 28000.0,
+   "openingUnits": 29,
+   "openingStock": 29000
+  },
+  {
+   "name": "جبنة موزاريلا مبشور",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 26000,
+   "costPerBase": 26.0,
+   "note": "",
+   "weeklyNet": 10609.2,
+   "weeklyBuy": 11051.2,
+   "openingUnits": 12,
+   "openingStock": 12000
+  },
+  {
+   "name": "جبنة فيورديلاتي",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 32000,
+   "costPerBase": 32.0,
+   "note": "موزاريلا طازة في سائل",
+   "weeklyNet": 9450.0,
+   "weeklyBuy": 9450.0,
+   "openingUnits": 10,
+   "openingStock": 10000
+  },
+  {
+   "name": "جبنة شيدر شرائح",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 24000,
+   "costPerBase": 24.0,
+   "note": "",
+   "weeklyNet": 8400.0,
+   "weeklyBuy": 8400.0,
+   "openingUnits": 9,
+   "openingStock": 9000
+  },
+  {
+   "name": "جبنة بيضاء (قريش/دمياطي)",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 14000,
+   "costPerBase": 14.0,
+   "note": "",
+   "weeklyNet": 14280.0,
+   "weeklyBuy": 14280.0,
+   "openingUnits": 15,
+   "openingStock": 15000
+  },
+  {
+   "name": "لحم مفروم ٢٠٪ دهن",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 38000,
+   "costPerBase": 38.0,
+   "note": "",
+   "weeklyNet": 40656.0,
+   "weeklyBuy": 54940.5,
+   "openingUnits": 55,
+   "openingStock": 55000
+  },
+  {
+   "name": "لحم بقري تشاك",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 45000,
+   "costPerBase": 45.0,
+   "note": "بدون عظم، شبه خالي من الدهن",
+   "weeklyNet": 23800.0,
+   "weeklyBuy": 37777.8,
+   "openingUnits": 38,
+   "openingStock": 38000
+  },
+  {
+   "name": "دجاج كامل",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 11000,
+   "costPerBase": 11.0,
+   "note": "",
+   "weeklyNet": 18673.2,
+   "weeklyBuy": 51870.0,
+   "openingUnits": 52,
+   "openingStock": 52000
+  },
+  {
+   "name": "صدور دجاج بالعظم والجلد",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 22000,
+   "costPerBase": 22.0,
+   "note": "نصف ظهر",
+   "weeklyNet": 0.0,
+   "weeklyBuy": 0.0,
+   "openingUnits": 1,
+   "openingStock": 1000
+  },
+  {
+   "name": "دجاج مقطع بدون عظم",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 15000,
+   "costPerBase": 15.0,
+   "note": "",
+   "weeklyNet": 91280.0,
+   "weeklyBuy": 130400.0,
+   "openingUnits": 131,
+   "openingStock": 131000
+  },
+  {
+   "name": "أرز أبيض مسلوق",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 5500,
+   "costPerBase": 5.5,
+   "note": "أرز مصري مطبوخ",
+   "weeklyNet": 12600.0,
+   "weeklyBuy": 12600.0,
+   "openingUnits": 13,
+   "openingStock": 13000
+  },
+  {
+   "name": "صوص باربكيو جاهز",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 18000,
+   "costPerBase": 18.0,
+   "note": "",
+   "weeklyNet": 1260.0,
+   "weeklyBuy": 1260.0,
+   "openingUnits": 2,
+   "openingStock": 2000
+  },
+  {
+   "name": "بهارات شاورما",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 40000,
+   "costPerBase": 40.0,
+   "note": "خلطة جاهزة",
+   "weeklyNet": 210.0,
+   "weeklyBuy": 210.0,
+   "openingUnits": 1,
+   "openingStock": 1000
+  },
+  {
+   "name": "بهارات كفتة",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 38000,
+   "costPerBase": 38.0,
+   "note": "خلطة جاهزة",
+   "weeklyNet": 168.0,
+   "weeklyBuy": 168.0,
+   "openingUnits": 1,
+   "openingStock": 1000
+  },
+  {
+   "name": "خبز رول حبة كاملة",
+   "base": "pc",
+   "pack": 1,
+   "unitLabel": "قطعة",
+   "costPiasters": 400,
+   "costPerBase": 400.0,
+   "note": "",
+   "weeklyNet": 371.0,
+   "weeklyBuy": 371.0,
+   "openingUnits": 371,
+   "openingStock": 371
+  },
+  {
+   "name": "خبز برجر",
+   "base": "pc",
+   "pack": 1,
+   "unitLabel": "قطعة",
+   "costPiasters": 600,
+   "costPerBase": 600.0,
+   "note": "",
+   "weeklyNet": 245.0,
+   "weeklyBuy": 245.0,
+   "openingUnits": 245,
+   "openingStock": 245
+  },
+  {
+   "name": "خبز صمون شاورما",
+   "base": "pc",
+   "pack": 1,
+   "unitLabel": "قطعة",
+   "costPiasters": 300,
+   "costPerBase": 300.0,
+   "note": "",
+   "weeklyNet": 763.0,
+   "weeklyBuy": 763.0,
+   "openingUnits": 763,
+   "openingStock": 763
+  },
+  {
+   "name": "خبز توست",
+   "base": "pc",
+   "pack": 1,
+   "unitLabel": "قطعة",
+   "costPiasters": 1200,
+   "costPerBase": 1200.0,
+   "note": "رغيف",
+   "weeklyNet": 364.0,
+   "weeklyBuy": 364.0,
+   "openingUnits": 364,
+   "openingStock": 364
+  },
+  {
+   "name": "كوب ورقي ٨ أونصة",
+   "base": "pc",
+   "pack": 1,
+   "unitLabel": "قطعة",
+   "costPiasters": 150,
+   "costPerBase": 150.0,
+   "note": "",
+   "weeklyNet": 1246.0,
+   "weeklyBuy": 1246.0,
+   "openingUnits": 1246,
+   "openingStock": 1246
+  },
+  {
+   "name": "كوب ورقي ١٢ أونصة",
+   "base": "pc",
+   "pack": 1,
+   "unitLabel": "قطعة",
+   "costPiasters": 200,
+   "costPerBase": 200.0,
+   "note": "",
+   "weeklyNet": 1316.0,
+   "weeklyBuy": 1316.0,
+   "openingUnits": 1316,
+   "openingStock": 1316
+  },
+  {
+   "name": "كوب شفاف ١٦ أونصة",
+   "base": "pc",
+   "pack": 1,
+   "unitLabel": "قطعة",
+   "costPiasters": 300,
+   "costPerBase": 300.0,
+   "note": "للعصائر والبارفيه",
+   "weeklyNet": 1764.0,
+   "weeklyBuy": 1764.0,
+   "openingUnits": 1764,
+   "openingStock": 1764
+  },
+  {
+   "name": "غطاء كوب",
+   "base": "pc",
+   "pack": 1,
+   "unitLabel": "قطعة",
+   "costPiasters": 60,
+   "costPerBase": 60.0,
+   "note": "",
+   "weeklyNet": 3472.0,
+   "weeklyBuy": 3472.0,
+   "openingUnits": 3472,
+   "openingStock": 3472
+  },
+  {
+   "name": "شاليمو (سترو)",
+   "base": "pc",
+   "pack": 1,
+   "unitLabel": "قطعة",
+   "costPiasters": 30,
+   "costPerBase": 30.0,
+   "note": "",
+   "weeklyNet": 1785.0,
+   "weeklyBuy": 1785.0,
+   "openingUnits": 1785,
+   "openingStock": 1785
+  },
+  {
+   "name": "علبة تيك أواي",
+   "base": "pc",
+   "pack": 1,
+   "unitLabel": "قطعة",
+   "costPiasters": 400,
+   "costPerBase": 400.0,
+   "note": "",
+   "weeklyNet": 0.0,
+   "weeklyBuy": 0.0,
+   "openingUnits": 5,
+   "openingStock": 5
+  },
+  {
+   "name": "منديل",
+   "base": "pc",
+   "pack": 1,
+   "unitLabel": "قطعة",
+   "costPiasters": 20,
+   "costPerBase": 20.0,
+   "note": "",
+   "weeklyNet": 0.0,
+   "weeklyBuy": 0.0,
+   "openingUnits": 5,
+   "openingStock": 5
+  },
+  {
+   "name": "فول مدمس",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 4500,
+   "costPerBase": 4.5,
+   "note": "",
+   "weeklyNet": 68600.0,
+   "weeklyBuy": 68600.0,
+   "openingUnits": 69,
+   "openingStock": 69000
+  },
+  {
+   "name": "بيض",
+   "base": "pc",
+   "pack": 1,
+   "unitLabel": "قطعة",
+   "costPiasters": 500,
+   "costPerBase": 500.0,
+   "note": "",
+   "weeklyNet": 393.4,
+   "weeklyBuy": 393.4,
+   "openingUnits": 394,
+   "openingStock": 394
+  },
+  {
+   "name": "تونة معلبة مصفاة",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 32000,
+   "costPerBase": 32.0,
+   "note": "",
+   "weeklyNet": 7219.8,
+   "weeklyBuy": 7219.8,
+   "openingUnits": 8,
+   "openingStock": 8000
+  },
+  {
+   "name": "بسكويت مطحون للقاعدة",
+   "base": "g",
+   "pack": 1000,
+   "unitLabel": "كجم",
+   "costPiasters": 12000,
+   "costPerBase": 12.0,
+   "note": "",
+   "weeklyNet": 2240.0,
+   "weeklyBuy": 2240.0,
+   "openingUnits": 3,
+   "openingStock": 3000
+  },
+  {
+   "name": "آيس كريم فانيليا",
+   "base": "ml",
+   "pack": 1000,
+   "unitLabel": "لتر",
+   "costPiasters": 12000,
+   "costPerBase": 12.0,
+   "note": "",
+   "weeklyNet": 22680.0,
+   "weeklyBuy": 22680.0,
+   "openingUnits": 23,
+   "openingStock": 23000
+  }
+ ],
+ "items": [
+  {
+   "name": "شاي أسود بكيس",
+   "section": "مشروبات ساخنة",
+   "station": "DRINKS",
+   "kind": "SOLD",
+   "pricePiasters": 1500,
+   "dailyQty": 60,
+   "costPiasters": 418,
+   "components": [
+    {
+     "material": "كيس شاي أسود",
+     "qty": 2,
+     "code": "R",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 150,
+     "needBuy": 2
+    },
+    {
+     "material": "مياه (فلتر)",
+     "qty": 237,
+     "code": "R",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 36,
+     "needBuy": 237
+    },
+    {
+     "material": "سكر أبيض",
+     "qty": 7,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 22,
+     "needBuy": 7
+    },
+    {
+     "material": "كوب ورقي ٨ أونصة",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 150,
+     "needBuy": 1
+    },
+    {
+     "material": "غطاء كوب",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 60,
+     "needBuy": 1
+    }
+   ],
+   "groups": [
+    "sugar"
+   ],
+   "profitPiasters": 1082
+  },
+  {
+   "name": "شاي بالنعناع",
+   "section": "مشروبات ساخنة",
+   "station": "DRINKS",
+   "kind": "SOLD",
+   "pricePiasters": 2000,
+   "dailyQty": 25,
+   "costPiasters": 448,
+   "components": [
+    {
+     "material": "كيس شاي أسود",
+     "qty": 2,
+     "code": "R",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 150,
+     "needBuy": 2
+    },
+    {
+     "material": "نعناع طازج",
+     "qty": 5,
+     "code": "D",
+     "wastePrepPct": 15,
+     "wasteCookPct": 0,
+     "wasteStatus": "مقترح",
+     "costPiasters": 30,
+     "needBuy": 5.9
+    },
+    {
+     "material": "مياه (فلتر)",
+     "qty": 237,
+     "code": "R",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 36,
+     "needBuy": 237
+    },
+    {
+     "material": "سكر أبيض",
+     "qty": 7,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 22,
+     "needBuy": 7
+    },
+    {
+     "material": "كوب ورقي ٨ أونصة",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 150,
+     "needBuy": 1
+    },
+    {
+     "material": "غطاء كوب",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 60,
+     "needBuy": 1
+    }
+   ],
+   "groups": [
+    "sugar"
+   ],
+   "profitPiasters": 1552
+  },
+  {
+   "name": "شاي أخضر",
+   "section": "مشروبات ساخنة",
+   "station": "DRINKS",
+   "kind": "SOLD",
+   "pricePiasters": 2000,
+   "dailyQty": 8,
+   "costPiasters": 418,
+   "components": [
+    {
+     "material": "كيس شاي أسود",
+     "qty": 2,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 150,
+     "needBuy": 2
+    },
+    {
+     "material": "مياه (فلتر)",
+     "qty": 237,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 36,
+     "needBuy": 237
+    },
+    {
+     "material": "سكر أبيض",
+     "qty": 7,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 22,
+     "needBuy": 7
+    },
+    {
+     "material": "كوب ورقي ٨ أونصة",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 150,
+     "needBuy": 1
+    },
+    {
+     "material": "غطاء كوب",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 60,
+     "needBuy": 1
+    }
+   ],
+   "groups": [
+    "sugar"
+   ],
+   "profitPiasters": 1582
+  },
+  {
+   "name": "إسبريسو — شوت واحد",
+   "section": "مشروبات ساخنة",
+   "station": "DRINKS",
+   "kind": "SOLD",
+   "pricePiasters": 3000,
+   "dailyQty": 30,
+   "costPiasters": 605,
+   "components": [
+    {
+     "material": "بن مطحون إسبريسو",
+     "qty": 7,
+     "code": "R",
+     "wastePrepPct": 0,
+     "wasteCookPct": 2,
+     "wasteStatus": "مقترح",
+     "costPiasters": 455,
+     "needBuy": 7.1
+    },
+    {
+     "material": "كوب ورقي ٨ أونصة",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 150,
+     "needBuy": 1
+    }
+   ],
+   "groups": [
+    "sugar"
+   ],
+   "profitPiasters": 2395
+  },
+  {
+   "name": "إسبريسو — شوتين",
+   "section": "مشروبات ساخنة",
+   "station": "DRINKS",
+   "kind": "SOLD",
+   "pricePiasters": 4000,
+   "dailyQty": 15,
+   "costPiasters": 1060,
+   "components": [
+    {
+     "material": "بن مطحون إسبريسو",
+     "qty": 14,
+     "code": "C",
+     "wastePrepPct": 0,
+     "wasteCookPct": 2,
+     "wasteStatus": "مقترح",
+     "costPiasters": 910,
+     "needBuy": 14.3
+    },
+    {
+     "material": "كوب ورقي ٨ أونصة",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 150,
+     "needBuy": 1
+    }
+   ],
+   "groups": [
+    "sugar"
+   ],
+   "profitPiasters": 2940
+  },
+  {
+   "name": "قهوة تركي",
+   "section": "مشروبات ساخنة",
+   "station": "DRINKS",
+   "kind": "SOLD",
+   "pricePiasters": 2500,
+   "dailyQty": 40,
+   "costPiasters": 562,
+   "components": [
+    {
+     "material": "بن ناعم تركي",
+     "qty": 7,
+     "code": "R",
+     "wastePrepPct": 0,
+     "wasteCookPct": 2,
+     "wasteStatus": "مقترح",
+     "costPiasters": 385,
+     "needBuy": 7.1
+    },
+    {
+     "material": "مياه (فلتر)",
+     "qty": 70,
+     "code": "R",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 10,
+     "needBuy": 70
+    },
+    {
+     "material": "سكر أبيض",
+     "qty": 5,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 16,
+     "needBuy": 5
+    },
+    {
+     "material": "كوب ورقي ٨ أونصة",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 150,
+     "needBuy": 1
+    }
+   ],
+   "groups": [
+    "sugar"
+   ],
+   "profitPiasters": 1938
+  },
+  {
+   "name": "نسكافيه",
+   "section": "مشروبات ساخنة",
+   "station": "DRINKS",
+   "kind": "SOLD",
+   "pricePiasters": 3000,
+   "dailyQty": 20,
+   "costPiasters": 884,
+   "components": [
+    {
+     "material": "قهوة سريعة الذوبان",
+     "qty": 1.8,
+     "code": "R",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 252,
+     "needBuy": 1.8
+    },
+    {
+     "material": "مياه (فلتر)",
+     "qty": 200,
+     "code": "R",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 30,
+     "needBuy": 200
+    },
+    {
+     "material": "لبن بودرة",
+     "qty": 10,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 320,
+     "needBuy": 10
+    },
+    {
+     "material": "سكر أبيض",
+     "qty": 7,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 22,
+     "needBuy": 7
+    },
+    {
+     "material": "كوب ورقي ١٢ أونصة",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 200,
+     "needBuy": 1
+    },
+    {
+     "material": "غطاء كوب",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 60,
+     "needBuy": 1
+    }
+   ],
+   "groups": [
+    "sugar",
+    "milk"
+   ],
+   "profitPiasters": 2116
+  },
+  {
+   "name": "أمريكانو",
+   "section": "مشروبات ساخنة",
+   "station": "DRINKS",
+   "kind": "SOLD",
+   "pricePiasters": 3500,
+   "dailyQty": 25,
+   "costPiasters": 878,
+   "components": [
+    {
+     "material": "بن مطحون إسبريسو",
+     "qty": 9,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 2,
+     "wasteStatus": "مقترح",
+     "costPiasters": 585,
+     "needBuy": 9.2
+    },
+    {
+     "material": "مياه (فلتر)",
+     "qty": 220,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 33,
+     "needBuy": 220
+    },
+    {
+     "material": "كوب ورقي ١٢ أونصة",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 200,
+     "needBuy": 1
+    },
+    {
+     "material": "غطاء كوب",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 60,
+     "needBuy": 1
+    }
+   ],
+   "groups": [
+    "sugar"
+   ],
+   "profitPiasters": 2622
+  },
+  {
+   "name": "قهوة فلتر",
+   "section": "مشروبات ساخنة",
+   "station": "DRINKS",
+   "kind": "SOLD",
+   "pricePiasters": 3500,
+   "dailyQty": 8,
+   "costPiasters": 1073,
+   "components": [
+    {
+     "material": "بن مطحون إسبريسو",
+     "qty": 12,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 2,
+     "wasteStatus": "مقترح",
+     "costPiasters": 780,
+     "needBuy": 12.2
+    },
+    {
+     "material": "مياه (فلتر)",
+     "qty": 220,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 33,
+     "needBuy": 220
+    },
+    {
+     "material": "كوب ورقي ١٢ أونصة",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 200,
+     "needBuy": 1
+    },
+    {
+     "material": "غطاء كوب",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 60,
+     "needBuy": 1
+    }
+   ],
+   "groups": [
+    "sugar"
+   ],
+   "profitPiasters": 2427
+  },
+  {
+   "name": "كابتشينو",
+   "section": "مشروبات ساخنة",
+   "station": "DRINKS",
+   "kind": "SOLD",
+   "pricePiasters": 5000,
+   "dailyQty": 30,
+   "costPiasters": 1300,
+   "components": [
+    {
+     "material": "بن مطحون إسبريسو",
+     "qty": 8,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 2,
+     "wasteStatus": "مقترح",
+     "costPiasters": 520,
+     "needBuy": 8.2
+    },
+    {
+     "material": "لبن كامل الدسم",
+     "qty": 120,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 504,
+     "needBuy": 120
+    },
+    {
+     "material": "سكر أبيض",
+     "qty": 5,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 16,
+     "needBuy": 5
+    },
+    {
+     "material": "كوب ورقي ١٢ أونصة",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 200,
+     "needBuy": 1
+    },
+    {
+     "material": "غطاء كوب",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 60,
+     "needBuy": 1
+    }
+   ],
+   "groups": [
+    "sugar",
+    "milk"
+   ],
+   "profitPiasters": 3700
+  },
+  {
+   "name": "لاتيه",
+   "section": "مشروبات ساخنة",
+   "station": "DRINKS",
+   "kind": "SOLD",
+   "pricePiasters": 5500,
+   "dailyQty": 25,
+   "costPiasters": 1552,
+   "components": [
+    {
+     "material": "بن مطحون إسبريسو",
+     "qty": 8,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 2,
+     "wasteStatus": "مقترح",
+     "costPiasters": 520,
+     "needBuy": 8.2
+    },
+    {
+     "material": "لبن كامل الدسم",
+     "qty": 180,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 756,
+     "needBuy": 180
+    },
+    {
+     "material": "سكر أبيض",
+     "qty": 5,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 16,
+     "needBuy": 5
+    },
+    {
+     "material": "كوب ورقي ١٢ أونصة",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 200,
+     "needBuy": 1
+    },
+    {
+     "material": "غطاء كوب",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 60,
+     "needBuy": 1
+    }
+   ],
+   "groups": [
+    "sugar",
+    "milk"
+   ],
+   "profitPiasters": 3948
+  },
+  {
+   "name": "قرفة باللبن",
+   "section": "مشروبات ساخنة",
+   "station": "DRINKS",
+   "kind": "SOLD",
+   "pricePiasters": 3500,
+   "dailyQty": 10,
+   "costPiasters": 1162,
+   "components": [
+    {
+     "material": "لبن كامل الدسم",
+     "qty": 200,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 840,
+     "needBuy": 200
+    },
+    {
+     "material": "قرفة مطحونة",
+     "qty": 2,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 36,
+     "needBuy": 2
+    },
+    {
+     "material": "سكر أبيض",
+     "qty": 8,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 26,
+     "needBuy": 8
+    },
+    {
+     "material": "كوب ورقي ١٢ أونصة",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 200,
+     "needBuy": 1
+    },
+    {
+     "material": "غطاء كوب",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 60,
+     "needBuy": 1
+    }
+   ],
+   "groups": [
+    "sugar"
+   ],
+   "profitPiasters": 2338
+  },
+  {
+   "name": "هوت شوكليت",
+   "section": "مشروبات ساخنة",
+   "station": "DRINKS",
+   "kind": "SOLD",
+   "pricePiasters": 4500,
+   "dailyQty": 12,
+   "costPiasters": 1804,
+   "components": [
+    {
+     "material": "كاكاو بودرة",
+     "qty": 12,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 456,
+     "needBuy": 12
+    },
+    {
+     "material": "سكر أبيض",
+     "qty": 10,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 32,
+     "needBuy": 10
+    },
+    {
+     "material": "لبن كامل الدسم",
+     "qty": 180,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 756,
+     "needBuy": 180
+    },
+    {
+     "material": "كريمة خفق",
+     "qty": 20,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 300,
+     "needBuy": 20
+    },
+    {
+     "material": "كوب ورقي ١٢ أونصة",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 200,
+     "needBuy": 1
+    },
+    {
+     "material": "غطاء كوب",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 60,
+     "needBuy": 1
+    }
+   ],
+   "groups": [
+    "sugar"
+   ],
+   "profitPiasters": 2696
+  },
+  {
+   "name": "موكا",
+   "section": "مشروبات ساخنة",
+   "station": "DRINKS",
+   "kind": "SOLD",
+   "pricePiasters": 5500,
+   "dailyQty": 12,
+   "costPiasters": 1740,
+   "components": [
+    {
+     "material": "بن مطحون إسبريسو",
+     "qty": 8,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 2,
+     "wasteStatus": "مقترح",
+     "costPiasters": 520,
+     "needBuy": 8.2
+    },
+    {
+     "material": "كاكاو بودرة",
+     "qty": 8,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 304,
+     "needBuy": 8
+    },
+    {
+     "material": "لبن كامل الدسم",
+     "qty": 150,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 630,
+     "needBuy": 150
+    },
+    {
+     "material": "سكر أبيض",
+     "qty": 8,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 26,
+     "needBuy": 8
+    },
+    {
+     "material": "كوب ورقي ١٢ أونصة",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 200,
+     "needBuy": 1
+    },
+    {
+     "material": "غطاء كوب",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 60,
+     "needBuy": 1
+    }
+   ],
+   "groups": [
+    "sugar",
+    "milk"
+   ],
+   "profitPiasters": 3760
+  },
+  {
+   "name": "سحلب",
+   "section": "مشروبات ساخنة",
+   "station": "DRINKS",
+   "kind": "SOLD",
+   "pricePiasters": 4000,
+   "dailyQty": 6,
+   "costPiasters": 1156,
+   "components": [
+    {
+     "material": "لبن كامل الدسم",
+     "qty": 200,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 840,
+     "needBuy": 200
+    },
+    {
+     "material": "سكر أبيض",
+     "qty": 12,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 38,
+     "needBuy": 12
+    },
+    {
+     "material": "قرفة مطحونة",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 18,
+     "needBuy": 1
+    },
+    {
+     "material": "كوب ورقي ١٢ أونصة",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 200,
+     "needBuy": 1
+    },
+    {
+     "material": "غطاء كوب",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 60,
+     "needBuy": 1
+    }
+   ],
+   "groups": [
+    "sugar"
+   ],
+   "profitPiasters": 2844
+  },
+  {
+   "name": "عصير برتقال (من مركز)",
+   "section": "مشروبات باردة",
+   "station": "DRINKS",
+   "kind": "SOLD",
+   "pricePiasters": 3500,
+   "dailyQty": 25,
+   "costPiasters": 1522,
+   "components": [
+    {
+     "material": "مركز عصير برتقال",
+     "qty": 60,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 1080,
+     "needBuy": 60
+    },
+    {
+     "material": "مياه (فلتر)",
+     "qty": 240,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 36,
+     "needBuy": 240
+    },
+    {
+     "material": "سكر أبيض",
+     "qty": 5,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 16,
+     "needBuy": 5
+    },
+    {
+     "material": "كوب شفاف ١٦ أونصة",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 300,
+     "needBuy": 1
+    },
+    {
+     "material": "غطاء كوب",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 60,
+     "needBuy": 1
+    },
+    {
+     "material": "شاليمو (سترو)",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 30,
+     "needBuy": 1
+    }
+   ],
+   "groups": [
+    "size"
+   ],
+   "profitPiasters": 1978
+  },
+  {
+   "name": "عصير تفاح (من مركز)",
+   "section": "مشروبات باردة",
+   "station": "DRINKS",
+   "kind": "SOLD",
+   "pricePiasters": 3500,
+   "dailyQty": 15,
+   "costPiasters": 1626,
+   "components": [
+    {
+     "material": "مركز عصير تفاح",
+     "qty": 60,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 1200,
+     "needBuy": 60
+    },
+    {
+     "material": "مياه (فلتر)",
+     "qty": 240,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 36,
+     "needBuy": 240
+    },
+    {
+     "material": "كوب شفاف ١٦ أونصة",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 300,
+     "needBuy": 1
+    },
+    {
+     "material": "غطاء كوب",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 60,
+     "needBuy": 1
+    },
+    {
+     "material": "شاليمو (سترو)",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 30,
+     "needBuy": 1
+    }
+   ],
+   "groups": [
+    "size"
+   ],
+   "profitPiasters": 1874
+  },
+  {
+   "name": "عصير برتقال طازج",
+   "section": "مشروبات باردة",
+   "station": "DRINKS",
+   "kind": "SOLD",
+   "pricePiasters": 4500,
+   "dailyQty": 30,
+   "costPiasters": 1140,
+   "components": [
+    {
+     "material": "برتقال طازج",
+     "qty": 300,
+     "code": "D",
+     "wastePrepPct": 60,
+     "wasteCookPct": 0,
+     "wasteStatus": "USDA",
+     "costPiasters": 750,
+     "needBuy": 750.0
+    },
+    {
+     "material": "كوب شفاف ١٦ أونصة",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 300,
+     "needBuy": 1
+    },
+    {
+     "material": "غطاء كوب",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 60,
+     "needBuy": 1
+    },
+    {
+     "material": "شاليمو (سترو)",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 30,
+     "needBuy": 1
+    }
+   ],
+   "groups": [
+    "size",
+    "sugar"
+   ],
+   "profitPiasters": 3360
+  },
+  {
+   "name": "عصير ليمون طازج",
+   "section": "مشروبات باردة",
+   "station": "DRINKS",
+   "kind": "SOLD",
+   "pricePiasters": 3000,
+   "dailyQty": 20,
+   "costPiasters": 904,
+   "components": [
+    {
+     "material": "ليمون طازج",
+     "qty": 120,
+     "code": "D",
+     "wastePrepPct": 57,
+     "wasteCookPct": 0,
+     "wasteStatus": "USDA",
+     "costPiasters": 420,
+     "needBuy": 279.1
+    },
+    {
+     "material": "سكر أبيض",
+     "qty": 20,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 64,
+     "needBuy": 20
+    },
+    {
+     "material": "مياه (فلتر)",
+     "qty": 200,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 30,
+     "needBuy": 200
+    },
+    {
+     "material": "كوب شفاف ١٦ أونصة",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 300,
+     "needBuy": 1
+    },
+    {
+     "material": "غطاء كوب",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 60,
+     "needBuy": 1
+    },
+    {
+     "material": "شاليمو (سترو)",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 30,
+     "needBuy": 1
+    }
+   ],
+   "groups": [
+    "size",
+    "sugar"
+   ],
+   "profitPiasters": 2096
+  },
+  {
+   "name": "عصير مانجو طازج",
+   "section": "مشروبات باردة",
+   "station": "DRINKS",
+   "kind": "SOLD",
+   "pricePiasters": 5500,
+   "dailyQty": 20,
+   "costPiasters": 2432,
+   "components": [
+    {
+     "material": "لب مانجو طازج",
+     "qty": 150,
+     "code": "D",
+     "wastePrepPct": 31,
+     "wasteCookPct": 0,
+     "wasteStatus": "USDA",
+     "costPiasters": 1800,
+     "needBuy": 217.4
+    },
+    {
+     "material": "لبن كامل الدسم",
+     "qty": 50,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 210,
+     "needBuy": 50
+    },
+    {
+     "material": "سكر أبيض",
+     "qty": 10,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 32,
+     "needBuy": 10
+    },
+    {
+     "material": "كوب شفاف ١٦ أونصة",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 300,
+     "needBuy": 1
+    },
+    {
+     "material": "غطاء كوب",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 60,
+     "needBuy": 1
+    },
+    {
+     "material": "شاليمو (سترو)",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 30,
+     "needBuy": 1
+    }
+   ],
+   "groups": [
+    "size",
+    "sugar"
+   ],
+   "profitPiasters": 3068
+  },
+  {
+   "name": "عصير مانجو (مجمد)",
+   "section": "مشروبات باردة",
+   "station": "DRINKS",
+   "kind": "SOLD",
+   "pricePiasters": 5000,
+   "dailyQty": 15,
+   "costPiasters": 2387,
+   "components": [
+    {
+     "material": "مانجو مجمد مكعبات",
+     "qty": 150,
+     "code": "D",
+     "wastePrepPct": 26,
+     "wasteCookPct": 0,
+     "wasteStatus": "USDA",
+     "costPiasters": 1950,
+     "needBuy": 202.7
+    },
+    {
+     "material": "مياه (فلتر)",
+     "qty": 100,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 15,
+     "needBuy": 100
+    },
+    {
+     "material": "سكر أبيض",
+     "qty": 10,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 32,
+     "needBuy": 10
+    },
+    {
+     "material": "كوب شفاف ١٦ أونصة",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 300,
+     "needBuy": 1
+    },
+    {
+     "material": "غطاء كوب",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 60,
+     "needBuy": 1
+    },
+    {
+     "material": "شاليمو (سترو)",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 30,
+     "needBuy": 1
+    }
+   ],
+   "groups": [
+    "size",
+    "sugar"
+   ],
+   "profitPiasters": 2613
+  },
+  {
+   "name": "شاي مثلج",
+   "section": "مشروبات باردة",
+   "station": "DRINKS",
+   "kind": "SOLD",
+   "pricePiasters": 3000,
+   "dailyQty": 15,
+   "costPiasters": 833,
+   "components": [
+    {
+     "material": "كيس شاي أسود",
+     "qty": 4,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 300,
+     "needBuy": 4
+    },
+    {
+     "material": "مياه (فلتر)",
+     "qty": 230,
+     "code": "C",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 34,
+     "needBuy": 230
+    },
+    {
+     "material": "سكر أبيض",
+     "qty": 12,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 38,
+     "needBuy": 12
+    },
+    {
+     "material": "ليمون طازج",
+     "qty": 20,
+     "code": "N",
+     "wastePrepPct": 57,
+     "wasteCookPct": 0,
+     "wasteStatus": "USDA",
+     "costPiasters": 70,
+     "needBuy": 46.5
+    },
+    {
+     "material": "كوب شفاف ١٦ أونصة",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 300,
+     "needBuy": 1
+    },
+    {
+     "material": "غطاء كوب",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 60,
+     "needBuy": 1
+    },
+    {
+     "material": "شاليمو (سترو)",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 30,
+     "needBuy": 1
+    }
+   ],
+   "groups": [
+    "sugar"
+   ],
+   "profitPiasters": 2167
+  },
+  {
+   "name": "آيس كوفي",
+   "section": "مشروبات باردة",
+   "station": "DRINKS",
+   "kind": "SOLD",
+   "pricePiasters": 5000,
+   "dailyQty": 18,
+   "costPiasters": 1505,
+   "components": [
+    {
+     "material": "بن مطحون إسبريسو",
+     "qty": 9,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 2,
+     "wasteStatus": "مقترح",
+     "costPiasters": 585,
+     "needBuy": 9.2
+    },
+    {
+     "material": "لبن كامل الدسم",
+     "qty": 120,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 504,
+     "needBuy": 120
+    },
+    {
+     "material": "سكر أبيض",
+     "qty": 8,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 26,
+     "needBuy": 8
+    },
+    {
+     "material": "كوب شفاف ١٦ أونصة",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 300,
+     "needBuy": 1
+    },
+    {
+     "material": "غطاء كوب",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 60,
+     "needBuy": 1
+    },
+    {
+     "material": "شاليمو (سترو)",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 30,
+     "needBuy": 1
+    }
+   ],
+   "groups": [
+    "sugar",
+    "milk"
+   ],
+   "profitPiasters": 3495
+  },
+  {
+   "name": "آيس لاتيه",
+   "section": "مشروبات باردة",
+   "station": "DRINKS",
+   "kind": "SOLD",
+   "pricePiasters": 5500,
+   "dailyQty": 15,
+   "costPiasters": 1747,
+   "components": [
+    {
+     "material": "بن مطحون إسبريسو",
+     "qty": 9,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 2,
+     "wasteStatus": "مقترح",
+     "costPiasters": 585,
+     "needBuy": 9.2
+    },
+    {
+     "material": "لبن كامل الدسم",
+     "qty": 180,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 756,
+     "needBuy": 180
+    },
+    {
+     "material": "سكر أبيض",
+     "qty": 5,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 16,
+     "needBuy": 5
+    },
+    {
+     "material": "كوب شفاف ١٦ أونصة",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 300,
+     "needBuy": 1
+    },
+    {
+     "material": "غطاء كوب",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 60,
+     "needBuy": 1
+    },
+    {
+     "material": "شاليمو (سترو)",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 30,
+     "needBuy": 1
+    }
+   ],
+   "groups": [
+    "sugar",
+    "milk"
+   ],
+   "profitPiasters": 3753
+  },
+  {
+   "name": "ميلك شيك فانيليا",
+   "section": "مشروبات باردة",
+   "station": "DRINKS",
+   "kind": "SOLD",
+   "pricePiasters": 5500,
+   "dailyQty": 12,
+   "costPiasters": 2514,
+   "components": [
+    {
+     "material": "آيس كريم فانيليا",
+     "qty": 120,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 1440,
+     "needBuy": 120
+    },
+    {
+     "material": "لبن كامل الدسم",
+     "qty": 120,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 504,
+     "needBuy": 120
+    },
+    {
+     "material": "فانيليا سائلة",
+     "qty": 2,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 180,
+     "needBuy": 2
+    },
+    {
+     "material": "كوب شفاف ١٦ أونصة",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 300,
+     "needBuy": 1
+    },
+    {
+     "material": "غطاء كوب",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 60,
+     "needBuy": 1
+    },
+    {
+     "material": "شاليمو (سترو)",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 30,
+     "needBuy": 1
+    }
+   ],
+   "groups": [
+    "sugar"
+   ],
+   "profitPiasters": 2986
+  },
+  {
+   "name": "سموذي فراولة",
+   "section": "مشروبات باردة",
+   "station": "DRINKS",
+   "kind": "SOLD",
+   "pricePiasters": 6000,
+   "dailyQty": 10,
+   "costPiasters": 2412,
+   "components": [
+    {
+     "material": "فراولة طازجة",
+     "qty": 120,
+     "code": "N",
+     "wastePrepPct": 8,
+     "wasteCookPct": 0,
+     "wasteStatus": "مقترح",
+     "costPiasters": 1080,
+     "needBuy": 130.4
+    },
+    {
+     "material": "زبادي طبيعي",
+     "qty": 80,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 440,
+     "needBuy": 80
+    },
+    {
+     "material": "عسل نحل",
+     "qty": 10,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 250,
+     "needBuy": 10
+    },
+    {
+     "material": "لبن كامل الدسم",
+     "qty": 60,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 252,
+     "needBuy": 60
+    },
+    {
+     "material": "كوب شفاف ١٦ أونصة",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 300,
+     "needBuy": 1
+    },
+    {
+     "material": "غطاء كوب",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 60,
+     "needBuy": 1
+    },
+    {
+     "material": "شاليمو (سترو)",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 30,
+     "needBuy": 1
+    }
+   ],
+   "groups": [],
+   "profitPiasters": 3588
+  },
+  {
+   "name": "ليمون بالنعناع",
+   "section": "مشروبات باردة",
+   "station": "DRINKS",
+   "kind": "SOLD",
+   "pricePiasters": 4000,
+   "dailyQty": 20,
+   "costPiasters": 852,
+   "components": [
+    {
+     "material": "ليمون طازج",
+     "qty": 100,
+     "code": "N",
+     "wastePrepPct": 57,
+     "wasteCookPct": 0,
+     "wasteStatus": "USDA",
+     "costPiasters": 350,
+     "needBuy": 232.6
+    },
+    {
+     "material": "نعناع طازج",
+     "qty": 5,
+     "code": "N",
+     "wastePrepPct": 15,
+     "wasteCookPct": 0,
+     "wasteStatus": "مقترح",
+     "costPiasters": 30,
+     "needBuy": 5.9
+    },
+    {
+     "material": "سكر أبيض",
+     "qty": 15,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 48,
+     "needBuy": 15
+    },
+    {
+     "material": "مياه (فلتر)",
+     "qty": 230,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 34,
+     "needBuy": 230
+    },
+    {
+     "material": "كوب شفاف ١٦ أونصة",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 300,
+     "needBuy": 1
+    },
+    {
+     "material": "غطاء كوب",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 60,
+     "needBuy": 1
+    },
+    {
+     "material": "شاليمو (سترو)",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 30,
+     "needBuy": 1
+    }
+   ],
+   "groups": [
+    "sugar"
+   ],
+   "profitPiasters": 3148
+  },
+  {
+   "name": "كولا (بستمكس)",
+   "section": "مشروبات غازية",
+   "station": "DRINKS",
+   "kind": "SOLD",
+   "pricePiasters": 2000,
+   "dailyQty": 40,
+   "costPiasters": 902,
+   "components": [
+    {
+     "material": "شراب كولا مركز",
+     "qty": 60,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 540,
+     "needBuy": 60
+    },
+    {
+     "material": "ماء مكربن",
+     "qty": 240,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 72,
+     "needBuy": 240
+    },
+    {
+     "material": "كوب ورقي ١٢ أونصة",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 200,
+     "needBuy": 1
+    },
+    {
+     "material": "غطاء كوب",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 60,
+     "needBuy": 1
+    },
+    {
+     "material": "شاليمو (سترو)",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 30,
+     "needBuy": 1
+    }
+   ],
+   "groups": [
+    "size"
+   ],
+   "profitPiasters": 1098
+  },
+  {
+   "name": "كولا كانز",
+   "section": "مشروبات غازية",
+   "station": "NONE",
+   "kind": "SOLD",
+   "pricePiasters": 2500,
+   "dailyQty": 25,
+   "costPiasters": 1800,
+   "components": [
+    {
+     "material": "كولا كانز ٣٣٠",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 1800,
+     "needBuy": 1
+    }
+   ],
+   "groups": [],
+   "profitPiasters": 700
+  },
+  {
+   "name": "صودا كانز",
+   "section": "مشروبات غازية",
+   "station": "NONE",
+   "kind": "SOLD",
+   "pricePiasters": 2500,
+   "dailyQty": 15,
+   "costPiasters": 1500,
+   "components": [
+    {
+     "material": "صودا كانز ٣٣٠",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 1500,
+     "needBuy": 1
+    }
+   ],
+   "groups": [],
+   "profitPiasters": 1000
+  },
+  {
+   "name": "مياه معدنية",
+   "section": "مشروبات غازية",
+   "station": "NONE",
+   "kind": "SOLD",
+   "pricePiasters": 700,
+   "dailyQty": 40,
+   "costPiasters": 500,
+   "components": [
+    {
+     "material": "مياه معدنية ٦٠٠ مل",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 500,
+     "needBuy": 1
+    }
+   ],
+   "groups": [],
+   "profitPiasters": 200
+  },
+  {
+   "name": "فول مدمس بالزيت والطحينة",
+   "section": "فطار",
+   "station": "KITCHEN",
+   "kind": "SOLD",
+   "pricePiasters": 4500,
+   "dailyQty": 25,
+   "costPiasters": 2768,
+   "components": [
+    {
+     "material": "فول مدمس",
+     "qty": 200,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 900,
+     "needBuy": 200
+    },
+    {
+     "material": "طحينة",
+     "qty": 15,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 195,
+     "needBuy": 15
+    },
+    {
+     "material": "زيت زيتون بكر",
+     "qty": 10,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 420,
+     "needBuy": 10
+    },
+    {
+     "material": "ليمون طازج",
+     "qty": 10,
+     "code": "N",
+     "wastePrepPct": 57,
+     "wasteCookPct": 0,
+     "wasteStatus": "USDA",
+     "costPiasters": 35,
+     "needBuy": 23.3
+    },
+    {
+     "material": "ثوم",
+     "qty": 2,
+     "code": "N",
+     "wastePrepPct": 15,
+     "wasteCookPct": 0,
+     "wasteStatus": "مقترح",
+     "costPiasters": 18,
+     "needBuy": 2.4
+    },
+    {
+     "material": "خبز توست",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 1200,
+     "needBuy": 1
+    }
+   ],
+   "groups": [],
+   "profitPiasters": 1732
+  },
+  {
+   "name": "طعمية — ٤ قطع",
+   "section": "فطار",
+   "station": "KITCHEN",
+   "kind": "SOLD",
+   "pricePiasters": 2500,
+   "dailyQty": 20,
+   "costPiasters": 1412,
+   "components": [
+    {
+     "material": "فول مدمس",
+     "qty": 120,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 540,
+     "needBuy": 120
+    },
+    {
+     "material": "بقدونس",
+     "qty": 20,
+     "code": "N",
+     "wastePrepPct": 20,
+     "wasteCookPct": 0,
+     "wasteStatus": "مقترح",
+     "costPiasters": 60,
+     "needBuy": 25.0
+    },
+    {
+     "material": "كزبرة خضراء",
+     "qty": 15,
+     "code": "N",
+     "wastePrepPct": 16,
+     "wasteCookPct": 0,
+     "wasteStatus": "USDA",
+     "costPiasters": 45,
+     "needBuy": 17.9
+    },
+    {
+     "material": "بصل أبيض",
+     "qty": 20,
+     "code": "N",
+     "wastePrepPct": 15,
+     "wasteCookPct": 0,
+     "wasteStatus": "مقترح",
+     "costPiasters": 40,
+     "needBuy": 23.5
+    },
+    {
+     "material": "ثوم",
+     "qty": 5,
+     "code": "N",
+     "wastePrepPct": 15,
+     "wasteCookPct": 0,
+     "wasteStatus": "مقترح",
+     "costPiasters": 45,
+     "needBuy": 5.9
+    },
+    {
+     "material": "دقيق فاخر",
+     "qty": 15,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 2,
+     "wasteStatus": "مقترح",
+     "costPiasters": 42,
+     "needBuy": 15.3
+    },
+    {
+     "material": "زيت نباتي للقلي",
+     "qty": 40,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 380,
+     "needBuy": 40
+    },
+    {
+     "material": "طحينة",
+     "qty": 20,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 260,
+     "needBuy": 20
+    }
+   ],
+   "groups": [],
+   "profitPiasters": 1088
+  },
+  {
+   "name": "بيض عيون — ٢ بيضة",
+   "section": "فطار",
+   "station": "KITCHEN",
+   "kind": "SOLD",
+   "pricePiasters": 3500,
+   "dailyQty": 15,
+   "costPiasters": 2363,
+   "components": [
+    {
+     "material": "بيض",
+     "qty": 2,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 1000,
+     "needBuy": 2
+    },
+    {
+     "material": "زيت نباتي للقلي",
+     "qty": 15,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 142,
+     "needBuy": 15
+    },
+    {
+     "material": "ملح",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 1,
+     "needBuy": 1
+    },
+    {
+     "material": "فلفل أسود مطحون",
+     "qty": 0.5,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 20,
+     "needBuy": 0.5
+    },
+    {
+     "material": "خبز توست",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 1200,
+     "needBuy": 1
+    }
+   ],
+   "groups": [],
+   "profitPiasters": 1137
+  },
+  {
+   "name": "طبق جبنة بيضاء",
+   "section": "فطار",
+   "station": "KITCHEN",
+   "kind": "SOLD",
+   "pricePiasters": 5500,
+   "dailyQty": 12,
+   "costPiasters": 3582,
+   "components": [
+    {
+     "material": "جبنة بيضاء (قريش/دمياطي)",
+     "qty": 120,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 1680,
+     "needBuy": 120
+    },
+    {
+     "material": "طماطم",
+     "qty": 60,
+     "code": "N",
+     "wastePrepPct": 8,
+     "wasteCookPct": 0,
+     "wasteStatus": "مقترح",
+     "costPiasters": 132,
+     "needBuy": 65.2
+    },
+    {
+     "material": "خيار",
+     "qty": 60,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 150,
+     "needBuy": 60
+    },
+    {
+     "material": "زيت زيتون بكر",
+     "qty": 10,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 420,
+     "needBuy": 10
+    },
+    {
+     "material": "خبز توست",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 1200,
+     "needBuy": 1
+    }
+   ],
+   "groups": [],
+   "profitPiasters": 1918
+  },
+  {
+   "name": "فطير مشلتت بالعسل",
+   "section": "فطار",
+   "station": "KITCHEN",
+   "kind": "SOLD",
+   "pricePiasters": 4500,
+   "dailyQty": 8,
+   "costPiasters": 1965,
+   "components": [
+    {
+     "material": "عجين معجنات (فطير/كرواسون)",
+     "qty": 150,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 5,
+     "wasteStatus": "مقترح",
+     "costPiasters": 1050,
+     "needBuy": 157.9
+    },
+    {
+     "material": "عسل نحل",
+     "qty": 30,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 750,
+     "needBuy": 30
+    },
+    {
+     "material": "زبادي طبيعي",
+     "qty": 30,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 165,
+     "needBuy": 30
+    }
+   ],
+   "groups": [],
+   "profitPiasters": 2535
+  },
+  {
+   "name": "ساندوتش تونة",
+   "section": "ساندوتشات",
+   "station": "KITCHEN",
+   "kind": "SOLD",
+   "pricePiasters": 5500,
+   "dailyQty": 18,
+   "costPiasters": 2877,
+   "components": [
+    {
+     "material": "تونة معلبة مصفاة",
+     "qty": 57.3,
+     "code": "C",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 1834,
+     "needBuy": 57.3
+    },
+    {
+     "material": "بصل أبيض",
+     "qty": 9.1,
+     "code": "C",
+     "wastePrepPct": 15,
+     "wasteCookPct": 0,
+     "wasteStatus": "مقترح",
+     "costPiasters": 18,
+     "needBuy": 10.7
+    },
+    {
+     "material": "كرفس",
+     "qty": 13.6,
+     "code": "C",
+     "wastePrepPct": 20,
+     "wasteCookPct": 0,
+     "wasteStatus": "مقترح",
+     "costPiasters": 54,
+     "needBuy": 17.0
+    },
+    {
+     "material": "بيض",
+     "qty": 0.4,
+     "code": "C",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 200,
+     "needBuy": 0.4
+    },
+    {
+     "material": "مايونيز قليل الدسم",
+     "qty": 18.1,
+     "code": "C",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 199,
+     "needBuy": 18.1
+    },
+    {
+     "material": "سكر أبيض",
+     "qty": 2.3,
+     "code": "C",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 7,
+     "needBuy": 2.3
+    },
+    {
+     "material": "خردل جاف",
+     "qty": 1,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 22,
+     "needBuy": 1
+    },
+    {
+     "material": "بقدونس",
+     "qty": 2,
+     "code": "D",
+     "wastePrepPct": 20,
+     "wasteCookPct": 0,
+     "wasteStatus": "مقترح",
+     "costPiasters": 6,
+     "needBuy": 2.5
+    },
+    {
+     "material": "ثوم بودرة",
+     "qty": 0.5,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 15,
+     "needBuy": 0.5
+    },
+    {
+     "material": "بصل بودرة",
+     "qty": 0.5,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 13,
+     "needBuy": 0.5
+    },
+    {
+     "material": "خبز رول حبة كاملة",
+     "qty": 1,
+     "code": "R",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 400,
+     "needBuy": 1
+    },
+    {
+     "material": "خس رومين",
+     "qty": 10.2,
+     "code": "R",
+     "wastePrepPct": 20,
+     "wasteCookPct": 0,
+     "wasteStatus": "مقترح",
+     "costPiasters": 46,
+     "needBuy": 12.7
+    },
+    {
+     "material": "طماطم",
+     "qty": 28.3,
+     "code": "R",
+     "wastePrepPct": 8,
+     "wasteCookPct": 0,
+     "wasteStatus": "مقترح",
+     "costPiasters": 62,
+     "needBuy": 30.8
+    }
+   ],
+   "groups": [
+    "bread"
+   ],
+   "profitPiasters": 2623
+  },
+  {
+   "name": "ساندوتش دجاج",
+   "section": "ساندوتشات",
+   "station": "KITCHEN",
+   "kind": "SOLD",
+   "pricePiasters": 6000,
+   "dailyQty": 20,
+   "costPiasters": 2295,
+   "components": [
+    {
+     "material": "دجاج مقطع بدون عظم",
+     "qty": 85,
+     "code": "C",
+     "wastePrepPct": 0,
+     "wasteCookPct": 30,
+     "wasteStatus": "مقترح",
+     "costPiasters": 1275,
+     "needBuy": 121.4
+    },
+    {
+     "material": "بصل أبيض",
+     "qty": 18.1,
+     "code": "C",
+     "wastePrepPct": 15,
+     "wasteCookPct": 0,
+     "wasteStatus": "مقترح",
+     "costPiasters": 36,
+     "needBuy": 21.3
+    },
+    {
+     "material": "كرفس",
+     "qty": 18.1,
+     "code": "C",
+     "wastePrepPct": 20,
+     "wasteCookPct": 0,
+     "wasteStatus": "مقترح",
+     "costPiasters": 72,
+     "needBuy": 22.6
+    },
+    {
+     "material": "مايونيز قليل الدسم",
+     "qty": 18.1,
+     "code": "C",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 199,
+     "needBuy": 18.1
+    },
+    {
+     "material": "بقدونس مجفف",
+     "qty": 4.7,
+     "code": "C",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 164,
+     "needBuy": 4.7
+    },
+    {
+     "material": "ليمون طازج",
+     "qty": 2.4,
+     "code": "C",
+     "wastePrepPct": 57,
+     "wasteCookPct": 0,
+     "wasteStatus": "USDA",
+     "costPiasters": 8,
+     "needBuy": 5.6
+    },
+    {
+     "material": "ثوم بودرة",
+     "qty": 0.5,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 15,
+     "needBuy": 0.5
+    },
+    {
+     "material": "بصل بودرة",
+     "qty": 0.5,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 13,
+     "needBuy": 0.5
+    },
+    {
+     "material": "خردل جاف",
+     "qty": 1,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 22,
+     "needBuy": 1
+    },
+    {
+     "material": "ملح",
+     "qty": 1,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 1,
+     "needBuy": 1
+    },
+    {
+     "material": "خبز رول حبة كاملة",
+     "qty": 1,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 400,
+     "needBuy": 1
+    },
+    {
+     "material": "خس رومين",
+     "qty": 10,
+     "code": "N",
+     "wastePrepPct": 20,
+     "wasteCookPct": 0,
+     "wasteStatus": "مقترح",
+     "costPiasters": 45,
+     "needBuy": 12.5
+    },
+    {
+     "material": "طماطم",
+     "qty": 20,
+     "code": "N",
+     "wastePrepPct": 8,
+     "wasteCookPct": 0,
+     "wasteStatus": "مقترح",
+     "costPiasters": 44,
+     "needBuy": 21.7
+    }
+   ],
+   "groups": [
+    "bread"
+   ],
+   "profitPiasters": 3705
+  },
+  {
+   "name": "ساندوتش جبنة",
+   "section": "ساندوتشات",
+   "station": "KITCHEN",
+   "kind": "SOLD",
+   "pricePiasters": 4000,
+   "dailyQty": 15,
+   "costPiasters": 986,
+   "components": [
+    {
+     "material": "جبنة شيدر شرائح",
+     "qty": 21,
+     "code": "R",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 504,
+     "needBuy": 21
+    },
+    {
+     "material": "خبز رول حبة كاملة",
+     "qty": 1,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 400,
+     "needBuy": 1
+    },
+    {
+     "material": "طماطم",
+     "qty": 20,
+     "code": "N",
+     "wastePrepPct": 8,
+     "wasteCookPct": 0,
+     "wasteStatus": "مقترح",
+     "costPiasters": 44,
+     "needBuy": 21.7
+    },
+    {
+     "material": "خيار",
+     "qty": 15,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 38,
+     "needBuy": 15
+    }
+   ],
+   "groups": [
+    "bread"
+   ],
+   "profitPiasters": 3014
+  },
+  {
+   "name": "ساندوتش برجر لحم",
+   "section": "ساندوتشات",
+   "station": "KITCHEN",
+   "kind": "SOLD",
+   "pricePiasters": 12000,
+   "dailyQty": 20,
+   "costPiasters": 7263,
+   "components": [
+    {
+     "material": "لحم مفروم ٢٠٪ دهن",
+     "qty": 152.7,
+     "code": "C",
+     "wastePrepPct": 0,
+     "wasteCookPct": 26,
+     "wasteStatus": "NJ",
+     "costPiasters": 5803,
+     "needBuy": 206.4
+    },
+    {
+     "material": "خبز برجر",
+     "qty": 1,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 600,
+     "needBuy": 1
+    },
+    {
+     "material": "جبنة شيدر شرائح",
+     "qty": 21,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 504,
+     "needBuy": 21
+    },
+    {
+     "material": "خس رومين",
+     "qty": 10,
+     "code": "N",
+     "wastePrepPct": 20,
+     "wasteCookPct": 0,
+     "wasteStatus": "مقترح",
+     "costPiasters": 45,
+     "needBuy": 12.5
+    },
+    {
+     "material": "طماطم",
+     "qty": 20,
+     "code": "N",
+     "wastePrepPct": 8,
+     "wasteCookPct": 0,
+     "wasteStatus": "مقترح",
+     "costPiasters": 44,
+     "needBuy": 21.7
+    },
+    {
+     "material": "بصل أبيض",
+     "qty": 10,
+     "code": "N",
+     "wastePrepPct": 15,
+     "wasteCookPct": 0,
+     "wasteStatus": "مقترح",
+     "costPiasters": 20,
+     "needBuy": 11.8
+    },
+    {
+     "material": "كاتشب",
+     "qty": 15,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 112,
+     "needBuy": 15
+    },
+    {
+     "material": "مايونيز",
+     "qty": 15,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 135,
+     "needBuy": 15
+    }
+   ],
+   "groups": [
+    "doneness",
+    "extras"
+   ],
+   "profitPiasters": 4737
+  },
+  {
+   "name": "ساندوتش برجر فراخ",
+   "section": "ساندوتشات",
+   "station": "KITCHEN",
+   "kind": "SOLD",
+   "pricePiasters": 8000,
+   "dailyQty": 15,
+   "costPiasters": 3691,
+   "components": [
+    {
+     "material": "دجاج مقطع بدون عظم",
+     "qty": 140,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 30,
+     "wasteStatus": "مقترح",
+     "costPiasters": 2100,
+     "needBuy": 200.0
+    },
+    {
+     "material": "خبز برجر",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 600,
+     "needBuy": 1
+    },
+    {
+     "material": "جبنة شيدر شرائح",
+     "qty": 21,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 504,
+     "needBuy": 21
+    },
+    {
+     "material": "خس رومين",
+     "qty": 10,
+     "code": "N",
+     "wastePrepPct": 20,
+     "wasteCookPct": 0,
+     "wasteStatus": "مقترح",
+     "costPiasters": 45,
+     "needBuy": 12.5
+    },
+    {
+     "material": "طماطم",
+     "qty": 20,
+     "code": "N",
+     "wastePrepPct": 8,
+     "wasteCookPct": 0,
+     "wasteStatus": "مقترح",
+     "costPiasters": 44,
+     "needBuy": 21.7
+    },
+    {
+     "material": "مايونيز",
+     "qty": 20,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 180,
+     "needBuy": 20
+    },
+    {
+     "material": "دقيق فاخر",
+     "qty": 10,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 2,
+     "wasteStatus": "مقترح",
+     "costPiasters": 28,
+     "needBuy": 10.2
+    },
+    {
+     "material": "زيت نباتي للقلي",
+     "qty": 20,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 190,
+     "needBuy": 20
+    }
+   ],
+   "groups": [
+    "extras"
+   ],
+   "profitPiasters": 4309
+  },
+  {
+   "name": "ساندوتش شاورما فراخ",
+   "section": "ساندوتشات",
+   "station": "KITCHEN",
+   "kind": "SOLD",
+   "pricePiasters": 7000,
+   "dailyQty": 30,
+   "costPiasters": 2976,
+   "components": [
+    {
+     "material": "دجاج مقطع بدون عظم",
+     "qty": 150,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 30,
+     "wasteStatus": "مقترح",
+     "costPiasters": 2250,
+     "needBuy": 214.3
+    },
+    {
+     "material": "خبز صمون شاورما",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 300,
+     "needBuy": 1
+    },
+    {
+     "material": "مايونيز",
+     "qty": 20,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 180,
+     "needBuy": 20
+    },
+    {
+     "material": "ثوم",
+     "qty": 3,
+     "code": "N",
+     "wastePrepPct": 15,
+     "wasteCookPct": 0,
+     "wasteStatus": "مقترح",
+     "costPiasters": 27,
+     "needBuy": 3.5
+    },
+    {
+     "material": "خل تفاح",
+     "qty": 5,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 30,
+     "needBuy": 5
+    },
+    {
+     "material": "خيار",
+     "qty": 20,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 50,
+     "needBuy": 20
+    },
+    {
+     "material": "طماطم",
+     "qty": 15,
+     "code": "N",
+     "wastePrepPct": 8,
+     "wasteCookPct": 0,
+     "wasteStatus": "مقترح",
+     "costPiasters": 33,
+     "needBuy": 16.3
+    },
+    {
+     "material": "بطاطس",
+     "qty": 30,
+     "code": "N",
+     "wastePrepPct": 20,
+     "wasteCookPct": 0,
+     "wasteStatus": "مقترح",
+     "costPiasters": 66,
+     "needBuy": 37.5
+    },
+    {
+     "material": "بهارات شاورما",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 40,
+     "needBuy": 1
+    }
+   ],
+   "groups": [
+    "bread"
+   ],
+   "profitPiasters": 4024
+  },
+  {
+   "name": "ساندوتش شاورما لحم",
+   "section": "ساندوتشات",
+   "station": "KITCHEN",
+   "kind": "SOLD",
+   "pricePiasters": 11000,
+   "dailyQty": 20,
+   "costPiasters": 5629,
+   "components": [
+    {
+     "material": "لحم بقري تشاك",
+     "qty": 110,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 37,
+     "wasteStatus": "NJ",
+     "costPiasters": 4950,
+     "needBuy": 174.6
+    },
+    {
+     "material": "خبز صمون شاورما",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 300,
+     "needBuy": 1
+    },
+    {
+     "material": "طحينة",
+     "qty": 20,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 260,
+     "needBuy": 20
+    },
+    {
+     "material": "طماطم",
+     "qty": 20,
+     "code": "N",
+     "wastePrepPct": 8,
+     "wasteCookPct": 0,
+     "wasteStatus": "مقترح",
+     "costPiasters": 44,
+     "needBuy": 21.7
+    },
+    {
+     "material": "بصل أبيض",
+     "qty": 15,
+     "code": "N",
+     "wastePrepPct": 15,
+     "wasteCookPct": 0,
+     "wasteStatus": "مقترح",
+     "costPiasters": 30,
+     "needBuy": 17.6
+    },
+    {
+     "material": "بقدونس",
+     "qty": 5,
+     "code": "N",
+     "wastePrepPct": 20,
+     "wasteCookPct": 0,
+     "wasteStatus": "مقترح",
+     "costPiasters": 15,
+     "needBuy": 6.2
+    },
+    {
+     "material": "خل تفاح",
+     "qty": 5,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 30,
+     "needBuy": 5
+    }
+   ],
+   "groups": [
+    "bread"
+   ],
+   "profitPiasters": 5371
+  },
+  {
+   "name": "ساندوتش فول وطعمية",
+   "section": "ساندوتشات",
+   "station": "KITCHEN",
+   "kind": "SOLD",
+   "pricePiasters": 2000,
+   "dailyQty": 20,
+   "costPiasters": 1014,
+   "components": [
+    {
+     "material": "فول مدمس",
+     "qty": 120,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 540,
+     "needBuy": 120
+    },
+    {
+     "material": "طحينة",
+     "qty": 10,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 130,
+     "needBuy": 10
+    },
+    {
+     "material": "طماطم",
+     "qty": 20,
+     "code": "N",
+     "wastePrepPct": 8,
+     "wasteCookPct": 0,
+     "wasteStatus": "مقترح",
+     "costPiasters": 44,
+     "needBuy": 21.7
+    },
+    {
+     "material": "خبز صمون شاورما",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 300,
+     "needBuy": 1
+    }
+   ],
+   "groups": [],
+   "profitPiasters": 986
+  },
+  {
+   "name": "بيتزا مارجريتا — عجين نيابوليتان",
+   "section": "بيتزا ومعجنات",
+   "station": "KITCHEN",
+   "kind": "SOLD",
+   "pricePiasters": 12000,
+   "dailyQty": 15,
+   "costPiasters": 4169,
+   "components": [
+    {
+     "material": "دقيق فاخر",
+     "qty": 167.2,
+     "code": "C",
+     "wastePrepPct": 0,
+     "wasteCookPct": 2,
+     "wasteStatus": "مقترح",
+     "costPiasters": 468,
+     "needBuy": 170.6
+    },
+    {
+     "material": "مياه (فلتر)",
+     "qty": 107.8,
+     "code": "C",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 16,
+     "needBuy": 107.8
+    },
+    {
+     "material": "ملح",
+     "qty": 4.9,
+     "code": "C",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 4,
+     "needBuy": 4.9
+    },
+    {
+     "material": "خميرة فورية",
+     "qty": 0.16,
+     "code": "C",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 3,
+     "needBuy": 0.2
+    },
+    {
+     "material": "صوص طماطم بيوريه",
+     "qty": 60,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 450,
+     "needBuy": 60
+    },
+    {
+     "material": "جبنة فيورديلاتي",
+     "qty": 90,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 2880,
+     "needBuy": 90
+    },
+    {
+     "material": "زيت زيتون بكر",
+     "qty": 8,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 336,
+     "needBuy": 8
+    },
+    {
+     "material": "ريحان طازج",
+     "qty": 3,
+     "code": "D",
+     "wastePrepPct": 15,
+     "wasteCookPct": 0,
+     "wasteStatus": "مقترح",
+     "costPiasters": 12,
+     "needBuy": 3.5
+    }
+   ],
+   "groups": [
+    "pizza-size"
+   ],
+   "profitPiasters": 7831
+  },
+  {
+   "name": "بيتزا باللحمة المفرومة",
+   "section": "بيتزا ومعجنات",
+   "station": "KITCHEN",
+   "kind": "SOLD",
+   "pricePiasters": 15000,
+   "dailyQty": 12,
+   "costPiasters": 2825,
+   "components": [
+    {
+     "material": "دقيق فاخر",
+     "qty": 167.2,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 2,
+     "wasteStatus": "مقترح",
+     "costPiasters": 468,
+     "needBuy": 170.6
+    },
+    {
+     "material": "مياه (فلتر)",
+     "qty": 145.7,
+     "code": "C",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 22,
+     "needBuy": 145.7
+    },
+    {
+     "material": "خميرة فورية",
+     "qty": 0.16,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 3,
+     "needBuy": 0.2
+    },
+    {
+     "material": "ملح",
+     "qty": 4.9,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 4,
+     "needBuy": 4.9
+    },
+    {
+     "material": "لحم مفروم ٢٠٪ دهن",
+     "qty": 29.5,
+     "code": "C",
+     "wastePrepPct": 0,
+     "wasteCookPct": 26,
+     "wasteStatus": "NJ",
+     "costPiasters": 1121,
+     "needBuy": 39.9
+    },
+    {
+     "material": "بصل أبيض",
+     "qty": 2.8,
+     "code": "C",
+     "wastePrepPct": 15,
+     "wasteCookPct": 0,
+     "wasteStatus": "مقترح",
+     "costPiasters": 6,
+     "needBuy": 3.3
+    },
+    {
+     "material": "ثوم بودرة",
+     "qty": 0.5,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 15,
+     "needBuy": 0.5
+    },
+    {
+     "material": "معجون طماطم",
+     "qty": 15.9,
+     "code": "C",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 143,
+     "needBuy": 15.9
+    },
+    {
+     "material": "فلفل أسود مطحون",
+     "qty": 0.5,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 20,
+     "needBuy": 0.5
+    },
+    {
+     "material": "بقدونس مجفف",
+     "qty": 0.9,
+     "code": "C",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 32,
+     "needBuy": 0.9
+    },
+    {
+     "material": "ريحان مجفف",
+     "qty": 0.5,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 15,
+     "needBuy": 0.5
+    },
+    {
+     "material": "أوريغانو مجفف",
+     "qty": 0.5,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 18,
+     "needBuy": 0.5
+    },
+    {
+     "material": "مارجرام مجفف",
+     "qty": 0.3,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 10,
+     "needBuy": 0.3
+    },
+    {
+     "material": "زعتر مجفف",
+     "qty": 0.3,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 6,
+     "needBuy": 0.3
+    },
+    {
+     "material": "جبنة موزاريلا مبشور",
+     "qty": 36.3,
+     "code": "C",
+     "wastePrepPct": 0,
+     "wasteCookPct": 4,
+     "wasteStatus": "مقترح",
+     "costPiasters": 944,
+     "needBuy": 37.8
+    }
+   ],
+   "groups": [
+    "pizza-size"
+   ],
+   "profitPiasters": 12175
+  },
+  {
+   "name": "بيتزا فراخ باربكيو",
+   "section": "بيتزا ومعجنات",
+   "station": "KITCHEN",
+   "kind": "SOLD",
+   "pricePiasters": 14500,
+   "dailyQty": 12,
+   "costPiasters": 4947,
+   "components": [
+    {
+     "material": "دقيق فاخر",
+     "qty": 167.2,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 2,
+     "wasteStatus": "مقترح",
+     "costPiasters": 468,
+     "needBuy": 170.6
+    },
+    {
+     "material": "مياه (فلتر)",
+     "qty": 107.8,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 16,
+     "needBuy": 107.8
+    },
+    {
+     "material": "خميرة فورية",
+     "qty": 0.16,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 3,
+     "needBuy": 0.2
+    },
+    {
+     "material": "ملح",
+     "qty": 4.9,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 4,
+     "needBuy": 4.9
+    },
+    {
+     "material": "دجاج مقطع بدون عظم",
+     "qty": 120,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 30,
+     "wasteStatus": "مقترح",
+     "costPiasters": 1800,
+     "needBuy": 171.4
+    },
+    {
+     "material": "كاتشب",
+     "qty": 30,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 225,
+     "needBuy": 30
+    },
+    {
+     "material": "سكر بني",
+     "qty": 6,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 27,
+     "needBuy": 6
+    },
+    {
+     "material": "جبنة موزاريلا مبشور",
+     "qty": 90,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 4,
+     "wasteStatus": "مقترح",
+     "costPiasters": 2340,
+     "needBuy": 93.8
+    },
+    {
+     "material": "بصل أحمر",
+     "qty": 20,
+     "code": "N",
+     "wastePrepPct": 15,
+     "wasteCookPct": 0,
+     "wasteStatus": "مقترح",
+     "costPiasters": 44,
+     "needBuy": 23.5
+    },
+    {
+     "material": "فلفل أسود مطحون",
+     "qty": 0.5,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 20,
+     "needBuy": 0.5
+    }
+   ],
+   "groups": [
+    "pizza-size"
+   ],
+   "profitPiasters": 9553
+  },
+  {
+   "name": "كرواسون",
+   "section": "بيتزا ومعجنات",
+   "station": "KITCHEN",
+   "kind": "SOLD",
+   "pricePiasters": 3500,
+   "dailyQty": 10,
+   "costPiasters": 920,
+   "components": [
+    {
+     "material": "عجين معجنات (فطير/كرواسون)",
+     "qty": 80,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 5,
+     "wasteStatus": "مقترح",
+     "costPiasters": 560,
+     "needBuy": 84.2
+    },
+    {
+     "material": "جبنة شيدر شرائح",
+     "qty": 15,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 360,
+     "needBuy": 15
+    }
+   ],
+   "groups": [],
+   "profitPiasters": 2580
+  },
+  {
+   "name": "فطيرة جبنة",
+   "section": "بيتزا ومعجنات",
+   "station": "KITCHEN",
+   "kind": "SOLD",
+   "pricePiasters": 3000,
+   "dailyQty": 10,
+   "costPiasters": 1690,
+   "components": [
+    {
+     "material": "عجين معجنات (فطير/كرواسون)",
+     "qty": 100,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 5,
+     "wasteStatus": "مقترح",
+     "costPiasters": 700,
+     "needBuy": 105.3
+    },
+    {
+     "material": "جبنة بيضاء (قريش/دمياطي)",
+     "qty": 60,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 840,
+     "needBuy": 60
+    },
+    {
+     "material": "بيض",
+     "qty": 0.3,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 150,
+     "needBuy": 0.3
+    }
+   ],
+   "groups": [],
+   "profitPiasters": 1310
+  },
+  {
+   "name": "فطيرة سبانخ",
+   "section": "بيتزا ومعجنات",
+   "station": "KITCHEN",
+   "kind": "SOLD",
+   "pricePiasters": 3000,
+   "dailyQty": 8,
+   "costPiasters": 1611,
+   "components": [
+    {
+     "material": "عجين معجنات (فطير/كرواسون)",
+     "qty": 100,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 5,
+     "wasteStatus": "مقترح",
+     "costPiasters": 700,
+     "needBuy": 105.3
+    },
+    {
+     "material": "سبانخ صغيرة",
+     "qty": 80,
+     "code": "N",
+     "wastePrepPct": 15,
+     "wasteCookPct": 0,
+     "wasteStatus": "مقترح",
+     "costPiasters": 480,
+     "needBuy": 94.1
+    },
+    {
+     "material": "بصل أبيض",
+     "qty": 30,
+     "code": "N",
+     "wastePrepPct": 15,
+     "wasteCookPct": 0,
+     "wasteStatus": "مقترح",
+     "costPiasters": 60,
+     "needBuy": 35.3
+    },
+    {
+     "material": "زيت زيتون بكر",
+     "qty": 8,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 336,
+     "needBuy": 8
+    },
+    {
+     "material": "ليمون طازج",
+     "qty": 10,
+     "code": "N",
+     "wastePrepPct": 57,
+     "wasteCookPct": 0,
+     "wasteStatus": "USDA",
+     "costPiasters": 35,
+     "needBuy": 23.3
+    }
+   ],
+   "groups": [],
+   "profitPiasters": 1389
+  },
+  {
+   "name": "دجاج باربكيو",
+   "section": "مشويات",
+   "station": "KITCHEN",
+   "kind": "SOLD",
+   "pricePiasters": 18000,
+   "dailyQty": 12,
+   "costPiasters": 4037,
+   "components": [
+    {
+     "material": "دجاج كامل",
+     "qty": 222.3,
+     "code": "C",
+     "wastePrepPct": 40,
+     "wasteCookPct": 40,
+     "wasteStatus": "NJ مقسوم",
+     "costPiasters": 2445,
+     "needBuy": 617.5
+    },
+    {
+     "material": "كاتشب",
+     "qty": 32.9,
+     "code": "C",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 247,
+     "needBuy": 32.9
+    },
+    {
+     "material": "سكر بني",
+     "qty": 6.8,
+     "code": "C",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 31,
+     "needBuy": 6.8
+    },
+    {
+     "material": "بصل أبيض",
+     "qty": 1.7,
+     "code": "C",
+     "wastePrepPct": 15,
+     "wasteCookPct": 0,
+     "wasteStatus": "مقترح",
+     "costPiasters": 3,
+     "needBuy": 2.0
+    },
+    {
+     "material": "ثوم بودرة",
+     "qty": 1,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 30,
+     "needBuy": 1
+    },
+    {
+     "material": "مرق دجاج بودرة",
+     "qty": 6,
+     "code": "C",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 156,
+     "needBuy": 6
+    },
+    {
+     "material": "أرز أبيض مسلوق",
+     "qty": 150,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 825,
+     "needBuy": 150
+    },
+    {
+     "material": "خبز صمون شاورما",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 300,
+     "needBuy": 1
+    }
+   ],
+   "groups": [],
+   "profitPiasters": 13963
+  },
+  {
+   "name": "ستيك لحم مشوي",
+   "section": "مشويات",
+   "station": "KITCHEN",
+   "kind": "SOLD",
+   "pricePiasters": 32000,
+   "dailyQty": 6,
+   "costPiasters": 10332,
+   "components": [
+    {
+     "material": "لحم بقري تشاك",
+     "qty": 200,
+     "code": "C",
+     "wastePrepPct": 0,
+     "wasteCookPct": 37,
+     "wasteStatus": "NJ",
+     "costPiasters": 9000,
+     "needBuy": 317.5
+    },
+    {
+     "material": "زيت زيتون بكر",
+     "qty": 10,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 420,
+     "needBuy": 10
+    },
+    {
+     "material": "ملح",
+     "qty": 2,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 2,
+     "needBuy": 2
+    },
+    {
+     "material": "فلفل أسود مطحون",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 40,
+     "needBuy": 1
+    },
+    {
+     "material": "بطاطس",
+     "qty": 150,
+     "code": "N",
+     "wastePrepPct": 20,
+     "wasteCookPct": 0,
+     "wasteStatus": "مقترح",
+     "costPiasters": 330,
+     "needBuy": 187.5
+    },
+    {
+     "material": "صوص باربكيو جاهز",
+     "qty": 30,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 540,
+     "needBuy": 30
+    }
+   ],
+   "groups": [
+    "doneness"
+   ],
+   "profitPiasters": 21668
+  },
+  {
+   "name": "شيش طاووق",
+   "section": "مشويات",
+   "station": "KITCHEN",
+   "kind": "SOLD",
+   "pricePiasters": 20000,
+   "dailyQty": 15,
+   "costPiasters": 4738,
+   "components": [
+    {
+     "material": "دجاج مقطع بدون عظم",
+     "qty": 220,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 30,
+     "wasteStatus": "مقترح",
+     "costPiasters": 3300,
+     "needBuy": 314.3
+    },
+    {
+     "material": "زبادي طبيعي",
+     "qty": 30,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 165,
+     "needBuy": 30
+    },
+    {
+     "material": "ليمون طازج",
+     "qty": 15,
+     "code": "N",
+     "wastePrepPct": 57,
+     "wasteCookPct": 0,
+     "wasteStatus": "USDA",
+     "costPiasters": 52,
+     "needBuy": 34.9
+    },
+    {
+     "material": "ثوم",
+     "qty": 5,
+     "code": "N",
+     "wastePrepPct": 15,
+     "wasteCookPct": 0,
+     "wasteStatus": "مقترح",
+     "costPiasters": 45,
+     "needBuy": 5.9
+    },
+    {
+     "material": "زيت زيتون بكر",
+     "qty": 10,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 420,
+     "needBuy": 10
+    },
+    {
+     "material": "خبز صمون شاورما",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 300,
+     "needBuy": 1
+    },
+    {
+     "material": "طحينة",
+     "qty": 30,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 390,
+     "needBuy": 30
+    },
+    {
+     "material": "طماطم",
+     "qty": 30,
+     "code": "N",
+     "wastePrepPct": 8,
+     "wasteCookPct": 0,
+     "wasteStatus": "مقترح",
+     "costPiasters": 66,
+     "needBuy": 32.6
+    }
+   ],
+   "groups": [],
+   "profitPiasters": 15262
+  },
+  {
+   "name": "كفتة مشوية",
+   "section": "مشويات",
+   "station": "KITCHEN",
+   "kind": "SOLD",
+   "pricePiasters": 17000,
+   "dailyQty": 12,
+   "costPiasters": 8512,
+   "components": [
+    {
+     "material": "لحم مفروم ٢٠٪ دهن",
+     "qty": 200,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 26,
+     "wasteStatus": "NJ",
+     "costPiasters": 7600,
+     "needBuy": 270.3
+    },
+    {
+     "material": "بصل أبيض",
+     "qty": 25,
+     "code": "N",
+     "wastePrepPct": 15,
+     "wasteCookPct": 0,
+     "wasteStatus": "مقترح",
+     "costPiasters": 50,
+     "needBuy": 29.4
+    },
+    {
+     "material": "بقدونس",
+     "qty": 10,
+     "code": "N",
+     "wastePrepPct": 20,
+     "wasteCookPct": 0,
+     "wasteStatus": "مقترح",
+     "costPiasters": 30,
+     "needBuy": 12.5
+    },
+    {
+     "material": "بهارات كفتة",
+     "qty": 2,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 76,
+     "needBuy": 2
+    },
+    {
+     "material": "خبز صمون شاورما",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 300,
+     "needBuy": 1
+    },
+    {
+     "material": "طحينة",
+     "qty": 30,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 390,
+     "needBuy": 30
+    },
+    {
+     "material": "طماطم",
+     "qty": 30,
+     "code": "N",
+     "wastePrepPct": 8,
+     "wasteCookPct": 0,
+     "wasteStatus": "مقترح",
+     "costPiasters": 66,
+     "needBuy": 32.6
+    }
+   ],
+   "groups": [],
+   "profitPiasters": 8488
+  },
+  {
+   "name": "سلطة طبقية في كوب",
+   "section": "مقبلات وسلطات",
+   "station": "KITCHEN",
+   "kind": "SOLD",
+   "pricePiasters": 6500,
+   "dailyQty": 12,
+   "costPiasters": 2243,
+   "components": [
+    {
+     "material": "سبانخ صغيرة",
+     "qty": 18.1,
+     "code": "C",
+     "wastePrepPct": 15,
+     "wasteCookPct": 0,
+     "wasteStatus": "مقترح",
+     "costPiasters": 109,
+     "needBuy": 21.3
+    },
+    {
+     "material": "طماطم",
+     "qty": 27.2,
+     "code": "C",
+     "wastePrepPct": 8,
+     "wasteCookPct": 0,
+     "wasteStatus": "مقترح",
+     "costPiasters": 60,
+     "needBuy": 29.6
+    },
+    {
+     "material": "خيار",
+     "qty": 13.6,
+     "code": "C",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 34,
+     "needBuy": 13.6
+    },
+    {
+     "material": "جزر",
+     "qty": 13.6,
+     "code": "C",
+     "wastePrepPct": 17,
+     "wasteCookPct": 0,
+     "wasteStatus": "USDA",
+     "costPiasters": 24,
+     "needBuy": 16.4
+    },
+    {
+     "material": "بصل أحمر",
+     "qty": 11.3,
+     "code": "C",
+     "wastePrepPct": 15,
+     "wasteCookPct": 0,
+     "wasteStatus": "مقترح",
+     "costPiasters": 25,
+     "needBuy": 13.3
+    },
+    {
+     "material": "توت بري مجفف",
+     "qty": 17.2,
+     "code": "C",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 654,
+     "needBuy": 17.2
+    },
+    {
+     "material": "بيض",
+     "qty": 1,
+     "code": "C",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 500,
+     "needBuy": 1
+    },
+    {
+     "material": "زيت زيتون بكر",
+     "qty": 3.5,
+     "code": "C",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 147,
+     "needBuy": 3.5
+    },
+    {
+     "material": "خل بلسمي",
+     "qty": 5.9,
+     "code": "C",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 71,
+     "needBuy": 5.9
+    },
+    {
+     "material": "ثوم",
+     "qty": 1.7,
+     "code": "C",
+     "wastePrepPct": 15,
+     "wasteCookPct": 0,
+     "wasteStatus": "مقترح",
+     "costPiasters": 15,
+     "needBuy": 2.0
+    },
+    {
+     "material": "مركز عصير تفاح",
+     "qty": 14.2,
+     "code": "C",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 284,
+     "needBuy": 14.2
+    },
+    {
+     "material": "ملح",
+     "qty": 1,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 1,
+     "needBuy": 1
+    },
+    {
+     "material": "فلفل أسود مطحون",
+     "qty": 0.5,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 20,
+     "needBuy": 0.5
+    },
+    {
+     "material": "كوب شفاف ١٦ أونصة",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 300,
+     "needBuy": 1
+    }
+   ],
+   "groups": [],
+   "profitPiasters": 4257
+  },
+  {
+   "name": "كول سلو",
+   "section": "مقبلات وسلطات",
+   "station": "KITCHEN",
+   "kind": "SOLD",
+   "pricePiasters": 4000,
+   "dailyQty": 12,
+   "costPiasters": 1225,
+   "components": [
+    {
+     "material": "زبادي طبيعي",
+     "qty": 22.7,
+     "code": "C",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 125,
+     "needBuy": 22.7
+    },
+    {
+     "material": "مايونيز قليل الدسم",
+     "qty": 9.1,
+     "code": "C",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 100,
+     "needBuy": 9.1
+    },
+    {
+     "material": "عسل نحل",
+     "qty": 9.5,
+     "code": "C",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 238,
+     "needBuy": 9.5
+    },
+    {
+     "material": "خل تفاح",
+     "qty": 3.5,
+     "code": "C",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 21,
+     "needBuy": 3.5
+    },
+    {
+     "material": "كرنب أخضر",
+     "qty": 9.1,
+     "code": "C",
+     "wastePrepPct": 25,
+     "wasteCookPct": 0,
+     "wasteStatus": "مقترح",
+     "costPiasters": 18,
+     "needBuy": 12.1
+    },
+    {
+     "material": "كرنب بنفسجي",
+     "qty": 4.5,
+     "code": "C",
+     "wastePrepPct": 25,
+     "wasteCookPct": 0,
+     "wasteStatus": "مقترح",
+     "costPiasters": 14,
+     "needBuy": 6.0
+    },
+    {
+     "material": "جزر",
+     "qty": 10.2,
+     "code": "C",
+     "wastePrepPct": 17,
+     "wasteCookPct": 0,
+     "wasteStatus": "USDA",
+     "costPiasters": 18,
+     "needBuy": 12.3
+    },
+    {
+     "material": "بصل أخضر",
+     "qty": 5.6,
+     "code": "C",
+     "wastePrepPct": 20,
+     "wasteCookPct": 0,
+     "wasteStatus": "مقترح",
+     "costPiasters": 17,
+     "needBuy": 7.0
+    },
+    {
+     "material": "توت بري مجفف",
+     "qty": 17.2,
+     "code": "C",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 654,
+     "needBuy": 17.2
+    },
+    {
+     "material": "ملح",
+     "qty": 1,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 1,
+     "needBuy": 1
+    },
+    {
+     "material": "فلفل أسود مطحون",
+     "qty": 0.5,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 20,
+     "needBuy": 0.5
+    }
+   ],
+   "groups": [],
+   "profitPiasters": 2775
+  },
+  {
+   "name": "بطاطس محمرة",
+   "section": "مقبلات وسلطات",
+   "station": "KITCHEN",
+   "kind": "SOLD",
+   "pricePiasters": 3500,
+   "dailyQty": 25,
+   "costPiasters": 1082,
+   "components": [
+    {
+     "material": "بطاطس",
+     "qty": 250,
+     "code": "N",
+     "wastePrepPct": 20,
+     "wasteCookPct": 0,
+     "wasteStatus": "مقترح",
+     "costPiasters": 550,
+     "needBuy": 312.5
+    },
+    {
+     "material": "زيت نباتي للقلي",
+     "qty": 40,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 380,
+     "needBuy": 40
+    },
+    {
+     "material": "ملح",
+     "qty": 2,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 2,
+     "needBuy": 2
+    },
+    {
+     "material": "كاتشب",
+     "qty": 20,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 150,
+     "needBuy": 20
+    }
+   ],
+   "groups": [],
+   "profitPiasters": 2418
+  },
+  {
+   "name": "كاتشب زيادة",
+   "section": "مقبلات وسلطات",
+   "station": "NONE",
+   "kind": "SOLD",
+   "pricePiasters": 500,
+   "dailyQty": 30,
+   "costPiasters": 128,
+   "components": [
+    {
+     "material": "كاتشب",
+     "qty": 17,
+     "code": "R",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 128,
+     "needBuy": 17
+    }
+   ],
+   "groups": [],
+   "profitPiasters": 372
+  },
+  {
+   "name": "مايونيز زيادة",
+   "section": "مقبلات وسلطات",
+   "station": "NONE",
+   "kind": "SOLD",
+   "pricePiasters": 500,
+   "dailyQty": 20,
+   "costPiasters": 117,
+   "components": [
+    {
+     "material": "مايونيز",
+     "qty": 13,
+     "code": "R",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 117,
+     "needBuy": 13
+    }
+   ],
+   "groups": [],
+   "profitPiasters": 383
+  },
+  {
+   "name": "بارفيه فواكه وزبادي",
+   "section": "حلويات",
+   "station": "KITCHEN",
+   "kind": "SOLD",
+   "pricePiasters": 4500,
+   "dailyQty": 10,
+   "costPiasters": 1674,
+   "components": [
+    {
+     "material": "فراولة طازجة",
+     "qty": 56.7,
+     "code": "C",
+     "wastePrepPct": 8,
+     "wasteCookPct": 0,
+     "wasteStatus": "مقترح",
+     "costPiasters": 510,
+     "needBuy": 61.6
+    },
+    {
+     "material": "زبادي طبيعي",
+     "qty": 113.4,
+     "code": "C",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 624,
+     "needBuy": 113.4
+    },
+    {
+     "material": "فانيليا سائلة",
+     "qty": 2,
+     "code": "D",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 180,
+     "needBuy": 2
+    },
+    {
+     "material": "عسل نحل",
+     "qty": 2.4,
+     "code": "C",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 60,
+     "needBuy": 2.4
+    },
+    {
+     "material": "كوب شفاف ١٦ أونصة",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 300,
+     "needBuy": 1
+    }
+   ],
+   "groups": [],
+   "profitPiasters": 2826
+  },
+  {
+   "name": "تشيز كيك",
+   "section": "حلويات",
+   "station": "KITCHEN",
+   "kind": "SOLD",
+   "pricePiasters": 6000,
+   "dailyQty": 8,
+   "costPiasters": 3870,
+   "components": [
+    {
+     "material": "جبنة كريمي",
+     "qty": 90,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 2340,
+     "needBuy": 90
+    },
+    {
+     "material": "بسكويت مطحون للقاعدة",
+     "qty": 40,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 480,
+     "needBuy": 40
+    },
+    {
+     "material": "سكر أبيض",
+     "qty": 25,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 80,
+     "needBuy": 25
+    },
+    {
+     "material": "بيض",
+     "qty": 0.5,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 250,
+     "needBuy": 0.5
+    },
+    {
+     "material": "كريمة خفق",
+     "qty": 30,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 450,
+     "needBuy": 30
+    },
+    {
+     "material": "فراولة طازجة",
+     "qty": 30,
+     "code": "N",
+     "wastePrepPct": 8,
+     "wasteCookPct": 0,
+     "wasteStatus": "مقترح",
+     "costPiasters": 270,
+     "needBuy": 32.6
+    }
+   ],
+   "groups": [],
+   "profitPiasters": 2130
+  },
+  {
+   "name": "آيس كريم — كوب",
+   "section": "حلويات",
+   "station": "DRINKS",
+   "kind": "SOLD",
+   "pricePiasters": 3500,
+   "dailyQty": 15,
+   "costPiasters": 1740,
+   "components": [
+    {
+     "material": "آيس كريم فانيليا",
+     "qty": 120,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 1440,
+     "needBuy": 120
+    },
+    {
+     "material": "كوب شفاف ١٦ أونصة",
+     "qty": 1,
+     "code": "N",
+     "wastePrepPct": 0,
+     "wasteCookPct": 0,
+     "wasteStatus": "بدون",
+     "costPiasters": 300,
+     "needBuy": 1
+    }
+   ],
+   "groups": [],
+   "profitPiasters": 1760
+  },
+  {
+   "name": "تذكرة لعب ٣٠ دقيقة",
+   "section": "تذاكر لعب",
+   "station": "NONE",
+   "kind": "PLAY_TICKET",
+   "pricePiasters": 3000,
+   "dailyQty": 15,
+   "costPiasters": 0,
+   "components": [],
+   "groups": [],
+   "profitPiasters": 3000
+  },
+  {
+   "name": "تذكرة لعب ٦٠ دقيقة",
+   "section": "تذاكر لعب",
+   "station": "NONE",
+   "kind": "PLAY_TICKET",
+   "pricePiasters": 5000,
+   "dailyQty": 10,
+   "costPiasters": 0,
+   "components": [],
+   "groups": [],
+   "profitPiasters": 5000
+  },
+  {
+   "name": "تذكرة لعب ٩٠ دقيقة",
+   "section": "تذاكر لعب",
+   "station": "NONE",
+   "kind": "PLAY_TICKET",
+   "pricePiasters": 7000,
+   "dailyQty": 5,
+   "costPiasters": 0,
+   "components": [],
+   "groups": [],
+   "profitPiasters": 7000
+  }
+ ],
+ "options": {
+  "sugar": {
+   "name": "السكر",
+   "required": true,
+   "multiple": false,
+   "options": [
+    {
+     "name": "بدون سكر",
+     "deltaPiasters": 0,
+     "isDefault": false
+    },
+    {
+     "name": "سكر خفيف",
+     "deltaPiasters": 0,
+     "isDefault": false
+    },
+    {
+     "name": "عادي",
+     "deltaPiasters": 0,
+     "isDefault": true
+    },
+    {
+     "name": "سكر زيادة",
+     "deltaPiasters": 0,
+     "isDefault": false
+    }
+   ]
+  },
+  "milk": {
+   "name": "اللبن",
+   "required": true,
+   "multiple": false,
+   "options": [
+    {
+     "name": "لبن كامل",
+     "deltaPiasters": 0,
+     "isDefault": true
+    },
+    {
+     "name": "لبن خالي الدسم",
+     "deltaPiasters": 0,
+     "isDefault": false
+    },
+    {
+     "name": "لبن نباتي",
+     "deltaPiasters": 1000,
+     "isDefault": false
+    }
+   ]
+  },
+  "size": {
+   "name": "الحجم",
+   "required": true,
+   "multiple": false,
+   "options": [
+    {
+     "name": "وسط",
+     "deltaPiasters": 0,
+     "isDefault": true
+    },
+    {
+     "name": "كبير",
+     "deltaPiasters": 700,
+     "isDefault": false
+    }
+   ]
+  },
+  "pizza-size": {
+   "name": "حجم البيتزا",
+   "required": true,
+   "multiple": false,
+   "options": [
+    {
+     "name": "وسط",
+     "deltaPiasters": 0,
+     "isDefault": true
+    },
+    {
+     "name": "عائلي",
+     "deltaPiasters": 4000,
+     "isDefault": false
+    }
+   ]
+  },
+  "bread": {
+   "name": "نوع العيش",
+   "required": true,
+   "multiple": false,
+   "options": [
+    {
+     "name": "رول حبة كاملة",
+     "deltaPiasters": 0,
+     "isDefault": true
+    },
+    {
+     "name": "صمون",
+     "deltaPiasters": 0,
+     "isDefault": false
+    },
+    {
+     "name": "توست",
+     "deltaPiasters": 0,
+     "isDefault": false
+    }
+   ]
+  },
+  "doneness": {
+   "name": "درجة السواء",
+   "required": true,
+   "multiple": false,
+   "options": [
+    {
+     "name": "ميديوم",
+     "deltaPiasters": 0,
+     "isDefault": true
+    },
+    {
+     "name": "ميديوم ويل",
+     "deltaPiasters": 0,
+     "isDefault": false
+    },
+    {
+     "name": "ويل دَن",
+     "deltaPiasters": 0,
+     "isDefault": false
+    }
+   ]
+  },
+  "extras": {
+   "name": "إضافات",
+   "required": false,
+   "multiple": true,
+   "options": [
+    {
+     "name": "جبنة زيادة",
+     "deltaPiasters": 1000,
+     "isDefault": false
+    },
+    {
+     "name": "صوص زيادة",
+     "deltaPiasters": 500,
+     "isDefault": false
+    },
+    {
+     "name": "بصل مكرمل",
+     "deltaPiasters": 800,
+     "isDefault": false
+    }
+   ]
+  }
+ }
+}

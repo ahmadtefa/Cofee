@@ -4,6 +4,7 @@ import request from 'supertest';
 import { AppModule } from '../src/app.module';
 import { AuthService } from '../src/auth/auth.service';
 import { PrismaService } from '../src/prisma.service';
+import { RESTAURANT_ITEMS, RESTAURANT_RECIPES } from '../src/catalog/catalog-data';
 
 /** المطعم والكافيه: الترابيزة، الحساب المفتوح، إرسال للمطبخ، خصم الوصفة، التحصيل، ومنيو الـQR. */
 describe('المطعم: ترابيزات وطلبات ومطبخ ووصفات وQR', () => {
@@ -470,16 +471,16 @@ describe('المطعم: ترابيزات وطلبات ومطبخ ووصفات و
     const items = (await request(h).get('/items?q=لاتيه').set(H)).body;
     const cap = items.find((i: any) => i.name === 'لاتيه');
     const recipe = (await request(h).get(`/items/${cap.id}/recipe`).set(H)).body;
-    // لاتيه: ٨ جم بن (٦٠ ج/كجم) + ١٥٠ مل لبن (٣٥ ج/لتر) + كوب = ١١٥٥ قرش
-    expect(recipe.costPiasters).toBe(1155);
-    expect(recipe.profitPiasters).toBe(3345);
-    expect(recipe.parts.length).toBe(3);
-    expect(recipe.parts.find((p: any) => p.component.name === 'لبن').wastePct).toBe(2);
+    // التكلفة والجرامات من ملف القائمة المولّد (docs/catalog.json)
+    const catItem = RESTAURANT_ITEMS.find(i => i.name === 'لاتيه')!;
+    expect(recipe.costPiasters).toBe(catItem.costPiasters);
+    expect(recipe.profitPiasters).toBe(catItem.pricePiasters - catItem.costPiasters);
+    expect(recipe.parts.length).toBe(RESTAURANT_RECIPES.find(r => r.item === 'لاتيه')!.parts.length);
     // بيع كابتشينو بيخصم ٨ جم بن و١٢٠ مل لبن وكوب واحد
     const byName = async (name: string) => (await request(h).get(`/items?q=${encodeURIComponent(name)}`).set(H)).body.find((i: any) => i.name === name);
-    const coffee = await byName('بن مطحون');
-    const milk = await byName('لبن');
-    const cup = await byName('كوب ورقي');
+    const coffee = await byName('بن مطحون إسبريسو');
+    const milk = await byName('لبن كامل الدسم');
+    const cup = await byName('كوب ورقي ١٢ أونصة');
     for (const [it, qty] of [[coffee, 1000], [milk, 1000], [cup, 10]] as any[])
       await request(h).post('/stock/receive').set(H).send({ itemId: it.id, qty }).expect(201);
     const before = {
@@ -488,10 +489,10 @@ describe('المطعم: ترابيزات وطلبات ومطبخ ووصفات و
       cup: (await db.item.findUnique({ where: { id: cup.id } }))!.stock,
     };
     await request(h).post('/shift/open').set(H).send({ floatPiasters: 0 }); // لو فيه وردية مفتوحة بالفعل بيسيبها
-    const saleRes = await request(h).post('/sales').set(H).send({ lines: [{ itemId: cap.id, qty: 2 }], cashPiasters: 9000 });
+    const saleRes = await request(h).post('/sales').set(H).send({ lines: [{ itemId: cap.id, qty: 2 }], cashPiasters: catItem.pricePiasters * 2 });
     expect(saleRes.status).toBe(201);
     expect((await db.item.findUnique({ where: { id: coffee.id } }))!.stock).toBe(before.coffee - 16);
-    expect((await db.item.findUnique({ where: { id: milk.id } }))!.stock).toBe(before.milk - 300);
+    expect((await db.item.findUnique({ where: { id: milk.id } }))!.stock).toBe(before.milk - 360); // ٢ × ١٨٠ مل
     expect((await db.item.findUnique({ where: { id: cup.id } }))!.stock).toBe(before.cup - 2);
   });
 
