@@ -60,6 +60,9 @@ model Activity {
   orderLines          OrderLine[]
   kitchenTickets      KitchenTicket[]
   orderComplaints     OrderComplaint[]
+  itemOptionGroups    ItemOptionGroup[]
+  itemOptions         ItemOption[]
+  orderLineOptions    OrderLineOption[]
   recipes             RecipeComponent[]
   categorys           Category[]
   items               Item[]
@@ -180,6 +183,7 @@ model Item {
   // المطعم: المحطة اللي الطلب بيتبعت لها (مطبخ / مشروبات / لا شيء)، ونوع الصنف (يباع / مادة خام / تذكرة لعب)
   station                Station           @default(NONE)
   kind                   String            @default("SOLD")
+  optionGroups           ItemOptionGroup[] @relation("OptionGroups")
   recipeOf               RecipeComponent[] @relation("RecipeOf")
   recipePart             RecipeComponent[] @relation("RecipePart")
   alerts                 StockAlert[]
@@ -404,6 +408,7 @@ model SaleLine {
   priceEditedById      Int?
   priceEditedBy        User?            @relation("PriceEdits", fields: [priceEditedById], references: [id])
   priceList            String           @default("RETAIL") // RETAIL | WHOLESALE: which price list this line was sold on
+  optionsText          String?          // اختيارات العميل وقت البيع (سكر/حليب/حجم) — بتتطبع على الفاتورة
 
   @@unique([activityId, id])
 }
@@ -1052,6 +1057,8 @@ model OrderLine {
   unitName          String?
   unitFactor        Int             @default(1)
   note              String?
+  optionsText       String? // «سكر زيادة، لبن لايت» — بتظهر في تذكرة المطبخ والفاتورة
+  options           OrderLineOption[]
   status            OrderLineStatus @default(DRAFT)
   station           Station         @default(NONE)
   sentAt            DateTime?
@@ -1117,4 +1124,52 @@ model OrderComplaint {
 
   @@unique([activityId, id])
   @@index([activityId, resolvedAt])
+}
+
+
+/// خيارات الصنف: السكر، الحليب، الحجم، إضافات. كل مجموعة ليها اختيار إجباري أو اختياري، وقيمة افتراضية.
+model ItemOptionGroup {
+  id         Int          @id @default(autoincrement())
+  activityId Int
+  activity   Activity     @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  itemId     Int
+  item       Item         @relation("OptionGroups", fields: [activityId, itemId], references: [activityId, id], onDelete: Cascade)
+  name       String
+  required   Boolean      @default(false)
+  multiple   Boolean      @default(false)
+  sortOrder  Int          @default(0)
+  options    ItemOption[]
+
+  @@unique([activityId, id])
+  @@index([activityId, itemId])
+}
+
+model ItemOption {
+  id                 Int             @id @default(autoincrement())
+  activityId         Int
+  activity           Activity        @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  groupId            Int
+  group              ItemOptionGroup @relation(fields: [activityId, groupId], references: [activityId, id], onDelete: Cascade)
+  name               String
+  priceDeltaPiasters Int             @default(0)
+  isDefault          Boolean         @default(false)
+  active             Boolean         @default(true)
+
+  @@unique([activityId, id])
+  @@index([activityId, groupId])
+}
+
+/// الاختيارات اللي اتاختارت على سطر الطلب (نسخة وقت الطلب، عشان لو الخيارات اتغيرت بعدها).
+model OrderLineOption {
+  id                 Int       @id @default(autoincrement())
+  activityId         Int
+  activity           Activity  @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  lineId             Int
+  line               OrderLine @relation(fields: [activityId, lineId], references: [activityId, id], onDelete: Cascade)
+  groupName          String
+  optionName         String
+  priceDeltaPiasters Int       @default(0)
+
+  @@unique([activityId, id])
+  @@index([activityId, lineId])
 }

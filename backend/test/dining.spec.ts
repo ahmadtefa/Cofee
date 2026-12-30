@@ -494,4 +494,45 @@ describe('المطعم: ترابيزات وطلبات ومطبخ ووصفات و
     expect((await db.item.findUnique({ where: { id: milk.id } }))!.stock).toBe(before.milk - 300);
     expect((await db.item.findUnique({ where: { id: cup.id } }))!.stock).toBe(before.cup - 2);
   });
+
+  it('خيارات الصنف: السكر إجباري بافتراضي، الإضافات بتزوّد السعر، وبتظهر في تذكرة البار', async () => {
+    const h = app.getHttpServer();
+    const latte = (await request(h).get('/items?q=لاتيه').set(auth())).body.find((i: any) => i.name === 'لاتيه');
+    const saved = (await request(h).put(`/items/${latte.id}/options`).set(auth()).send({ groups: [
+      { name: 'السكر', required: true, options: [{ name: 'بدون' }, { name: 'قليل' }, { name: 'عادي', isDefault: true }, { name: 'زيادة' }] },
+      { name: 'الحليب', options: [{ name: 'عادي', isDefault: true }, { name: 'لايت', priceDeltaPiasters: 200 }, { name: 'بدون' }] },
+    ] })).body;
+    expect(saved.groups.length).toBe(2);
+    const sugar = saved.groups.find((g: any) => g.name === 'السكر');
+    const milk = saved.groups.find((g: any) => g.name === 'الحليب');
+    expect(sugar.required).toBe(true);
+    const extra = sugar.options.find((o: any) => o.name === 'زيادة');
+    const light = milk.options.find((o: any) => o.name === 'لايت');
+
+    // من غير ما يختار: الافتراضي بيتطبق
+    const tok = (await db.diningTable.findUnique({ where: { id: table.id } }))!.token;
+    for (const old of await db.tableSession.findMany({ where: { tableId: table.id, status: 'OPEN' } }))
+      await request(h).post(`/dining/sessions/${old.id}/cancel`).set(auth()).send({}).expect(201);
+    await request(h).post(`/menu/${tok}/order`).send({ clientKey: 'opt-1', lines: [{ itemId: latte.id, qty: 1 }] }).expect(201);
+    let sess = await db.tableSession.findFirst({ where: { tableId: table.id, status: 'OPEN' } });
+    let line = (await db.orderLine.findFirst({ where: { round: { sessionId: sess!.id } } }))!;
+    expect(line.optionsText).toBe('عادي، عادي');
+    expect(line.unitPricePiasters).toBe(latte.pricePiasters);
+
+    // باختيار زيادة + لايت: السعر بيزيد ٢٠٠، والتذكرة بتوري الاختيارات
+    await request(h).post(`/menu/${tok}/order`).send({ clientKey: 'opt-2', lines: [{ itemId: latte.id, qty: 1, options: [extra.id, light.id] }] }).expect(201);
+    line = (await db.orderLine.findFirst({ where: { round: { sessionId: sess!.id } }, orderBy: { id: 'desc' } }))!;
+    expect(line.unitPricePiasters).toBe(latte.pricePiasters + 200);
+    expect(line.optionsText).toBe('زيادة، لايت');
+    const cards = (await request(h).get('/kitchen/tickets?station=DRINKS').set(auth())).body;
+    const mine = cards.filter((t: any) => t.sessionId === sess!.id);
+    expect(mine.some((t: any) => t.lines.some((l: any) => l.options === 'زيادة، لايت'))).toBe(true);
+
+    // مجموعة إجبارية من غير افتراضي: الطلب بيترفض لو ما اختارش
+    const juice = (await request(h).post('/items').set(auth()).send({ name: 'عصير تجربة', pricePiasters: 3000, station: 'DRINKS' })).body;
+    await request(h).put(`/items/${juice.id}/options`).set(auth()).send({ groups: [{ name: 'الحجم', required: true, options: [{ name: 'وسط' }, { name: 'كبير', priceDeltaPiasters: 500 }] }] }).expect(400);
+    await request(h).put(`/items/${juice.id}/options`).set(auth()).send({ groups: [{ name: 'الحجم', required: true, options: [{ name: 'وسط', isDefault: true }, { name: 'كبير', priceDeltaPiasters: 500 }] }] }).expect(200);
+    await request(h).post(`/dining/sessions/${sess!.id}/lines`).set(auth()).send({ lines: [{ itemId: juice.id, qty: 1 }] }).expect(201);
+    await request(h).post(`/dining/sessions/${sess!.id}/cancel`).set(auth()).send({}).expect(201);
+  });
 });

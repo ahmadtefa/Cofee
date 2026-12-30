@@ -27,7 +27,7 @@ export class KitchenService {
       id: t.id, station: t.station, status: t.status, at: t.createdAt, startedAt: t.startedAt, readyAt: t.readyAt,
       minutes: Math.max(0, Math.round((now - (t.startedAt ?? t.createdAt).getTime()) / 60000)),
       tableNumber: t.session.table.number, area: t.session.table.area.name, sessionId: t.sessionId,
-      lines: lineRows.filter(l => l.ticketId === t.id).map(l => ({ id: l.id, name: l.name, qty: l.qty, note: l.note })),
+      lines: lineRows.filter(l => l.ticketId === t.id).map(l => ({ id: l.id, name: l.name, qty: l.qty, note: l.note, options: l.optionsText })),
     }));
   }
 

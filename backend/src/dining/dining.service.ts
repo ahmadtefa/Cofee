@@ -8,7 +8,7 @@ import { fail } from '../common/errors';
 import { recipeCosts, recipeParts } from './recipe';
 import { audit } from '../common/audit';
 
-export interface AddLine { itemId: number; qty: number; note?: string }
+export interface AddLine { itemId: number; qty: number; note?: string; options?: number[] }
 
 /**
  * المطعم والكافيه: الأقسام والترابيزات، والحساب المفتوح على الترابيزة،
@@ -155,6 +155,9 @@ export class DiningService {
     const ids = [...new Set(lines.map(l => l.itemId))];
     const items = await this.db.item.findMany({ where: { id: { in: ids }, active: true } });
     const costs = await recipeCosts(this.db, ids);
+    // خيارات الأصناف (السكر/الحليب/الحجم/إضافات): الاختيار الإجباري لازم يكون موجود أو ليه افتراضي
+    const groups = await this.db.itemOptionGroup.findMany({ where: { itemId: { in: ids } }, orderBy: { sortOrder: 'asc' },
+      include: { options: { where: { active: true } } } });
     return this.db.$transaction(async tx => {
       const round = await tx.orderRound.create({ data: { activityId: act(), sessionId, source, byUserId: source === 'QR' ? 0 : userId, clientKey: clientKey ?? null } });
       for (const l of lines) {
@@ -162,10 +165,26 @@ export class DiningService {
         if (!it) fail('صنف في الطلب مش موجود أو متوقف.', 'شيله من الطلب واختار صنف تاني.');
         if (it.kind === 'RAW') fail(`«${it.name}» مادة خام ومش بتتباع.`, 'اختار صنف من المنيو، أو حوّله لصنف بيع من شاشة الأصناف.');
         if (!Number.isInteger(l.qty) || l.qty <= 0) fail(`كمية «${it.name}» غير صحيحة.`, 'اكتب عدد صحيح أكبر من صفر.');
-        await tx.orderLine.create({ data: {
+        // الخيارات: المختار، أو الافتراضي، وإلا رفض لو المجموعة إجبارية
+        const mine = groups.filter(g => g.itemId === it.id);
+        const chosen = new Set((l.options ?? []).map(Number));
+        let delta = 0; const picked: { groupName: string; optionName: string; priceDeltaPiasters: number }[] = [];
+        for (const g of mine) {
+          let sel = g.options.filter(o => chosen.has(o.id));
+          if (!sel.length) {
+            const def = g.options.filter(o => o.isDefault);
+            if (def.length) sel = def;
+            else if (g.required) fail(`«${it.name}» محتاج اختيار «${g.name}».`, 'اختار من الخيارات قبل ما تضيف الصنف.');
+          }
+          if (!g.multiple && sel.length > 1) sel = [sel[0]];
+          for (const o of sel) { delta += o.priceDeltaPiasters; picked.push({ groupName: g.name, optionName: o.name, priceDeltaPiasters: o.priceDeltaPiasters }); }
+        }
+        const line = await tx.orderLine.create({ data: {
           activityId: act(), roundId: round.id, itemId: it.id, name: it.name, qty: l.qty,
-          unitPricePiasters: it.pricePiasters, unitCostPiasters: costs.get(it.id) ?? it.costPiasters,
-          station: it.station, note: (l.note ?? '').trim() || null } });
+          unitPricePiasters: it.pricePiasters + delta, unitCostPiasters: costs.get(it.id) ?? it.costPiasters,
+          station: it.station, note: (l.note ?? '').trim() || null, optionsText: picked.map(p => p.optionName).join('، ') || null } });
+        for (const p of picked)
+          await tx.orderLineOption.create({ data: { activityId: act(), lineId: line.id, groupName: p.groupName, optionName: p.optionName, priceDeltaPiasters: p.priceDeltaPiasters } });
       }
       return { roundId: round.id, sessionId, tableNumber: session.table.number };
     });
@@ -283,7 +302,7 @@ export class DiningService {
     const lines = await this.db.orderLine.findMany({ where: { round: { sessionId }, status: 'SENT' }, orderBy: { id: 'asc' } });
     if (!lines.length) fail('الحساب فاضي.', 'ضيف أصناف على الترابيزة الأول، أو الغي الحساب.');
     const sale = await this.sales.create(userId, {
-      lines: lines.map(l => ({ itemId: l.itemId, qty: l.qty, unitPricePiasters: l.unitPricePiasters })),
+      lines: lines.map(l => ({ itemId: l.itemId, qty: l.qty, unitPricePiasters: l.unitPricePiasters, optionsText: l.optionsText ?? undefined })),
       discountPiasters: pay.discountPiasters ?? 0, cashPiasters: pay.cashPiasters, cardPiasters: pay.cardPiasters,
       partyId: pay.partyId, loyaltyPhone: pay.loyaltyPhone,
       clientKey: pay.clientKey ?? `table-session-${sessionId}`,
@@ -291,6 +310,37 @@ export class DiningService {
     const closed = await this.db.tableSession.update({ where: { id: sessionId }, data: { status: 'SETTLED', closedAt: new Date(), saleId: sale.id, saleNumber: sale.number } });
     // الفاتورة بترجع مع الجلسة عشان شاشة الكاشيير تطبع الإيصال على طول
     return { ...closed, sale };
+  }
+
+  // ---------- خيارات الصنف ----------
+  async itemOptions(itemId: number) {
+    const item = await this.db.item.findFirst({ where: { id: itemId }, select: { id: true, name: true } });
+    if (!item) fail('الصنف مش موجود.', 'اختار صنف من قائمة الأصناف.');
+    const groups = await this.db.itemOptionGroup.findMany({ where: { itemId }, orderBy: [{ sortOrder: 'asc' }, { id: 'asc' }], include: { options: { orderBy: { id: 'asc' } } } });
+    return { item, groups };
+  }
+
+  /** حفظ خيارات الصنف كاملة (بتمسح القديم وتكتب الجديد في نفس المعاملة). */
+  async saveItemOptions(itemId: number, groups: { name: string; required?: boolean; multiple?: boolean; sortOrder?: number; options: { name: string; priceDeltaPiasters?: number; isDefault?: boolean }[] }[]) {
+    const item = await this.db.item.findFirst({ where: { id: itemId }, select: { id: true, name: true } });
+    if (!item) fail('الصنف مش موجود.', 'اختار صنف من قائمة الأصناف.');
+    const clean = (groups ?? []).filter(g => g && (g.name ?? '').trim());
+    for (const g of clean) {
+      if (!(g.options ?? []).filter(o => (o.name ?? '').trim()).length) fail(`مجموعة «${g.name}» ملهاش اختيارات.`, 'ضيف اختيار واحد على الأقل، أو امسح المجموعة.');
+      if (g.required && !(g.options ?? []).some(o => o.isDefault)) fail(`مجموعة «${g.name}» إجبارية وملهاش اختيار افتراضي.`, 'حدد اختيار افتراضي عشان الكاشيير ما يتوقفش.');
+    }
+    await this.db.$transaction(async tx => {
+      const old = await tx.itemOptionGroup.findMany({ where: { itemId }, select: { id: true } });
+      if (old.length) await tx.itemOption.deleteMany({ where: { groupId: { in: old.map(o => o.id) } } });
+      await tx.itemOptionGroup.deleteMany({ where: { itemId } });
+      for (const [i, g] of clean.entries()) {
+        const created = await tx.itemOptionGroup.create({ data: { activityId: act(), itemId, name: g.name.trim(), required: !!g.required, multiple: !!g.multiple, sortOrder: g.sortOrder ?? i } });
+        for (const o of g.options.filter(x => (x.name ?? '').trim()))
+          await tx.itemOption.create({ data: { activityId: act(), groupId: created.id, name: o.name.trim(), priceDeltaPiasters: Number(o.priceDeltaPiasters) || 0, isDefault: !!o.isDefault } });
+      }
+    });
+    // القراءة بعد ما المعاملة تخلص، وإلا بترجع فاضي
+    return this.itemOptions(itemId);
   }
 
   // ---------- الوصفات ----------

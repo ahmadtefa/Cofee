@@ -37,7 +37,9 @@ export class MenuController {
     const items = await this.db.item.findMany({
       where: { activityId: act(), active: true, kind: { in: ['SOLD', 'PLAY_TICKET'] } },
       orderBy: { name: 'asc' },
-      select: { id: true, name: true, pricePiasters: true, categoryId: true, unitType: true, unit: true },
+      select: { id: true, name: true, pricePiasters: true, categoryId: true, unitType: true, unit: true,
+        optionGroups: { orderBy: { sortOrder: 'asc' }, select: { id: true, name: true, required: true, multiple: true,
+          options: { where: { active: true }, orderBy: { id: 'asc' }, select: { id: true, name: true, priceDeltaPiasters: true, isDefault: true } } } } },
     });
     const shop = await this.db.setting.findUnique({ where: { key: 'shopName' } });
     const groups = cats
@@ -97,7 +99,8 @@ export class MenuController {
       if (done) return { ok: true, duplicate: true, tableNumber: table.number, sessionId: done.sessionId, lines: done.lines.length, tickets: done.tickets.length };
     }
     const lines = (b?.lines ?? []).filter((l: any) => l && Number.isInteger(Number(l.itemId)) && Number(l.qty) > 0)
-      .map((l: any) => ({ itemId: Number(l.itemId), qty: Number(l.qty), note: typeof l.note === 'string' ? l.note.slice(0, 200) : undefined }));
+      .map((l: any) => ({ itemId: Number(l.itemId), qty: Number(l.qty), note: typeof l.note === 'string' ? l.note.slice(0, 200) : undefined,
+        options: Array.isArray(l.options) ? l.options.map(Number).filter((n: number) => Number.isInteger(n) && n > 0) : undefined }));
     if (!lines.length) fail('الطلب فاضي.', 'اختار صنف واحد على الأقل.');
     // منع الطلب المكرر: نفس الأصناف بنفس الكميات من نفس الترابيزة خلال المدة المحددة في الإعدادات
     const win = Number((await this.db.setting.findUnique({ where: { key: 'qrDupWindowSec' } }))?.value ?? 120);
@@ -106,8 +109,16 @@ export class MenuController {
       orderBy: { id: 'desc' }, include: { lines: true },
     });
     if (last) {
-      const sig = (rows: { itemId: number; qty: number }[]) => rows.map(r => `${r.itemId}:${r.qty}`).sort().join(',');
-      if (sig(last.lines) === sig(lines)) fail('الطلب ده اتبعت حالًا.', 'استنى شوية قبل ما تبعته تاني، أو ضيف صنف مختلف.');
+      // البصمة بتشمل الخيارات: نفس الصنف باختيارات مختلفة طلب مختلف، مش تكرار
+      const sig = (rows: { itemId: number; qty: number; optionsText?: string | null }[]) =>
+        rows.map(r => `${r.itemId}:${r.qty}:${r.optionsText ?? ''}`).sort().join(',');
+      const ids = lines.flatMap((l: any) => (l.options ?? []) as number[]);
+      const names = ids.length
+        ? new Map<number, string>((await this.db.itemOption.findMany({ where: { id: { in: ids } }, select: { id: true, name: true } })).map(o => [o.id, o.name] as [number, string]))
+        : new Map<number, string>();
+      const incoming = lines.map((l: any) => ({ itemId: l.itemId, qty: l.qty,
+        optionsText: ((l.options ?? []) as number[]).map(i => names.get(i) ?? '').filter(Boolean).join('، ') }));
+      if (sig(last.lines) === sig(incoming)) fail('الطلب ده اتبعت حالًا.', 'استنى شوية قبل ما تبعته تاني، أو ضيف صنف مختلف.');
     }
     let session = await this.db.tableSession.findFirst({ where: { tableId: table.id, status: 'OPEN' } });
     if (!session) session = await this.db.tableSession.create({ data: { activityId: act(), tableId: table.id, openedById: 0 } });

@@ -35,7 +35,7 @@ export interface ReturnInput {
 }
 
 export interface SaleInput {
-  lines: { itemId: number; qty: number; unitId?: number; lineDiscountPiasters?: number; unitPricePiasters?: number; overridePricePiasters?: number; priceList?: 'RETAIL' | 'WHOLESALE' | 'INSTALMENT' }[];
+  lines: { itemId: number; qty: number; unitId?: number; lineDiscountPiasters?: number; unitPricePiasters?: number; overridePricePiasters?: number; priceList?: 'RETAIL' | 'WHOLESALE' | 'INSTALMENT'; optionsText?: string }[];
   /** التقسيط: عدد الشهور اللي بيحدد سعر السطور (سعر التقسيط بيتحسب هنا، مش في الشاشة). */
   installmentMonths?: number;
   clientKey?: string;
@@ -167,7 +167,7 @@ export class SalesService {
         const gross = lineAmount(it!.unitType, price, l.qty);
         if (ld < 0 || ld > gross) fail(`خصم «${it!.name}» غير صحيح.`, 'الخصم لازم يكون من صفر لحد سعر السطر.');
         subtotal += gross - ld; grossAll += gross; lineDiscAll += ld;
-        return { itemId: it!.id, qty: l.qty, unitPricePiasters: price, unitCostPiasters: (recipeCost.get(it!.id) ?? it!.costPiasters) * factor, unitName: u?.name ?? null, unitFactor: factor, lineDiscountPiasters: ld, unitType: it!.unitType,
+        return { itemId: it!.id, qty: l.qty, unitPricePiasters: price, unitCostPiasters: (recipeCost.get(it!.id) ?? it!.costPiasters) * factor, unitName: u?.name ?? null, unitFactor: factor, lineDiscountPiasters: ld, unitType: it!.unitType, optionsText: l.optionsText ?? null,
           listPricePiasters: overridden ? list : null, priceEditedById: overridden ? userId : null, priceList };
       });
       const discount = input.discountPiasters ?? 0;

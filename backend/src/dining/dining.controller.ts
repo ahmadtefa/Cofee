@@ -107,6 +107,12 @@ export class DiningController {
     return { ok: true, itemId, qty, valuePiasters: value, needsApprovalAbovePiasters: above };
   }
 
+  // ---- خيارات الصنف ----
+  @NeedAny('sell', 'items_edit') @Get('items/:id/options') options(@Param('id', ParseIntPipe) id: number) { return this.d.itemOptions(id); }
+  @Need('items_edit') @Put('items/:id/options') saveOptions(@Param('id', ParseIntPipe) id: number, @Body() b: any) {
+    return this.d.saveItemOptions(id, b?.groups ?? []);
+  }
+
   // ---- الوصفات ----
   @NeedAny('sell', 'items_edit', 'cost') @Get('items/:id/recipe') recipe(@Param('id', ParseIntPipe) id: number) { return this.d.recipe(id); }
   @Need('items_edit') @Put('items/:id/recipe') saveRecipe(@Param('id', ParseIntPipe) id: number, @Body() b: any) {
