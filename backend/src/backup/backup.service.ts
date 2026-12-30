@@ -66,7 +66,7 @@ export class BackupService implements OnModuleInit {
   lastExternalError: string | null = null;
   lastExternalOkAt: string | null = null;
   dir() {
-    const d = process.env.BACKUP_DIR ?? join(process.env.ALMARWA_DATA ?? join(homedir(), '.almarwa'), 'backups');
+    const d = process.env.BACKUP_DIR ?? join(process.env.ALMREST_DATA ?? join(homedir(), '.almarwa'), 'backups');
     mkdirSync(d, { recursive: true });
     return d;
   }

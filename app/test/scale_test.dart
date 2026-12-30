@@ -18,7 +18,7 @@ Future<http.Response> _server(http.Request r) async {
   if (p == '/activities') return _j({'activities': [{'id': 1, 'name': 'المحل'}], 'current': 1, 'multiple': false});
   if (p == '/license') return _j({'mode': 'licensed'});
   if (p == '/profile/photo' || p == '/settings/logo') return _j({'data': null});
-  if (p == '/settings' && r.method == 'GET') return _j({'shopName': 'المروه لايت', 'scalePrefix': '2', 'scaleCodeLen': '6', 'scaleWeightLen': '5', 'scaleMode': scaleModeGlobal, 'scaleDecimals': '3'});
+  if (p == '/settings' && r.method == 'GET') return _j({'shopName': 'المروه للمطاعم والكافيهات', 'scalePrefix': '2', 'scaleCodeLen': '6', 'scaleWeightLen': '5', 'scaleMode': scaleModeGlobal, 'scaleDecimals': '3'});
   if (p == '/settings' && r.method == 'PUT') { scaleModeGlobal = (jsonDecode(utf8.decode(r.bodyBytes)) as Map)['scaleMode'] as String? ?? scaleModeGlobal; return _j({'ok': true}); }
   if (p == '/alerts') return _j({'count': 0});
   if (p == '/items/barcode/2000123012507') {

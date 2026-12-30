@@ -37,7 +37,7 @@ function addMonths(d: Date, n: number) {
 const addTerm = (from: Date, t: Term) => (t.kind === 'DAYS' ? new Date(from.getTime() + t.days * 86400_000) : t.kind === 'MONTHS' ? addMonths(from, t.months) : null);
 
 /**
- * Offline activation with ALM1 keys (verify only). 15-day trial before the first key.
+ * Offline activation with COF1 keys (verify only). 15-day trial before the first key.
  * Expired = read-only (guard). Public key: public-key.pem in the install folder, nothing else.
  */
 @Injectable()
@@ -140,8 +140,8 @@ export class LicenseService {
 
   private keyFail(e: KeyError): never {
     const m: Record<string, [string, string]> = {
-      MALFORMED: ['الكود ناقص أو مش بتاع «المروه لايت».', 'الكود لازم يبدأ بـ ALM1. انسخه كامل من الرسالة من غير مسافات ناقصة.'],
-      OTHER_PRODUCT: ['الكود ده لبرنامج تاني (المروه).', 'اطلب من المورّد كود «المروه لايت» يبدأ بـ ALM1.'],
+      MALFORMED: ['الكود ناقص أو مش بتاع «المروه للمطاعم والكافيهات».', 'الكود لازم يبدأ بـ COF1. انسخه كامل من الرسالة من غير مسافات ناقصة.'],
+      OTHER_PRODUCT: ['الكود ده لبرنامج تاني (المروه).', 'اطلب من المورّد كود «المروه للمطاعم والكافيهات» يبدأ بـ COF1.'],
       UNSUPPORTED_VERSION: ['الكود ده من إصدار أحدث من البرنامج.', 'حدّث البرنامج لآخر إصدار أو اطلب كود جديد.'],
       BAD_FIELD: ['الكود فيه بيانات غير صحيحة.', 'انسخه من تاني كامل، ولو لسه نفس المشكلة اطلب كود جديد من المورّد.'],
       NO_PUBLIC_KEY: ['التفعيل غير مجهز على النسخة دي.', 'كلّم المورّد عشان يبعتلك نسخة تثبيت فيها مفتاح التفعيل.'],

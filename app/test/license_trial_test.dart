@@ -81,18 +81,18 @@ void main() {
 
   group('the activation screen', () {
     Future<void> open(WidgetTester t, Map<String, dynamic> lic, {VoidCallback? onSkip, String? skipLabel}) async {
-      final api = Api('http://x', client: MockClient((r) async => _j({'requestCode': 'ALMREQ1.demo.sig'})))..token = 't'..role = 'OWNER';
+      final api = Api('http://x', client: MockClient((r) async => _j({'requestCode': 'COFREQ1.demo.sig'})))..token = 't'..role = 'OWNER';
       await t.pumpWidget(MaterialApp(
         locale: const Locale('ar'), supportedLocales: const [Locale('ar')], localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: ActivationScreen(api: api, status: lic, onActivated: () {}, onSkip: onSkip, skipLabel: skipLabel)));
       await t.pumpAndSettle();
     }
 
-    testWidgets('inside the trial it shows the days left and the date it ends, and the ALM1 key is still asked for', (t) async {
+    testWidgets('inside the trial it shows the days left and the date it ends, and the COF1 key is still asked for', (t) async {
       await open(t, trial(6), onSkip: () {}, skipLabel: null);
       expect(find.textContaining('فاضل 6 يوم'), findsOneWidget);
       expect(find.text('التجربة بتنتهي في 2026-12-21'), findsOneWidget);
-      expect(find.textContaining('ALM1'), findsOneWidget);
+      expect(find.textContaining('COF1'), findsOneWidget);
       expect(find.text('كمّل التجربة'), findsOneWidget);
     });
 

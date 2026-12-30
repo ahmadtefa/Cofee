@@ -38,7 +38,7 @@ void main() {
           {'id': 1, 'name': 'شاي العروسة', 'pricePiasters': 1000, 'unitType': 'PIECE', 'stock': tea},
           {'id': 2, 'name': 'سكر ناعم', 'pricePiasters': 500, 'unitType': 'PIECE', 'stock': 60},
         ];
-    final api = Api('http://192.168.1.5:3100', client: MockClient((r) async {
+    final api = Api('http://192.168.1.5:3200', client: MockClient((r) async {
       final p = r.url.path;
       if (p == '/settings') return _j({'shopName': 'سوبر ماركت المروه', 'maxDiscountPct': '10', 'vatPct': '0', 'cashierSeesDrawer': '1', 'drawerAutoOpen': '0', 'minMarginPct': '10', 'cashierReturnMaxPiasters': '50000', 'returnWindowHours': '24', 'drawerPrinter': ''});
       if (p == '/categories') return _j([{'id': 5, 'name': 'بقالة'}]);
@@ -64,7 +64,7 @@ void main() {
       supportedLocales: const [Locale('ar')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       theme: buildTheme(Brightness.light),
-      home: Scaffold(appBar: AppBar(title: const Text('المروه لايت')), body: CashierScreen(api: api)),
+      home: Scaffold(appBar: AppBar(title: const Text('المروه للمطاعم والكافيهات')), body: CashierScreen(api: api)),
     )));
     await t.pumpAndSettle();
     Future<void> shot(String n) async {

@@ -23,7 +23,7 @@ class AlmarwaApp extends StatefulWidget {
 }
 
 class _AlmarwaAppState extends State<AlmarwaApp> {
-  late Api api = widget.api ?? Api(kIsWeb ? Uri.base.origin : const String.fromEnvironment('API_URL', defaultValue: 'http://localhost:3100'));
+  late Api api = widget.api ?? Api(kIsWeb ? Uri.base.origin : const String.fromEnvironment('API_URL', defaultValue: 'http://localhost:3200'));
   late final Prefs prefs = widget.prefs ?? Prefs();
   bool loggedIn = false;
   bool needSetup = false;
@@ -44,7 +44,7 @@ class _AlmarwaAppState extends State<AlmarwaApp> {
     return ListenableBuilder(
       listenable: prefs,
       builder: (context, _) => MaterialApp(
-        title: 'المروه لايت',
+        title: 'المروه للمطاعم والكافيهات',
         debugShowCheckedModeBanner: false,
         scrollBehavior: const AllDragScroll(),
         locale: const Locale('ar'),

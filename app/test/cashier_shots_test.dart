@@ -28,7 +28,7 @@ void main() {
     await (FontLoader('MaterialIcons')..addFont(Future.value(ByteData.view(File('/tmp/f350/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf').readAsBytesSync().buffer)))).load();
 
     var online = true;
-    final api = Api('http://192.168.1.5:3100', client: MockClient((r) async {
+    final api = Api('http://192.168.1.5:3200', client: MockClient((r) async {
       final p = r.url.path;
       if (p == '/settings') return _j({'shopName': 'سوبر ماركت المروه', 'receiptFooter': 'شكراً لزيارتكم', 'maxDiscountPct': '10', 'vatPct': '0', 'cashierSeesDrawer': '1', 'drawerAutoOpen': '0', 'minMarginPct': '10', 'backupExternalDir': '', 'shopAddress': 'شارع الجمهورية - ملوي', 'shopPhone': '01001234567', 'cashierReturnMaxPiasters': '50000', 'returnWindowHours': '24', 'drawerPrinter': ''});
       if (p == '/items/quick') return _j([
@@ -59,7 +59,7 @@ void main() {
       debugShowCheckedModeBanner: false,
       locale: const Locale('ar'), supportedLocales: const [Locale('ar')], localizationsDelegates: GlobalMaterialLocalizations.delegates,
       theme: ThemeData(colorSchemeSeed: const Color(0xFF1B3A5C), useMaterial3: true, fontFamily: 'NotoAr', fontFamilyFallback: const ['NotoLat']),
-      home: Scaffold(appBar: AppBar(title: const Text('المروه لايت')), body: CashierScreen(api: api)),
+      home: Scaffold(appBar: AppBar(title: const Text('المروه للمطاعم والكافيهات')), body: CashierScreen(api: api)),
     )));
     await t.pumpAndSettle();
     Future<void> shot(String n) async {

@@ -37,7 +37,7 @@ void main() {
       }
       return _json([]);
     });
-    api = Api('http://192.168.1.5:3100', client: client)..token = 't';
+    api = Api('http://192.168.1.5:3200', client: client)..token = 't';
   });
 
   Widget app({Future<List<LanAddress>> Function()? lan}) => MaterialApp(
@@ -63,7 +63,7 @@ void main() {
 
     // الرابط اللي يتفتح على التلفزيون
     expect(find.byKey(const Key('tvUrl')), findsOneWidget);
-    expect(t.widget<SelectableText>(find.byKey(const Key('tvUrl'))).data, 'http://192.168.1.5:3100/display?k=abc12345');
+    expect(t.widget<SelectableText>(find.byKey(const Key('tvUrl'))).data, 'http://192.168.1.5:3200/display?k=abc12345');
     // أول إرسال فيه الفاتورة اللي على الشاشة
     expect(pushes.length, 1);
     expect(pushes.first['totalPiasters'], 1000);
@@ -110,7 +110,7 @@ void main() {
 
   testWidgets('شاشة العرض على جهاز السيرفر: الرابط بيطلع بعنوان الشبكة مش localhost، ومعه QR', (t) async {
     // السيرفر شغال على الجهاز ده: العنوان اللي التطبيق بيعرفه هو localhost
-    api = Api('http://localhost:3100', client: client)..token = 't';
+    api = Api('http://localhost:3200', client: client)..token = 't';
     t.view.physicalSize = const Size(1280, 900);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
@@ -122,18 +122,18 @@ void main() {
     await t.tap(find.byKey(const Key('tvEnable')));
     await t.pumpAndSettle();
 
-    expect(t.widget<SelectableText>(find.byKey(const Key('tvUrl'))).data, 'http://192.168.1.7:3100/display?k=abc12345');
+    expect(t.widget<SelectableText>(find.byKey(const Key('tvUrl'))).data, 'http://192.168.1.7:3200/display?k=abc12345');
     expect(find.byType(QrView), findsOneWidget);
-    expect(t.widget<QrView>(find.byType(QrView)).data, 'http://192.168.1.7:3100/display?k=abc12345');
+    expect(t.widget<QrView>(find.byType(QrView)).data, 'http://192.168.1.7:3200/display?k=abc12345');
     // اللينك المحلي بيتعرض تحت كمرجع لجهاز السيرفر نفسه
-    expect(t.widget<SelectableText>(find.byKey(const Key('tvUrlLocal'))).data, 'http://localhost:3100/display?k=abc12345');
+    expect(t.widget<SelectableText>(find.byKey(const Key('tvUrlLocal'))).data, 'http://localhost:3200/display?k=abc12345');
     await t.tap(find.text('تمام'));
     await t.pumpAndSettle();
     await t.pumpWidget(const SizedBox());
   });
 
   testWidgets('من غير شبكة: الرابط بيرجع localhost بدل ما يفضل فاضي', (t) async {
-    api = Api('http://localhost:3100', client: client)..token = 't';
+    api = Api('http://localhost:3200', client: client)..token = 't';
     t.view.physicalSize = const Size(1280, 900);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
@@ -144,7 +144,7 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('tvEnable')));
     await t.pumpAndSettle();
-    expect(t.widget<SelectableText>(find.byKey(const Key('tvUrl'))).data, 'http://localhost:3100/display?k=abc12345');
+    expect(t.widget<SelectableText>(find.byKey(const Key('tvUrl'))).data, 'http://localhost:3200/display?k=abc12345');
     expect(find.byKey(const Key('tvUrlLocal')), findsNothing);
     await t.tap(find.text('تمام'));
     await t.pumpAndSettle();
@@ -165,7 +165,7 @@ void main() {
       }
       return _json([]);
     });
-    api = Api('http://192.168.1.5:3100', client: shortClient)..token = 't';
+    api = Api('http://192.168.1.5:3200', client: shortClient)..token = 't';
     await t.pumpWidget(app());
     await t.pumpAndSettle();
     await _scan(t, '111');
@@ -174,9 +174,9 @@ void main() {
     await t.tap(find.byKey(const Key('tvEnable')));
     await t.pumpAndSettle();
 
-    expect(t.widget<SelectableText>(find.byKey(const Key('tvUrl'))).data, 'http://192.168.1.5:3100/tv/7k3m9q');
-    expect(t.widget<QrView>(find.byType(QrView)).data, 'http://192.168.1.5:3100/tv/7k3m9q');
-    expect(t.widget<SelectableText>(find.byKey(const Key('tvUrlFull'))).data, 'http://192.168.1.5:3100/display?k=abc12345');
+    expect(t.widget<SelectableText>(find.byKey(const Key('tvUrl'))).data, 'http://192.168.1.5:3200/tv/7k3m9q');
+    expect(t.widget<QrView>(find.byType(QrView)).data, 'http://192.168.1.5:3200/tv/7k3m9q');
+    expect(t.widget<SelectableText>(find.byKey(const Key('tvUrlFull'))).data, 'http://192.168.1.5:3200/display?k=abc12345');
   });
 
   // المفتاح بيتحفظ على التلفزيون، فلازم يبقى فيه زرار يغيّره. المفتاح والكود القديم يموتوا مع بعض.
@@ -198,7 +198,7 @@ void main() {
       }
       return _json([]);
     });
-    api = Api('http://192.168.1.5:3100', client: rotateClient)..token = 't';
+    api = Api('http://192.168.1.5:3200', client: rotateClient)..token = 't';
     await t.pumpWidget(app());
     await t.pumpAndSettle();
     await _scan(t, '111');
@@ -206,13 +206,13 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('tvEnable')));
     await t.pumpAndSettle();
-    expect(t.widget<SelectableText>(find.byKey(const Key('tvUrl'))).data, 'http://192.168.1.5:3100/tv/7k3m9q');
+    expect(t.widget<SelectableText>(find.byKey(const Key('tvUrl'))).data, 'http://192.168.1.5:3200/tv/7k3m9q');
 
     await t.tap(find.byKey(const Key('tvRotate')));
     await t.pumpAndSettle();
     expect(rotations, 1);
-    expect(t.widget<SelectableText>(find.byKey(const Key('tvUrl'))).data, 'http://192.168.1.5:3100/tv/p4w8nz');
+    expect(t.widget<SelectableText>(find.byKey(const Key('tvUrl'))).data, 'http://192.168.1.5:3200/tv/p4w8nz');
     expect(t.widget<SelectableText>(find.byKey(const Key('tvUrlFull'))).data,
-        'http://192.168.1.5:3100/display?k=ffeeddccbbaa99887766554433221100');
+        'http://192.168.1.5:3200/display?k=ffeeddccbbaa99887766554433221100');
   });
 }

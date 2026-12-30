@@ -1,14 +1,14 @@
-# إصدار مفاتيح «المروه لايت» بنفس مولّد كيان
+# إصدار مفاتيح «المروه للمطاعم والكافيهات» بنفس مولّد كيان
 
-المولّد هو نفسه (`tools/license-generator/kayan-license.mjs` في مستودع كيان)، لكن بمفتاح منفصل وبادئة منفصلة: مفاتيح كيان (KYN) مش بتفتح المروه لايت، ومفاتيح المروه لايت (ALM1) مش بتفتح كيان.
+المولّد هو نفسه (`tools/license-generator/kayan-license.mjs` في مستودع كيان)، لكن بمفتاح منفصل وبادئة منفصلة: مفاتيح كيان (KYN) مش بتفتح المروه للمطاعم والكافيهات، ومفاتيح المروه للمطاعم والكافيهات (COF1) مش بتفتح كيان.
 
 ## مرة واحدة: تجهيز المفتاح (على جهازك أنت فقط)
 في PowerShell، من مجلد المولّد:
 
 ```
 $env:KAYAN_LICENSE_HOME = "D:\almarwa-license-home"
-$env:KAYAN_KEY_PREFIX = "ALM1"
-$env:KAYAN_REQUEST_PREFIX = "ALMREQ1"
+$env:KAYAN_KEY_PREFIX = "COF1"
+$env:KAYAN_REQUEST_PREFIX = "COFREQ1"
 node kayan-license.mjs init
 ```
 
@@ -21,16 +21,16 @@ node kayan-license.mjs init
 1. أنشئ ترخيص: 
    `node kayan-license.mjs licence create --ref "اسم المحل" --seats 2 --term 1y`
    (هيطبع رقم الترخيص `lic_...`). مدة التجربة والمدد: `15d` أو `1m` أو `6m` أو `1y` أو `P` (دائم).
-2. العميل يفتح البرنامج ← زر «تفعيل» ← ينسخ **كود الطلب** (يبدأ بـ `ALMREQ1.`) ويبعتهولك.
+2. العميل يفتح البرنامج ← زر «تفعيل» ← ينسخ **كود الطلب** (يبدأ بـ `COFREQ1.`) ويبعتهولك.
 3. أصدر كود التفعيل:
-   `node kayan-license.mjs issue activation --licence lic_xxx --request ALMREQ1.…`
-   وابعت للعميل الكود الطالع (يبدأ بـ `ALM1.`).
+   `node kayan-license.mjs issue activation --licence lic_xxx --request COFREQ1.…`
+   وابعت للعميل الكود الطالع (يبدأ بـ `COF1.`).
 4. العميل يلصقه في خانة التفعيل ← تفعيل.
 
 ## بعد كده
 - تجديد: `node kayan-license.mjs issue renewal --licence lic_xxx --term 1y`
 - زيادة مستخدمين: `node kayan-license.mjs issue seats --licence lic_xxx --increase 2`
-- نقل لجهاز تاني: العميل يبعت كود الطلب من الجهاز الجديد، وأنت: `node kayan-license.mjs issue transfer --licence lic_xxx --request ALMREQ1.…`
+- نقل لجهاز تاني: العميل يبعت كود الطلب من الجهاز الجديد، وأنت: `node kayan-license.mjs issue transfer --licence lic_xxx --request COFREQ1.…`
 - كل كود يشتغل مرة واحدة بس على الجهاز. لو ضاع ابعت كود جديد.
 - قبل ما تبعت أي كود تقدر تعاينه من غير إصدار بـ `--dry-run`.
 

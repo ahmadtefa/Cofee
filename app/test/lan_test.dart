@@ -20,8 +20,8 @@ void main() {
   });
   test('no network gives an empty list', () => expect(pickLanAddresses(const []), isEmpty));
   test('finds the server on the same subnet', () async {
-    final c = MockClient((q) async => q.url.host == '192.168.1.40' && q.url.port == 3100 ? http.Response('{"app":"almarwa"}', 200) : throw Exception('no'));
-    expect(await findServerOnLan(const [LanAddress('Ethernet', '192.168.1.20')], client: c), 'http://192.168.1.40:3100');
+    final c = MockClient((q) async => q.url.host == '192.168.1.40' && q.url.port == 3200 ? http.Response('{"app":"almarwa"}', 200) : throw Exception('no'));
+    expect(await findServerOnLan(const [LanAddress('Ethernet', '192.168.1.20')], client: c), 'http://192.168.1.40:3200');
     final none = MockClient((q) async => throw Exception('no'));
     expect(await findServerOnLan(const [LanAddress('Ethernet', '192.168.1.20')], client: none), isNull);
   });

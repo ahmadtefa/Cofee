@@ -16,11 +16,11 @@ import '../theme.dart';
 /// Removes colour codes (and the stray replacement character the console leaves in front of them) from a log line.
 String cleanLogLine(String l) => l.replaceAll(RegExp(r'[\u001b\ufffd]\[[0-9;]*[A-Za-z]|\[[0-9;]+m'), '').replaceAll('\ufffd', '').trim();
 
-/// Last lines of the server log (C:\ProgramData\AlmarwaLite\server.log) so the real startup error is visible on the login screen.
+/// Last lines of the server log (C:\ProgramData\AlmarwaRestaurants\server.log) so the real startup error is visible on the login screen.
 String serverLogHint({String? logPath}) {
   if (kIsWeb) return '';
   try {
-    final path = logPath ?? '${Platform.environment['ProgramData'] ?? r'C:\ProgramData'}\\AlmarwaLite\\server.log';
+    final path = logPath ?? '${Platform.environment['ProgramData'] ?? r'C:\ProgramData'}\\AlmarwaRestaurants\\server.log';
     final f = File(path);
     if (!f.existsSync()) return '\n\nملف السجل مش موجود ($path): يعني السيرفر ما بدأش خالص. شغّل «Almarwa Server» من قائمة Start.';
     final lines = const LineSplitter().convert(utf8.decode(f.readAsBytesSync(), allowMalformed: true)).map(cleanLogLine).where((l) => l.isNotEmpty).toList();
@@ -39,7 +39,7 @@ String serverLogHint({String? logPath}) {
 
 /// Shown when the machine has no server at all: a reinstall is the only fix, and the words say so.
 const String serverNotInstalledText =
-    'السيرفر مش متثبت على الجهاز ده، فمفيش حاجة تتشغّل من البرنامج. سطّب «المروه لايت» تاني وخلي علامة «تثبيت السيرفر على هذا الجهاز» مفعّلة.';
+    'السيرفر مش متثبت على الجهاز ده، فمفيش حاجة تتشغّل من البرنامج. سطّب «المروه للمطاعم والكافيهات» تاني وخلي علامة «تثبيت السيرفر على هذا الجهاز» مفعّلة.';
 
 /// Where the shop's own server launcher sits, next to the running program. Null when the server was not installed.
 String? serverLauncherPath(String exePath, {bool Function(String)? exists}) {
@@ -149,7 +149,7 @@ class _LoginScreenState extends State<LoginScreen> {
     setState(() {
       searching = false;
       if (found != null) { url.text = found; lanNote = 'لقينا السيرفر على $found واتحفظ العنوان.'; }
-      else { lanNote = 'مش لاقي السيرفر في الشبكة. اتأكد إن جهاز السيرفر شغّال والبرنامج مفتوح عليه، وإن الجهازين على نفس الشبكة (واي فاي أو كابل)، وإن الفايروول مسمح بالبورت 3100. بعدها اضغط الترس فوق واكتب عنوان جهاز السيرفر بإيدك مثل http://192.168.1.10:3100.'; }
+      else { lanNote = 'مش لاقي السيرفر في الشبكة. اتأكد إن جهاز السيرفر شغّال والبرنامج مفتوح عليه، وإن الجهازين على نفس الشبكة (واي فاي أو كابل)، وإن الفايروول مسمح بالبورت 3200. بعدها اضغط الترس فوق واكتب عنوان جهاز السيرفر بإيدك مثل http://192.168.1.10:3200.'; }
     });
     if (found != null) { try { (await SharedPreferences.getInstance()).setString('serverUrl', found); } catch (error) { debugPrint('serverUrl save failed: $error'); } }
     return found;
@@ -161,7 +161,7 @@ class _LoginScreenState extends State<LoginScreen> {
     final ok = await showDialog<bool>(context: context, builder: (c) => StatefulBuilder(builder: (c, set) => AlertDialog(scrollable: true, 
       title: const Text('إعدادات الاتصال'),
       content: SizedBox(width: 380, child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        const Text('عنوان السيرفر: على جهاز السيرفر سيبه http://localhost:3100. على باقي الأجهزة اكتب عنوان جهاز السيرفر مثل http://192.168.1.10:3100.'),
+        const Text('عنوان السيرفر: على جهاز السيرفر سيبه http://localhost:3200. على باقي الأجهزة اكتب عنوان جهاز السيرفر مثل http://192.168.1.10:3200.'),
         const SizedBox(height: 8),
         TextField(key: const Key('server'), controller: t, textDirection: TextDirection.ltr, decoration: const InputDecoration(labelText: 'عنوان السيرفر')),
         if (msg != null) Padding(padding: const EdgeInsets.only(top: 8), child: SelectableText(msg!)),
@@ -212,7 +212,7 @@ class _LoginScreenState extends State<LoginScreen> {
         }
         return;
       }
-      // first run on the server PC: the server may be on 3101.. if 3100 was busy
+      // first run on the server PC: the server may be on 3201.. if 3200 was busy
       final found = await widget.api.findLocalServer();
       if (found != null && mounted) { setState(() => url.text = found); return; }
       if (mounted) await _discover(); // a cashier PC: look for the server on the shop network
@@ -315,7 +315,7 @@ class _LoginScreenState extends State<LoginScreen> {
             padding: const EdgeInsets.all(24),
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               ShopBrand(api: widget.api, logoHeight: 100, vertical: true, nameStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 22),
-                fallback: Image.asset(Theme.of(context).brightness == Brightness.dark ? 'assets/branding/almarwa-logo-full-dark.png' : 'assets/branding/almarwa-logo-full.png', height: 110, errorBuilder: (_, __, ___) => Text('المروه لايت', textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineMedium))),
+                fallback: Image.asset(Theme.of(context).brightness == Brightness.dark ? 'assets/branding/almarwa-logo-full-dark.png' : 'assets/branding/almarwa-logo-full.png', height: 110, errorBuilder: (_, __, ___) => Text('المروه للمطاعم والكافيهات', textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineMedium))),
               const SizedBox(height: 24),
               if (!changing) ...[
                 TextField(key: const Key('user'), controller: u, decoration: const InputDecoration(labelText: 'اسم المستخدم')),

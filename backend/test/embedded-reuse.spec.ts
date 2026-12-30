@@ -23,12 +23,12 @@ describe('a database left running by the previous install', () => {
     writeFileSync(join(pgDir, 'postmaster.pid'), [String(pid), pgDir, '1700000000', String(port), '', 'localhost', '1234567'].join('\n'));
 
   it('finds the running database and its port', () => {
-    writePid(process.pid, 55432);
-    expect(runningPostmaster(pgDir)).toEqual({ pid: process.pid, port: 55432 });
+    writePid(process.pid, 55442);
+    expect(runningPostmaster(pgDir)).toEqual({ pid: process.pid, port: 55442 });
   });
 
   it('ignores a pid file whose process is gone', () => {
-    writePid(2147483647, 55432);
+    writePid(2147483647, 55442);
     expect(runningPostmaster(pgDir)).toBeNull();
   });
 

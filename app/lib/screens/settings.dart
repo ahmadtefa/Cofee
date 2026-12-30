@@ -138,7 +138,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Uint8List? logoBytes;
   String? serverMsg;
   List<LanAddress>? lan; bool scanning = false;
-  int get _port => Uri.tryParse(widget.api.baseUrl)?.port ?? 3100;
+  int get _port => Uri.tryParse(widget.api.baseUrl)?.port ?? 3200;
   Future<void> _loadLan() async { final l = await (widget.lanAddresses ?? localLanAddresses)(); if (!mounted) return; setState(() { lan = l; }); }
   Future<void> _scan() async {
     setState(() { scanning = true; serverMsg = 'بدوّر على السيرفر في الشبكة...'; });
@@ -403,7 +403,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     Map<String, dynamic>? net;
     try { net = (await widget.api.get('/network')) as Map<String, dynamic>; } on ApiError catch (e) { if (mounted) toast(context, e.message, error: true); }
     if (!mounted) return;
-    final httpPort = (net?['httpPort'] as num?)?.toInt() ?? 3100;
+    final httpPort = (net?['httpPort'] as num?)?.toInt() ?? 3200;
     final httpsPort = (net?['httpsPort'] as num?)?.toInt() ?? httpPort + 1;
     final ip = (net?['address'] as String?) ?? Uri.tryParse(widget.api.baseUrl)?.host ?? '127.0.0.1';
     final link = 'http://$ip:$httpPort/server.crt';
@@ -631,7 +631,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       const SizedBox(height: 16),
       SettingsCard(Icons.lan_outlined, 'الاتصال بالسيرفر', [
       if (!kIsWeb) ..._lanRows(),
-      LabeledField('عنوان السيرفر', hint: 'على جهاز السيرفر: http://localhost:3100. على باقي الأجهزة: عنوان جهاز السيرفر.', TextField(key: const Key('serverField'), controller: server, textDirection: TextDirection.ltr, decoration: const InputDecoration())),
+      LabeledField('عنوان السيرفر', hint: 'على جهاز السيرفر: http://localhost:3200. على باقي الأجهزة: عنوان جهاز السيرفر.', TextField(key: const Key('serverField'), controller: server, textDirection: TextDirection.ltr, decoration: const InputDecoration())),
       Row(children: [
         OutlinedButton(key: const Key('testServer'), onPressed: () async { try { await Api(server.text.trim()).get('/ping'); setState(() => serverMsg = 'الاتصال شغال.'); } on ApiError catch (e) { setState(() => serverMsg = e.message); } }, child: const Text('جرّب الاتصال')),
         const SizedBox(width: 8),
@@ -672,14 +672,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
       Row(key: const Key('aboutAlmarwa'), children: [
         Image.asset(Theme.of(context).brightness == Brightness.dark ? 'assets/branding/almarwa-logo-full-dark.png' : 'assets/branding/almarwa-logo-full.png', height: 64, errorBuilder: (_, __, ___) => const SizedBox(height: 64)),
         const SizedBox(width: 12),
-        const Expanded(child: Text('المروه لايت\nبرنامج إدارة المحل: كاشير ومخزون وتقارير.\n$kBuildLabel', key: Key('buildLabel'))),
+        const Expanded(child: Text('المروه للمطاعم والكافيهات\nبرنامج إدارة المحل: كاشير ومخزون وتقارير.\n$kBuildLabel', key: Key('buildLabel'))),
       ]),
       const Divider(height: 32),
       Text('الترخيص', style: Theme.of(context).textTheme.titleMedium),
       Text(_licText(), key: const Key('licText')),
       SelectableText('كود الجهاز: ${lic?['machineId'] ?? ''}'),
       const Text('لطلب التفعيل أو التجديد: اضغط «تفعيل» أعلى الشاشة (أثناء التجربة) وهتلاقي كود الطلب.'),
-      LabeledField('كود التفعيل من المورّد (ALM1...)', TextField(controller: code, decoration: const InputDecoration())),
+      LabeledField('كود التفعيل من المورّد (COF1...)', TextField(controller: code, decoration: const InputDecoration())),
       Align(alignment: AlignmentDirectional.centerStart, child: OutlinedButton(onPressed: () async {
         final r = await guard(context, () => widget.api.post('/license/activate', {'code': code.text}));
         if (r != null) { code.clear(); if (mounted) toast(context, 'تم التفعيل.'); _load(); }

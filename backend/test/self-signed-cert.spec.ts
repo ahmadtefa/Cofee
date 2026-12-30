@@ -15,7 +15,7 @@ describe('the certificate the server makes for itself', () => {
   afterEach(() => { try { rmSync(dir, { recursive: true, force: true }); } catch { /* nothing to clean */ } });
 
   it('makes one on the first run, covering the machine and localhost, valid for two years', () => {
-    const tls = ensureSelfSigned({ ALMARWA_DATA: dir }, quiet);
+    const tls = ensureSelfSigned({ ALMREST_DATA: dir }, quiet);
     expect(tls).not.toBeNull();
     expect(existsSync(join(dir, 'certs', 'server.crt'))).toBe(true);
     expect(existsSync(join(dir, 'certs', 'server.key'))).toBe(true);
@@ -46,9 +46,9 @@ describe('the certificate the server makes for itself', () => {
   });
 
   it('the second run reuses the same certificate, it does not make a new one', () => {
-    const first = ensureSelfSigned({ ALMARWA_DATA: dir }, quiet)!;
+    const first = ensureSelfSigned({ ALMREST_DATA: dir }, quiet)!;
     const stamp = statSync(join(dir, 'certs', 'server.crt')).mtimeMs;
-    const second = ensureSelfSigned({ ALMARWA_DATA: dir }, quiet)!;
+    const second = ensureSelfSigned({ ALMREST_DATA: dir }, quiet)!;
     expect(second.cert.equals(first.cert)).toBe(true);
     expect(second.key.equals(first.key)).toBe(true);
     expect(statSync(join(dir, 'certs', 'server.crt')).mtimeMs).toBe(stamp);
@@ -59,23 +59,23 @@ describe('the certificate the server makes for itself', () => {
     mkdirSync(join(dir, 'certs'), { recursive: true });
     writeFileSync(join(dir, 'certs', 'server.crt'), 'not a certificate');
     writeFileSync(join(dir, 'certs', 'server.key'), 'not a key');
-    expect(ensureSelfSigned({ ALMARWA_DATA: dir }, keep)).toBeNull();
+    expect(ensureSelfSigned({ ALMREST_DATA: dir }, keep)).toBeNull();
     expect(readFileSync(join(dir, 'certs', 'server.crt'), 'utf8')).toBe('not a certificate');
     expect(logs.join(' ')).toContain('مش شغالة');
     expect(logs.join(' ')).toContain('http');
   });
 
   it('its own certificate gone bad is replaced with a fresh one', () => {
-    ensureSelfSigned({ ALMARWA_DATA: dir }, quiet);
+    ensureSelfSigned({ ALMREST_DATA: dir }, quiet);
     writeFileSync(join(dir, 'certs', 'server.crt'), 'half a file');
-    const again = ensureSelfSigned({ ALMARWA_DATA: dir }, keep);
+    const again = ensureSelfSigned({ ALMREST_DATA: dir }, keep);
     expect(again).not.toBeNull();
     expect(() => new X509Certificate(readFileSync(join(dir, 'certs', 'server.crt')))).not.toThrow();
     expect(logs.join(' ')).toContain('هعمل واحدة جديدة');
   });
 
   it('ALMARWA_TLS_AUTO=off makes nothing at all', () => {
-    expect(ensureSelfSigned({ ALMARWA_DATA: dir, ALMARWA_TLS_AUTO: 'off' }, keep)).toBeNull();
+    expect(ensureSelfSigned({ ALMREST_DATA: dir, ALMARWA_TLS_AUTO: 'off' }, keep)).toBeNull();
     expect(existsSync(join(dir, 'certs'))).toBe(false);
     expect(logs.join(' ')).toContain('http');
   });

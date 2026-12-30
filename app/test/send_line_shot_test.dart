@@ -97,7 +97,7 @@ void main() {
       }),
     });
 
-    final api = Api('http://192.168.1.5:3100', client: MockClient(_handle));
+    final api = Api('http://192.168.1.5:3200', client: MockClient(_handle));
     final old = FlutterError.onError;
     FlutterError.onError = (d) {
       if (!'${d.exception}'.contains('overflowed')) old?.call(d);

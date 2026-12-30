@@ -13,7 +13,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
 
-const LITE = process.env.LITE_URL || 'http://127.0.0.1:3100';
+const LITE = process.env.LITE_URL || 'http://127.0.0.1:3200';
 const KAYAN = process.env.KAYAN_URL || 'http://127.0.0.1:3000';
 const OUT = process.env.SHOTS_DIR || path.join(process.cwd(), 'shots');
 const ADMIN_KAYAN = { username: 'admin', password: process.env.KAYAN_ADMIN_PASSWORD || 'Admin@12345' };

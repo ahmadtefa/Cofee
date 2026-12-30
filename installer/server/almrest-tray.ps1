@@ -1,4 +1,4 @@
-# أيقونة المروه لايت تحت الساعة: فتح البرنامج، إعادة تعيين كلمة مرور المالك، وفصل الأيقونة.
+# أيقونة المروه للمطاعم والكافيهات تحت الساعة: فتح البرنامج، إعادة تعيين كلمة مرور المالك، وفصل الأيقونة.
 # بتشتغل مخفية مع بداية ويندوز (شورت كت في مجلد Startup) وما بتعملش أي حاجة لوحدها.
 # إعادة التعيين محلية بس: بتغيّر صف المالك وبتسجل سطر في سجل العمليات، ومش بتلمس أي بيانات تانية.
 Add-Type -AssemblyName System.Windows.Forms
@@ -8,7 +8,7 @@ $serverDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $appDir = Split-Path -Parent $serverDir
 $iconPath = Join-Path $appDir 'app_icon.ico'
 $exe = Join-Path $appDir 'almarwa_lite.exe'
-$node = Join-Path $serverDir 'almarwa-node.exe'
+$node = Join-Path $serverDir 'almrest-node.exe'
 $resetMjs = Join-Path $serverDir 'reset-owner.mjs'
 
 $ni = New-Object System.Windows.Forms.NotifyIcon
@@ -16,7 +16,7 @@ try {
   if (Test-Path $iconPath) { $ni.Icon = New-Object System.Drawing.Icon $iconPath }
   else { $ni.Icon = [System.Drawing.SystemIcons]::Application }
 } catch { $ni.Icon = [System.Drawing.SystemIcons]::Application }
-$ni.Text = 'Almarwa Lite - المروه لايت'
+$ni.Text = 'Almarwa Restaurants - المروه للمطاعم والكافيهات'
 $ni.Visible = $true
 
 function Show-Balloon([string]$title, [string]$text, [string]$kind) {
@@ -53,10 +53,10 @@ function Reset-OwnerPassword {
 
   if ($form.ShowDialog() -ne 'OK') { return }
   if ($p1.Text.Length -lt 6) {
-    [System.Windows.Forms.MessageBox]::Show('كلمة المرور لازم 6 حروف أو أرقام على الأقل. مفيش حاجة اتغيرت.', 'المروه لايت') | Out-Null; return
+    [System.Windows.Forms.MessageBox]::Show('كلمة المرور لازم 6 حروف أو أرقام على الأقل. مفيش حاجة اتغيرت.', 'المروه للمطاعم والكافيهات') | Out-Null; return
   }
   if ($p1.Text -ne $p2.Text) {
-    [System.Windows.Forms.MessageBox]::Show('الكلمتين مش زي بعض. اكتبهم تاني.', 'المروه لايت') | Out-Null; return
+    [System.Windows.Forms.MessageBox]::Show('الكلمتين مش زي بعض. اكتبهم تاني.', 'المروه للمطاعم والكافيهات') | Out-Null; return
   }
 
   $psi = New-Object System.Diagnostics.ProcessStartInfo
@@ -71,17 +71,17 @@ function Reset-OwnerPassword {
     $out = $proc.StandardOutput.ReadToEnd().Trim(); $err = $proc.StandardError.ReadToEnd().Trim()
     $proc.WaitForExit()
   } catch {
-    [System.Windows.Forms.MessageBox]::Show("مقدرتش أشغّل أمر إعادة التعيين: $($_.Exception.Message)", 'المروه لايت') | Out-Null; return
+    [System.Windows.Forms.MessageBox]::Show("مقدرتش أشغّل أمر إعادة التعيين: $($_.Exception.Message)", 'المروه للمطاعم والكافيهات') | Out-Null; return
   }
   $msg = if ($out) { $out } elseif ($err) { $err } else { 'مفيش رد من أمر إعادة التعيين. جرّب من reset-owner.cmd في فولدر التثبيت.' }
-  [System.Windows.Forms.MessageBox]::Show($msg, 'المروه لايت') | Out-Null
-  if ($proc.ExitCode -eq 0) { Show-Balloon 'المروه لايت' 'اتغيّرت كلمة مرور المالك.' 'Info' }
-  else { Show-Balloon 'المروه لايت' 'كلمة المرور ما اتغيرتش. اقرا الرسالة اللي ظهرت.' 'Warning' }
+  [System.Windows.Forms.MessageBox]::Show($msg, 'المروه للمطاعم والكافيهات') | Out-Null
+  if ($proc.ExitCode -eq 0) { Show-Balloon 'المروه للمطاعم والكافيهات' 'اتغيّرت كلمة مرور المالك.' 'Info' }
+  else { Show-Balloon 'المروه للمطاعم والكافيهات' 'كلمة المرور ما اتغيرتش. اقرا الرسالة اللي ظهرت.' 'Warning' }
 }
 
 $menu = New-Object System.Windows.Forms.ContextMenuStrip
-$miOpen = $menu.Items.Add('فتح المروه لايت')
-$miOpen.add_Click({ try { Start-Process -FilePath $exe } catch { Show-Balloon 'المروه لايت' "مقدرتش أفتح البرنامج: $($_.Exception.Message)" 'Error' } })
+$miOpen = $menu.Items.Add('فتح المروه للمطاعم والكافيهات')
+$miOpen.add_Click({ try { Start-Process -FilePath $exe } catch { Show-Balloon 'المروه للمطاعم والكافيهات' "مقدرتش أفتح البرنامج: $($_.Exception.Message)" 'Error' } })
 $miReset = $menu.Items.Add('إعادة تعيين كلمة مرور المالك')
 $miReset.add_Click({ Reset-OwnerPassword })
 $menu.Items.Add((New-Object System.Windows.Forms.ToolStripSeparator)) | Out-Null

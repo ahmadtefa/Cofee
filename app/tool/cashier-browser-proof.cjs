@@ -1,4 +1,4 @@
-// Run against the web client served by a seeded Almarwa Lite installation.
+// Run against the web client served by a seeded Almarwa Restaurants installation.
 // Install playwright-core in a scratch directory and supply PLAYWRIGHT_MODULE
 // if it is outside normal Node resolution. This test adds draft lines only.
 'use strict';
@@ -7,7 +7,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright-core');
 
-const base = process.env.PROOF_URL || 'http://localhost:3100';
+const base = process.env.PROOF_URL || 'http://localhost:3200';
 const output = process.env.PROOF_OUTPUT || 'proof';
 const before = process.env.PROOF_BEFORE === '1';
 const variant = before ? 'before' : 'after';

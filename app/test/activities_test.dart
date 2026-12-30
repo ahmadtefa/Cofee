@@ -27,7 +27,7 @@ class _Server {
     }
     if (p == '/license') return _j({'mode': 'licensed'});
     if (p == '/profile/photo') return _j({'data': null});
-    if (p == '/settings') return _j({'shopName': 'المروه لايت'});
+    if (p == '/settings') return _j({'shopName': 'المروه للمطاعم والكافيهات'});
     if (p == '/settings/logo') return _j({'data': null});
     if (p == '/alerts') return _j({'count': 0});
     if (p.startsWith('/items')) {

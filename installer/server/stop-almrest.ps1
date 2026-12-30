@@ -6,7 +6,7 @@
 # or "DeleteFile failed; code 5, Access is denied" on ...\@embedded-postgres\...\postgres.exe.
 #
 # Order matters: the database first (graceful stop, so it flushes and shuts down cleanly), then the node server,
-# then the app window. The data itself is not touched: it stays in ProgramData\AlmarwaLite and the upgraded server
+# then the app window. The data itself is not touched: it stays in ProgramData\AlmarwaRestaurants and the upgraded server
 # uses it again, so items and sales are all still there.
 #
 # Only processes whose executable lives inside the Almarwa folders are touched, so a different PostgreSQL on the
@@ -40,7 +40,7 @@ function Wait-Exit($procs, [int]$seconds) {
 }
 
 try {
-  if (-not $DataDir) { $DataDir = Join-Path $env:ProgramData 'AlmarwaLite' }
+  if (-not $DataDir) { $DataDir = Join-Path $env:ProgramData 'AlmarwaRestaurants' }
   $pgData = Join-Path $DataDir 'pgdata'
 
   # 1) the private database
@@ -67,7 +67,7 @@ try {
 
   # 2) the node server and 3) the app window
   $apps = @()
-  foreach ($name in @('almarwa-node', 'almarwa_lite')) {
+  foreach ($name in @('almrest-node', 'almarwa_lite')) {
     foreach ($p in @(Get-Process -Name $name -ErrorAction SilentlyContinue)) { $apps += $p; Stop-One $p }
   }
   # 2b) the tray icon under the clock (a hidden powershell running almarwa-tray.ps1)

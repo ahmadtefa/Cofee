@@ -20,14 +20,14 @@ import { ensureSelfSigned } from './self_signed';
 import http from 'node:http';
 import https from 'node:https';
 
-const dataDir = () => process.env.ALMARWA_DATA ?? join(homedir(), '.almarwa');
+const dataDir = () => process.env.ALMREST_DATA ?? join(homedir(), '.almarwa');
 
 /** True when an Almarwa server from this data folder already answers (Startup + Setup may both launch it). */
 async function alreadyRunning(): Promise<boolean> {
   try {
     const port = Number(readFileSync(join(dataDir(), 'server.port'), 'utf8'));
     const r = await fetch(`http://127.0.0.1:${port}/ping`, { signal: AbortSignal.timeout(1500) });
-    return ((await r.json()) as any).app === 'almarwa';
+    return ((await r.json()) as any).app === 'almrest';
   } catch { return false; }
 }
 
@@ -42,7 +42,7 @@ async function boot() {
   // No CORS: the app is native, and the web build and the display page are served from this same origin.
   const web = mountWeb(app);
   if (web && cluster.isPrimary) console.log(`صفحة الويب متاحة من المتصفح على نفس العنوان (${web}).`);
-  const port = Number(process.env.PORT ?? 3100);
+  const port = Number(process.env.PORT ?? 3200);
   // حارس الإتاحة: مفيش سماع على كل الواجهات من غير قرار مكتوب
   let exposure = 'lan';
   try { exposure = (await app.get(PrismaService).setting.findUnique({ where: { key: 'networkExposure' } }))?.value ?? 'lan'; } catch { /* أول تشغيل */ }
@@ -50,7 +50,7 @@ async function boot() {
   for (const line of plan.lines) console.log(`EXPOSURE: ${line}`);
   await app.listen(port, plan.host);
   // 127.0.0.1 و0.0.0.0 الاتنين IPv4 بس. ويندوز بيسأل ::1 الأول لما حد يكتب localhost، فالشورت كت اللي
-  // السيتاب بيعمله و«localhost:3100» في المتصفح بيقفوا يستنوا على عنوان مفيش حد بيرد عليه — البرنامج
+  // السيتاب بيعمله و«localhost:3200» في المتصفح بيقفوا يستنوا على عنوان مفيش حد بيرد عليه — البرنامج
   // شغال ومحدش قادر يوصله. فبنفتح نفس البورت على ::1 في كل الأوضاع (ده لوباك الجهاز نفسه، مش فتح للشبكة).
   if (plan.host === '127.0.0.1' || plan.host === '0.0.0.0') {
     try {
@@ -85,8 +85,8 @@ async function main() {
   if (cluster.isPrimary) {
     if (await alreadyRunning()) { console.log('المروه شغال بالفعل على الجهاز ده.'); return; }
     await ensureDatabase();
-    // backend port: 3100 (or the next free one up to 3109). The chosen port is saved for the app and the logs.
-    const port = await resolvePort({ name: 'السيرفر', envName: 'PORT', env: process.env.PORT, start: 3100, count: 10 });
+    // backend port: 3200 (or the next free one up to 3209). The chosen port is saved for the app and the logs.
+    const port = await resolvePort({ name: 'السيرفر', envName: 'PORT', env: process.env.PORT, start: 3200, count: 10 });
     process.env.PORT = String(port);
     try { mkdirSync(dataDir(), { recursive: true }); writeFileSync(join(dataDir(), 'server.port'), String(port)); } catch { /* read-only data folder: not fatal */ }
     // شهادة آمنة مرة واحدة قبل ما العمال يبدأوا، عشان الكاميرا تشتغل من الموبايل من غير أي خطوة يدوية

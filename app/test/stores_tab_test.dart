@@ -12,7 +12,7 @@ http.Response _j(Object o, [int code = 200]) =>
     http.Response.bytes(utf8.encode(jsonEncode(o)), code, headers: {'content-type': 'application/json; charset=utf-8'});
 
 /// A till paired with an office that has one more store, «مخزن المروه».
-Api _api({required bool officeAllows}) => Api('http://192.168.1.5:3100', client: MockClient((r) async {
+Api _api({required bool officeAllows}) => Api('http://192.168.1.5:3200', client: MockClient((r) async {
       final p = r.url.path;
       if (p == '/kayan/own-store') return _j({'id': 'w-shop', 'code': 'SHOP', 'name': 'مخزن المحل'});
       if (p == '/kayan/company-stores') {

@@ -13,7 +13,7 @@ export function findWebRoot(env: NodeJS.ProcessEnv = process.env, dir: string = 
 }
 
 /**
- * Serves the web app on the same port as the API, so any browser on the shop network can open http://SERVER-IP:3100.
+ * Serves the web app on the same port as the API, so any browser on the shop network can open http://SERVER-IP:3200.
  * Only real files and "/" are served: an unknown path stays a normal 404 (API routes are never shadowed).
  */
 export function mountWeb(app: any, root: string | null = findWebRoot()): string | null {

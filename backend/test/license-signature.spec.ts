@@ -17,7 +17,7 @@ import { signLicenseState } from '../src/license/state-signature';
 const kp = generateKeyPairSync('ed25519');
 const b64 = (v: string) => Buffer.from(v).toString('base64url');
 function issue(payload: any) {
-  const text = `ALM1.${b64(JSON.stringify(payload))}`;
+  const text = `COF1.${b64(JSON.stringify(payload))}`;
   return `${text}.${sign(null, Buffer.from(text), kp.privateKey as KeyObject).toString('base64url')}`;
 }
 const kid = () => 'key_' + randomBytes(6).toString('hex');

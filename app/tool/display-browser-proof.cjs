@@ -1,4 +1,4 @@
-// Run against the web client served by a seeded Almarwa Lite installation.
+// Run against the web client served by a seeded Almarwa Restaurants installation.
 // Proves the customer display page (`/display`) actually opens in a browser that has
 // no account and no activity header - the TV or tablet in front of the customer - and
 // photographs it at phone and laptop sizes with a real cart on it.
@@ -12,7 +12,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright-core');
 
-const base = (process.env.PROOF_URL || 'http://localhost:3100').replace(/\/+$/, '');
+const base = (process.env.PROOF_URL || 'http://localhost:3200').replace(/\/+$/, '');
 const output = process.env.PROOF_OUTPUT || 'proof';
 const username = process.env.PROOF_USER;
 const password = process.env.PROOF_PASS;

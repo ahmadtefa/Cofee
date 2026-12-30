@@ -25,20 +25,20 @@ async function pgQuery(port: number, password: string, sql: string): Promise<any
     const esmImport = new Function('m', 'return import(m)') as (m: string) => Promise<any>;
     const pgm = await esmImport('pg');
     const Client = (pgm.default ?? pgm).Client;
-    const c = new Client({ host: 'localhost', port, user: 'almarwa', password, database: 'postgres' });
+    const c = new Client({ host: 'localhost', port, user: 'almrest', password, database: 'postgres' });
     await c.connect();
     try { return (await c.query(sql)).rows; } finally { await c.end(); }
   } catch { return null; }
 }
 async function dbEncoding(port: number, password: string): Promise<string | null> {
-  const r = await pgQuery(port, password, "SELECT pg_encoding_to_char(encoding) AS e FROM pg_database WHERE datname='almarwa'");
+  const r = await pgQuery(port, password, "SELECT pg_encoding_to_char(encoding) AS e FROM pg_database WHERE datname='almrest'");
   return r?.[0]?.e ?? null;
 }
 async function dbHasData(port: number, password: string): Promise<boolean> {
   try {
     const esmImport = new Function('m', 'return import(m)') as (m: string) => Promise<any>;
     const pgm = await esmImport('pg');
-    const c = new ((pgm.default ?? pgm).Client)({ host: 'localhost', port, user: 'almarwa', password, database: 'almarwa' });
+    const c = new ((pgm.default ?? pgm).Client)({ host: 'localhost', port, user: 'almrest', password, database: 'almrest' });
     await c.connect();
     try { return Number((await c.query('SELECT count(*)::int AS n FROM "Item"')).rows[0].n) > 0 || Number((await c.query('SELECT count(*)::int AS n FROM "Sale"')).rows[0].n) > 0; } finally { await c.end(); }
   } catch { return false; } // no tables yet (first start never finished): nothing to lose
@@ -96,7 +96,7 @@ export function pgPassword(dataDir: string, fresh: boolean, env: NodeJS.ProcessE
 
 export async function ensureDatabase(): Promise<void> {
   if (!process.env.DATABASE_URL) {
-    const dataDir = process.env.ALMARWA_DATA ?? join(homedir(), '.almarwa');
+    const dataDir = process.env.ALMREST_DATA ?? join(homedir(), '.almarwa');
     const pgDir = join(dataDir, 'pgdata');
     mkdirSync(dataDir, { recursive: true });
     // temp files (e.g. the one-time pg password file) live in our own data folder, so a locked-down system TEMP cannot stop startup
@@ -111,13 +111,13 @@ export async function ensureDatabase(): Promise<void> {
     const running = fresh ? null : runningPostmaster(pgDir);
     const reuse = running && (await dbEncoding(running.port, password)) ? running.port : null;
     // own private port range (never 5432, which a shared PostgreSQL such as KAYAN's may use); a busy port is skipped
-    const port = reuse ?? await resolvePort({ name: 'قاعدة البيانات', envName: 'ALMARWA_PG_PORT', env: process.env.ALMARWA_PG_PORT, start: 55432, count: 20 });
+    const port = reuse ?? await resolvePort({ name: 'قاعدة البيانات', envName: 'ALMREST_PG_PORT', env: process.env.ALMREST_PG_PORT, start: 55442, count: 20 });
     // embedded-postgres is ESM-only; a real dynamic import survives the CommonJS build
     tolerateRefusedChmodOnWindows();
     const esmImport = new Function('m', 'return import(m)') as (m: string) => Promise<any>;
     const { default: EmbeddedPostgres } = await esmImport('embedded-postgres');
     // UTF8 always: the Windows locale may pick WIN1252/1256, which cannot store every Arabic letter. Locale C = plain, predictable ordering.
-    const make = () => new EmbeddedPostgres({ databaseDir: pgDir, user: 'almarwa', password, port, persistent: true, initdbFlags: ['--encoding=UTF8', '--locale=C'] });
+    const make = () => new EmbeddedPostgres({ databaseDir: pgDir, user: 'almrest', password, port, persistent: true, initdbFlags: ['--encoding=UTF8', '--locale=C'] });
     let pg = make();
     const step = async (what: string, f: () => Promise<unknown>) => {
       try { await f(); } catch (e: any) {
@@ -131,7 +131,7 @@ export async function ensureDatabase(): Promise<void> {
       if (fresh) await step('تجهيز', () => pg.initialise());
       await step('تشغيل', () => pg.start());
     }
-    if (fresh) await pg.createDatabase('almarwa');
+    if (fresh) await pg.createDatabase('almrest');
     else if (!reuse) {
       // a data folder made by an older start may use a non-UTF8 encoding: reset it if empty, otherwise explain clearly
       const enc = await dbEncoding(port, password);
@@ -144,17 +144,17 @@ export async function ensureDatabase(): Promise<void> {
         await new Promise(r => setTimeout(r, 1500)); // let Windows release the files
         try { rmSync(pgDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 500 }); }
         catch (e: any) {
-          throw new Error(`مقدرناش نمسح مجلد قاعدة البيانات القديم (${pgDir}): ${e?.code ?? e?.message ?? 'سبب غير معروف'}. اقفل أي نسخة شغالة من المروه (Task Manager: almarwa-node.exe و postgres.exe) أو اعمل Restart للجهاز، وبعدين شغّل البرنامج تاني.`);
+          throw new Error(`مقدرناش نمسح مجلد قاعدة البيانات القديم (${pgDir}): ${e?.code ?? e?.message ?? 'سبب غير معروف'}. اقفل أي نسخة شغالة من المروه (Task Manager: almrest-node.exe و postgres.exe) أو اعمل Restart للجهاز، وبعدين شغّل البرنامج تاني.`);
         }
         pg = make();
         await step('تجهيز', () => pg.initialise());
         await step('تشغيل', () => pg.start());
-        await pg.createDatabase('almarwa');
+        await pg.createDatabase('almrest');
       }
     }
     stamp('قاعدة البيانات شغالة.');
     process.env.DATABASE_URL = `postgresql://almarwa:${password}@localhost:${port}/almarwa`;
-    process.env.ALMARWA_DATA = dataDir;
+    process.env.ALMREST_DATA = dataDir;
     if (!reuse) {
       // only a database we started is ours to stop; one left by the previous install keeps running for the next start
       const stop = async () => { try { await pg.stop(); } finally { process.exit(0); } };
@@ -164,7 +164,7 @@ export async function ensureDatabase(): Promise<void> {
   }
   // per-install random signing secret, kept in the data folder (never a shared default)
   if (!process.env.JWT_SECRET) {
-    const dir = process.env.ALMARWA_DATA ?? join(homedir(), '.almarwa');
+    const dir = process.env.ALMREST_DATA ?? join(homedir(), '.almarwa');
     mkdirSync(dir, { recursive: true });
     const f = join(dir, 'jwt.secret');
     if (!existsSync(f)) writeFileSync(f, randomBytes(48).toString('hex'), { mode: 0o600 });

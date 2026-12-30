@@ -48,7 +48,7 @@ void main() {
       }
       return _json([]);
     });
-    api = Api('http://192.168.1.5:3100', client: client)..token = 't';
+    api = Api('http://192.168.1.5:3200', client: client)..token = 't';
   });
 
   Widget app() => MaterialApp(
@@ -68,7 +68,7 @@ void main() {
 
   testWidgets('السيرفر قطع: الفاتورة تدخل الطابور، البيع يكمل، وإعادة المحاولة بنفس المفتاح بتسجلها', (t) async {
     await open(t);
-    expect(find.text('السيرفر: 192.168.1.5:3100'), findsOneWidget);
+    expect(find.text('السيرفر: 192.168.1.5:3200'), findsOneWidget);
     await _scan(t, '111');
     await _pay(t);
     // الفاتورة اتحفظت في الطابور وخرجت من الشاشة

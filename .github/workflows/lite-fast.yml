@@ -65,7 +65,7 @@ jobs:
           Pop-Location
           $s = "installer/stage/server"
           New-Item -ItemType Directory -Force "$s/backend" | Out-Null
-          Copy-Item (Get-Command node).Source "$s/almarwa-node.exe"
+          Copy-Item (Get-Command node).Source "$s/almrest-node.exe"
           Copy-Item installer/server/* $s
           # VC++ runtime bundled with the app: a clean Windows without the redistributable must still start node and PostgreSQL
           $crt = @('vcruntime140.dll','vcruntime140_1.dll','msvcp140.dll')
@@ -118,7 +118,7 @@ jobs:
           tag="v0.1.0-lite-setup-${GITHUB_SHA::7}"
           if ! gh release view "$tag" >/dev/null 2>&1; then
             gh release create "$tag" --prerelease --target "$GITHUB_SHA" \
-              --title "Almarwa Lite v0.1.0 setup ${GITHUB_SHA::7}" \
+              --title "Almarwa Restaurants v0.1.0 setup ${GITHUB_SHA::7}" \
               --notes "Fast build of ${GITHUB_REF_NAME} at ${GITHUB_SHA::7}. Run ${GITHUB_RUN_ID}. Not the proven Setup: the full CI run is what proves install, upgrade and uninstall."
           fi
           gh release upload "$tag" dist/Almarwa-Lite-Setup.exe --clobber

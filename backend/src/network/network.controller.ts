@@ -11,7 +11,7 @@ export class NetworkController {
     for (const list of Object.values(networkInterfaces())) {
       for (const a of list ?? []) if (a.family === 'IPv4' && !a.internal) addresses.push(a.address);
     }
-    const httpPort = Number(process.env.PORT ?? 3100);
+    const httpPort = Number(process.env.PORT ?? 3200);
     const httpsPort = Number(process.env.HTTPS_PORT ?? httpPort + 1);
     return { httpPort, httpsPort, addresses, address: lanAddress() ?? addresses[0] ?? null };
   }

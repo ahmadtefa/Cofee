@@ -53,12 +53,12 @@ Future<List<LanAddress>> localLanAddresses() async {
 }
 
 /// Looks for the Almarwa server on the same network as this PC (scans x.y.z.1-254 on [port]). Returns http://ip:port or null.
-Future<String?> findServerOnLan(List<LanAddress> mine, {int port = 3100, http.Client? client}) async {
+Future<String?> findServerOnLan(List<LanAddress> mine, {int port = 3200, http.Client? client}) async {
   final c = client ?? http.Client();
   Future<String?> probe(String ip) async {
     try {
       final r = await c.get(Uri.parse('http://$ip:$port/ping')).timeout(const Duration(milliseconds: 700));
-      if (r.statusCode == 200 && jsonDecode(utf8.decode(r.bodyBytes))['app'] == 'almarwa') return 'http://$ip:$port';
+      if (r.statusCode == 200 && jsonDecode(utf8.decode(r.bodyBytes))['app'] == 'almrest') return 'http://$ip:$port';
     } catch (_) {}
     return null;
   }

@@ -8,7 +8,7 @@ Dim sh, fso, here, dataDir, q, inner, rc
 Set sh = CreateObject("WScript.Shell")
 Set fso = CreateObject("Scripting.FileSystemObject")
 here = fso.GetParentFolderName(WScript.ScriptFullName)
-dataDir = sh.ExpandEnvironmentStrings("%ProgramData%") & "\AlmarwaLite"
+dataDir = sh.ExpandEnvironmentStrings("%ProgramData%") & "\AlmarwaRestaurants"
 If Not fso.FolderExists(dataDir) Then fso.CreateFolder(dataDir)
 
 ' the re-launched copy runs with the basic-user token: this is the real start
@@ -46,7 +46,7 @@ Function WaitPing(seconds)
   Dim http, i, port
   WaitPing = False
   For i = 1 To seconds
-    For port = 3100 To 3109
+    For port = 3200 To 3209
       On Error Resume Next
       Set http = CreateObject("MSXML2.ServerXMLHTTP.6.0")
       http.setTimeouts 500, 500, 500, 500

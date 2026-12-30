@@ -35,7 +35,7 @@ describe('the https certificate', () => {
     mkdirSync(join(dir, 'certs'), { recursive: true });
     writeFileSync(join(dir, 'certs', 'server.crt'), 'C3');
     writeFileSync(join(dir, 'certs', 'server.key'), 'K3');
-    const tls = findTls({ ALMARWA_DATA: dir }, '/nonexistent');
+    const tls = findTls({ ALMREST_DATA: dir }, '/nonexistent');
     expect(tls?.cert.toString()).toBe('C3');
     expect(tls?.key.toString()).toBe('K3');
   });

@@ -172,7 +172,7 @@ class _CashierScreenState extends State<CashierScreen> {
 
   String _tvUrlFor(String host) {
     final base = Uri.tryParse(widget.api.baseUrl);
-    final port = base != null && base.hasPort ? base.port : 3100;
+    final port = base != null && base.hasPort ? base.port : 3200;
     return 'http://$host:$port/display?k=${_tvKey ?? ''}';
   }
 
@@ -181,7 +181,7 @@ class _CashierScreenState extends State<CashierScreen> {
     final short = _tvShort;
     if (short == null || short.isEmpty) return null;
     final base = Uri.tryParse(widget.api.baseUrl);
-    final port = base != null && base.hasPort ? base.port : 3100;
+    final port = base != null && base.hasPort ? base.port : 3200;
     return 'http://$host:$port$short';
   }
 

@@ -14,17 +14,17 @@ Future<void> _settle(WidgetTester t) async {
 void main() {
   group('مسار السيرفر المحلي', () {
     test('بيلاقي المشغّل جنب البرنامج لما يكون متثبت', () {
-      final p = serverLauncherPath(r'C:\Program Files\AlmarwaLite\almarwa_lite.exe', exists: (_) => true);
+      final p = serverLauncherPath(r'C:\Program Files\AlmarwaRestaurants\almarwa_lite.exe', exists: (_) => true);
       expect(p, isNotNull);
       expect(p, endsWith('server${Platform.pathSeparator}start-server.vbs'));
     });
 
     test('بيرجع فاضي لما السيرفر مش متثبت', () {
-      expect(serverLauncherPath(r'C:\Program Files\AlmarwaLite\almarwa_lite.exe', exists: (_) => false), isNull);
+      expect(serverLauncherPath(r'C:\Program Files\AlmarwaRestaurants\almarwa_lite.exe', exists: (_) => false), isNull);
     });
 
     test('لو السيرفر مش متثبت الرسالة بتقول يتعمل ايه، مش ملف سجل', () async {
-      final msg = await startLocalServer(exePath: r'C:\Program Files\AlmarwaLite\almarwa_lite.exe', exists: (_) => false);
+      final msg = await startLocalServer(exePath: r'C:\Program Files\AlmarwaRestaurants\almarwa_lite.exe', exists: (_) => false);
       expect(msg, serverNotInstalledText);
       expect(msg, contains('تثبيت السيرفر على هذا الجهاز'));
       expect(msg, isNot(contains('ملف السجل')));
@@ -33,7 +33,7 @@ void main() {
     test('لما يكون متثبت بيشغّل wscript على المشغّل', () async {
       final calls = <List<String>>[];
       final msg = await startLocalServer(
-        exePath: r'C:\Program Files\AlmarwaLite\almarwa_lite.exe',
+        exePath: r'C:\Program Files\AlmarwaRestaurants\almarwa_lite.exe',
         exists: (_) => true,
         run: (a, b) async { calls.add([a, ...b]); return 0; },
       );
@@ -46,7 +46,7 @@ void main() {
   testWidgets('شاشة الدخول بتعرض «تشغيل السيرفر» لما السيرفر المحلي مابيردّش', (t) async {
     SharedPreferences.setMockInitialValues({});
     final client = MockClient((req) async => throw const SocketException('refused'));
-    final api = Api('http://localhost:3100', client: client);
+    final api = Api('http://localhost:3200', client: client);
     await t.pumpWidget(MaterialApp(
       locale: const Locale('ar'),
       supportedLocales: const [Locale('ar')],

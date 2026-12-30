@@ -10,7 +10,7 @@ Future<String?> _httpProbe(String host, int port) async {
   final c = http.Client();
   try {
     final r = await c.get(Uri.parse('http://$host:$port/ping')).timeout(const Duration(milliseconds: 700));
-    if (r.statusCode == 200 && jsonDecode(utf8.decode(r.bodyBytes))['app'] == 'almarwa') return 'http://$host:$port';
+    if (r.statusCode == 200 && jsonDecode(utf8.decode(r.bodyBytes))['app'] == 'almrest') return 'http://$host:$port';
   } catch (_) {} finally { c.close(); }
   return null;
 }
@@ -23,9 +23,9 @@ Future<List<String>> localSubnets() async {
   return out.take(2).toList();
 }
 
-/// Looks for the Almarwa server on the shop network: every address of this PC's subnet(s) on port 3100,
-/// then 3101-3103 (the server moves up when 3100 is busy). Returns the first answer or null.
-Future<String?> findLanServer({List<String>? subnets, ServerProbe probe = _httpProbe, List<int> ports = const [3100, 3101, 3102, 3103], int parallel = 48}) async {
+/// Looks for the Almarwa server on the shop network: every address of this PC's subnet(s) on port 3200,
+/// then 3201-3203 (the server moves up when 3200 is busy). Returns the first answer or null.
+Future<String?> findLanServer({List<String>? subnets, ServerProbe probe = _httpProbe, List<int> ports = const [3200, 3201, 3202, 3203], int parallel = 48}) async {
   final nets = subnets ?? await localSubnets();
   for (final port in ports) {
     final hosts = [for (final n in nets) for (var h = 1; h <= 254; h++) '$n.$h'];

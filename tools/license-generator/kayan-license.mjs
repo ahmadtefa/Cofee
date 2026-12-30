@@ -62,13 +62,13 @@ import { startGui } from './license-gui.mjs';
 
 const VERSION = '1.1.0';
 // A second product (a separate keypair in its own --home) may issue keys with its
-// own prefix, for example KAYAN_KEY_PREFIX=ALM1 KAYAN_REQUEST_PREFIX=ALMREQ1. With
+// own prefix, for example KAYAN_KEY_PREFIX=COF1 KAYAN_REQUEST_PREFIX=COFREQ1. With
 // neither variable set the prefixes are exactly KYN1 and KYNREQ1 as before.
 function envPrefix(name, fallback, shape) {
   const value = process.env[name];
   if (value === undefined || value === '') return fallback;
   if (!shape.test(value) || value.startsWith('KYN')) {
-    throw new Error(`${name} must look like ${fallback === 'KYN1' ? 'ALM1' : 'ALMREQ1'} and must not start with KYN`);
+    throw new Error(`${name} must look like ${fallback === 'KYN1' ? 'COF1' : 'COFREQ1'} and must not start with KYN`);
   }
   return value;
 }

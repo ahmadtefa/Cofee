@@ -81,7 +81,7 @@ void main() {
         locale: const Locale('ar'), supportedLocales: const [Locale('ar')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         theme: th.copyWith(textTheme: th.textTheme.apply(fontFamily: 'NotoAr', fontFamilyFallback: const ['NotoLat'])),
-        home: Scaffold(appBar: AppBar(title: const Text('المروه لايت')), body: child),
+        home: Scaffold(appBar: AppBar(title: const Text('المروه للمطاعم والكافيهات')), body: child),
       )));
       await t.pumpAndSettle();
     }

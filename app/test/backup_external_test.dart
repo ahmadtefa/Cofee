@@ -16,10 +16,10 @@ http.Response _handle(http.Request r, {Map<String, dynamic>? status}) {
   if (p == '/activities') return _j({'activities': [{'id': 1, 'name': 'المحل'}], 'current': 1, 'multiple': false});
   if (p == '/license') return _j({'mode': 'licensed'});
   if (p == '/profile/photo') return _j({'data': null});
-  if (p == '/settings') return _j({'shopName': 'المروه لايت', 'receiptFooter': 'شكراً لزيارتكم', 'maxDiscountPct': '10', 'shopAddress': '', 'shopPhone': '', 'cashierReturnMaxPiasters': '50000', 'returnWindowHours': '24', 'cashierSeesDrawer': '1', 'drawerAutoOpen': '0', 'minMarginPct': '10', 'drawerPrinter': '', 'vatPct': '0', 'backupExternalDir': ''});
+  if (p == '/settings') return _j({'shopName': 'المروه للمطاعم والكافيهات', 'receiptFooter': 'شكراً لزيارتكم', 'maxDiscountPct': '10', 'shopAddress': '', 'shopPhone': '', 'cashierReturnMaxPiasters': '50000', 'returnWindowHours': '24', 'cashierSeesDrawer': '1', 'drawerAutoOpen': '0', 'minMarginPct': '10', 'drawerPrinter': '', 'vatPct': '0', 'backupExternalDir': ''});
   if (p == '/settings/logo') return _j({'data': null});
   if (p == '/alerts') return _j({'count': 0});
-  if (p == '/backup/status') return _j(status ?? {'folder': 'C:/AlmarwaLite/backups', 'keep': 7, 'daily': true, 'externalDir': '', 'lastError': null});
+  if (p == '/backup/status') return _j(status ?? {'folder': 'C:/AlmarwaRestaurants/backups', 'keep': 7, 'daily': true, 'externalDir': '', 'lastError': null});
   if (p == '/backup') return _j([]);
   return _j([]);
 }
@@ -55,7 +55,7 @@ void main() {
   testWidgets('فلاشة مش متصلة: التنبيه بالعربي ظاهر في الإعدادات', (t) async {
     SharedPreferences.setMockInitialValues({'menuPos': 'top'});
     final api = Api('http://x', client: MockClient((r) async => _handle(r, status: {
-      'folder': 'C:/AlmarwaLite/backups', 'keep': 7, 'daily': true, 'externalDir': 'E:/نسخ',
+      'folder': 'C:/AlmarwaRestaurants/backups', 'keep': 7, 'daily': true, 'externalDir': 'E:/نسخ',
       'lastExternalError': 'الفولدر «E:/نسخ» مش موجود (الفلاشة مش متصلة؟). وصّلها أو اختار فولدر تاني من الإعدادات.',
     })))..token = 't'..role = 'OWNER';
     await _pump(t, api);

@@ -17,7 +17,7 @@ skipped with a line saying so when it is not.
 ## 2. desloppify's mechanical score
 
 `desloppify scan` runs, and its `objective_score` must not fall below the number
-in `tool/quality-floor.txt` (Almarwa Lite: 80.6). The floor is a floor, not a target: it
+in `tool/quality-floor.txt` (Almarwa Restaurants: 80.6). The floor is a floor, not a target: it
 moves up when the score does, and a commit that lowers it says why in its message.
 
 The scan's findings are reviewed, not obeyed. On 20 December 2026 the security

@@ -20,7 +20,7 @@ import 'package:printing/printing.dart';
 const _user = String.fromEnvironment('SHOT_USER', defaultValue: 'admin');
 const _pass = String.fromEnvironment('SHOT_PASS', defaultValue: 'Shop-Pass-2026!');
 
-String get _out => Platform.environment['SHOT_OUT'] ?? r'C:\ProgramData\AlmarwaLite\shots';
+String get _out => Platform.environment['SHOT_OUT'] ?? r'C:\ProgramData\AlmarwaRestaurants\shots';
 
 /// Saves the app window as it is now.
 Future<void> _shot(WidgetTester tester, String name) async {
@@ -38,7 +38,7 @@ Future<void> _shot(WidgetTester tester, String name) async {
 /// كشف حساب العملاء على الورق: الملف بيتبني بنفس الكود اللي زرار الـPDF في شاشة العملاء بيستخدمه،
 /// من نفس السيرفر المثبّت ونفس بياناته — والملف بيتحفظ في مجلد اللقطات، وكل صفحة بتتحول صورة كمان.
 Future<void> _customerStatementPaper() async {
-  final api = Api('http://localhost:3100');
+  final api = Api('http://localhost:3200');
   await api.login(_user, _pass);
   final acts = await api.get('/activities');
   final list = acts is Map ? ((acts['activities'] as List?) ?? const []) : (acts as List);
@@ -66,7 +66,7 @@ Future<void> _customerStatementPaper() async {
 /// فاتورة في قسمين مختلفين: كل قسم بيطبع اسمه ولوجوه هو، من نفس السيرفر المثبّت ونفس بياناته.
 /// الفاتورة بتاخد براندها من نسختها وقت الإصدار، مش من القسم المفتوح وقت الطباعة.
 Future<void> _invoiceBrandsPaper() async {
-  final api = Api('http://localhost:3100');
+  final api = Api('http://localhost:3200');
   await api.login(_user, _pass);
   final acts = await api.get('/activities');
   final list = acts is Map ? ((acts['activities'] as List?) ?? const []) : (acts as List);

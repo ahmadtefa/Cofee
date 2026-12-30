@@ -186,7 +186,7 @@ class _SetupScreenState extends State<SetupScreen> {
                       ], done: pwdDone),
                       _step(2, 'بيانات المحل', 'الاسم بيطلع على الفاتورة والتقارير. العنوان والتليفون اختياريين.', [
                         TextField(key: const Key('setupShopName'), controller: shopName,
-                          decoration: const InputDecoration(labelText: 'اسم المحل', hintText: 'المروه لايت')),
+                          decoration: const InputDecoration(labelText: 'اسم المحل', hintText: 'المروه للمطاعم والكافيهات')),
                         const SizedBox(height: 8),
                         TextField(key: const Key('setupShopAddr'), controller: shopAddr,
                           decoration: const InputDecoration(labelText: 'العنوان (اختياري)', hintText: 'ملوي - المنيا')),

@@ -64,8 +64,8 @@ describe('ports (coexistence with other programs)', () => {
   });
 
   it('never picks 5432 or 3000 by default ranges', async () => {
-    const pg = await resolvePort({ name: 'db', envName: 'X', start: 55432, count: 20 });
-    const api = await resolvePort({ name: 'api', envName: 'X', start: 3100, count: 10 });
+    const pg = await resolvePort({ name: 'db', envName: 'X', start: 55442, count: 20 });
+    const api = await resolvePort({ name: 'api', envName: 'X', start: 3200, count: 10 });
     expect([pg, api].some(p => p === 5432 || p === 3000)).toBe(false);
   });
 
@@ -73,7 +73,7 @@ describe('ports (coexistence with other programs)', () => {
     const busy = await freePort();
     const release = await hold(busy);
     try {
-      await expect(resolvePort({ name: 'السيرفر', envName: 'PORT', env: String(busy), start: 3100, count: 10 })).rejects.toThrow(/مستخدم من برنامج تاني.*امسح PORT/);
+      await expect(resolvePort({ name: 'السيرفر', envName: 'PORT', env: String(busy), start: 3200, count: 10 })).rejects.toThrow(/مستخدم من برنامج تاني.*امسح PORT/);
     } finally { await release(); }
   });
 
@@ -85,6 +85,6 @@ describe('ports (coexistence with other programs)', () => {
   });
 
   it('invalid explicit value is explained', async () => {
-    await expect(resolvePort({ name: 'x', envName: 'PORT', env: 'abc', start: 3100, count: 10 })).rejects.toThrow(/مش رقم بورت صحيح/);
+    await expect(resolvePort({ name: 'x', envName: 'PORT', env: 'abc', start: 3200, count: 10 })).rejects.toThrow(/مش رقم بورت صحيح/);
   });
 });

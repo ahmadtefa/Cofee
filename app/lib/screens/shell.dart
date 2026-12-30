@@ -297,7 +297,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
               fallback: Row(children: [
                 Image.asset('assets/branding/almarwa-emblem-dark.png', height: 34, errorBuilder: (_, __, ___) => const SizedBox(height: 34)),
                 const SizedBox(width: 10),
-                const Expanded(child: Text('المروه لايت', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 16))),
+                const Expanded(child: Text('المروه للمطاعم والكافيهات', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 16))),
               ]),
             )),
             if (alertsIdx >= 0) bell(),

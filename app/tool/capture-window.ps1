@@ -1,4 +1,4 @@
-# Saves a PNG of the running Almarwa Lite window, as the person in front of the PC sees it.
+# Saves a PNG of the running Almarwa Restaurants window, as the person in front of the PC sees it.
 # PrintWindow works for a composited (D3D) Flutter window; when it comes back black the
 # screen region of the window is copied instead. Nothing here touches the app itself.
 param(

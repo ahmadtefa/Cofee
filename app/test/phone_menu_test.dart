@@ -16,7 +16,7 @@ Future<http.Response> _handle(http.Request r) async {
   if (p == '/activities') return _j({'activities': [{'id': 1, 'name': 'شنط وجزم'}], 'current': 1, 'multiple': true});
   if (p == '/license') return _j({'mode': 'licensed'});
   if (p == '/profile/photo') return _j({'data': null});
-  if (p == '/settings') return _j({'shopName': 'المروه لايت', 'receiptFooter': 'شكراً لزيارتكم', 'maxDiscountPct': '10', 'shopAddress': '', 'shopPhone': '', 'cashierReturnMaxPiasters': '50000', 'returnWindowHours': '24', 'cashierSeesDrawer': '1', 'drawerAutoOpen': '0', 'minMarginPct': '10', 'drawerPrinter': '', 'vatPct': '0'});
+  if (p == '/settings') return _j({'shopName': 'المروه للمطاعم والكافيهات', 'receiptFooter': 'شكراً لزيارتكم', 'maxDiscountPct': '10', 'shopAddress': '', 'shopPhone': '', 'cashierReturnMaxPiasters': '50000', 'returnWindowHours': '24', 'cashierSeesDrawer': '1', 'drawerAutoOpen': '0', 'minMarginPct': '10', 'drawerPrinter': '', 'vatPct': '0'});
   if (p == '/settings/logo') return _j({'data': null});
   if (p == '/alerts') return _j({'count': 0});
   return _j([]);

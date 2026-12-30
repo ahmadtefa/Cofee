@@ -25,7 +25,7 @@ void main() {
   partyTests();
   expenseTests();
   TestWidgetsFlutterBinding.ensureInitialized();
-  setUp(() => SharedPreferences.setMockInitialValues({'serverUrl': 'http://shop-pc:3100'}));
+  setUp(() => SharedPreferences.setMockInitialValues({'serverUrl': 'http://shop-pc:3200'}));
 
   test('barcode reader is told apart from typing', () {
     final s = BadgeScanner();

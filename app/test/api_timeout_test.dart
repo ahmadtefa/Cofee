@@ -15,7 +15,7 @@ void main() {
       await Future.delayed(const Duration(milliseconds: 150)); // a busy server, not a dead one
       return _json({'restored': 'almarwa-a1-x.json.gz'});
     });
-    final api = Api('http://127.0.0.1:3100', client: client, defaultTimeout: const Duration(milliseconds: 50))..token = 't';
+    final api = Api('http://127.0.0.1:3200', client: client, defaultTimeout: const Duration(milliseconds: 50))..token = 't';
 
     // default limit: the same slow answer looks like a connection failure
     await expectLater(api.post('/backup/restore', {'file': 'x'}), throwsA(predicate((e) => e is ApiError && e.status == 0)));
@@ -29,7 +29,7 @@ void main() {
       await Future.delayed(const Duration(milliseconds: 150));
       return _json({'file': 'f', 'data': ''});
     });
-    final api = Api('http://127.0.0.1:3100', client: client)..token = 't';
+    final api = Api('http://127.0.0.1:3200', client: client)..token = 't';
     final r = await api.get('/backup/file/f', timeout: const Duration(minutes: 10));
     expect(r['file'], 'f');
   });

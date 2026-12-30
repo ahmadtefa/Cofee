@@ -8,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// key names, short codes). Anything that looks like an English word of 4+ letters inside a
 /// user-visible string fails the build.
 void main() {
-  final allowed = RegExp(r'^(Almarwa|ALM1|PNG|JPG|JPEG|LAN|API|URL|PDF|CSV|WhatsApp|wa\.me|http|https|localhost|utf|F\d+|S\d+|EAN|A4|A5|mm|kb|mb|gb|px|id|ok|OK|SMS|RTL|LTR|Firewall|Enter|Esc|Ctrl|Shift|Alt|Tab|Backspace|Delete|Windows|Android|iPhone|Excel|Word)$');
+  final allowed = RegExp(r'^(Almarwa|COF1|PNG|JPG|JPEG|LAN|API|URL|PDF|CSV|WhatsApp|wa\.me|http|https|localhost|utf|F\d+|S\d+|EAN|A4|A5|mm|kb|mb|gb|px|id|ok|OK|SMS|RTL|LTR|Firewall|Enter|Esc|Ctrl|Shift|Alt|Tab|Backspace|Delete|Windows|Android|iPhone|Excel|Word)$');
 
   bool englishSentence(String s) {
     // user-visible prose: 2+ Latin words in a row, or one Latin word of 5+ letters

@@ -35,7 +35,7 @@ class _ActivationScreenState extends State<ActivationScreen> {
     final endDate = licenseEndDate(widget.status);
     final owner = widget.api.role == 'OWNER';
     return Scaffold(
-      appBar: AppBar(title: const Text('تفعيل المروه لايت')),
+      appBar: AppBar(title: const Text('تفعيل المروه للمطاعم والكافيهات')),
       // a small window (or a big text size) must scroll, not overflow: the owner may be
       // reading the machine code off a 1366x768 till
       body: Center(
@@ -73,7 +73,7 @@ class _ActivationScreenState extends State<ActivationScreen> {
                 ),
               ],
               const SizedBox(height: 12),
-              const Text('2) الصق كود التفعيل اللي هيرجعلك (يبدأ بـ ALM1.):'),
+              const Text('2) الصق كود التفعيل اللي هيرجعلك (يبدأ بـ COF1.):'),
               if (owner) ...[
                 TextField(key: const Key('actCode'), controller: code, maxLines: 3, decoration: const InputDecoration(border: OutlineInputBorder())),
                 const SizedBox(height: 12),

@@ -6,7 +6,7 @@ import { join } from 'node:path';
 export interface TlsFiles { cert: Buffer; key: Buffer; from: string }
 
 export const certsDir = (env: NodeJS.ProcessEnv = process.env) =>
-  join(env.ALMARWA_DATA ?? join(homedir(), '.almarwa'), 'certs');
+  join(env.ALMREST_DATA ?? join(homedir(), '.almarwa'), 'certs');
 
 /**
  * مكان الشهادة والمفتاح، بالترتيب:

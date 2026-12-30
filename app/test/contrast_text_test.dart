@@ -22,7 +22,7 @@ void main() {
   for (final b in Brightness.values) {
     testWidgets('the small hints on the till are readable ($b)', (t) async {
       SharedPreferences.setMockInitialValues({});
-      final api = Api('http://192.168.1.5:3100', client: MockClient((r) async {
+      final api = Api('http://192.168.1.5:3200', client: MockClient((r) async {
         if (r.url.path == '/settings') return _j({'shopName': 'المحل', 'receiptFooter': 'شكرا'});
         return _j([]);
       }))..token = 't';

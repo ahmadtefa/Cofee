@@ -5,8 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   testWidgets('Almarwa mark shows the product name', (t) async {
     await t.pumpWidget(const MaterialApp(home: Scaffold(body: AlmarwaMark())));
-    expect(find.text('المروه لايت'), findsOneWidget);
+    expect(find.text('المروه للمطاعم والكافيهات'), findsOneWidget);
     await t.pumpWidget(const MaterialApp(home: Scaffold(body: AlmarwaMark(compact: true))));
-    expect(find.text('المروه لايت'), findsNothing);
+    expect(find.text('المروه للمطاعم والكافيهات'), findsNothing);
   });
 }

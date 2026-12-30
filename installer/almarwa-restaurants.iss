@@ -1,4 +1,4 @@
-#define AppName "المروه لايت"
+#define AppName "المروه للمطاعم والكافيهات"
 #define AppVer GetEnv("APP_VERSION")
 
 ; ملفات تشغيل Visual C++ اللي البرنامج وقاعدة البيانات محتاجينها جنبهم. البرنامج بيحطها في مجلد البناء
@@ -20,7 +20,7 @@
 AppId={{7B1E6C0A-3C58-4E55-9A4E-A1A2A3A4A5A6}
 AppName={#AppName}
 AppVersion={#AppVer}
-DefaultDirName={autopf}\AlmarwaLite
+DefaultDirName={autopf}\AlmarwaRestaurants
 DefaultGroupName={#AppName}
 OutputDir=..\dist
 OutputBaseFilename=Almarwa-Lite-Setup
@@ -34,7 +34,7 @@ CloseApplications=yes
 Name: "server"; Description: "تثبيت السيرفر على هذا الجهاز (اتركه مفعّل على جهاز المحل الرئيسي فقط)"; GroupDescription: "نوع التثبيت"
 
 [Dirs]
-Name: "{commonappdata}\AlmarwaLite"; Permissions: users-modify; Tasks: server
+Name: "{commonappdata}\AlmarwaRestaurants"; Permissions: users-modify; Tasks: server
 [Files]
 Source: "..\app\build\windows\x64\runner\Release\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
 Source: "..\app\windows\runner\resources\app_icon.ico"; DestDir: "{app}"; Flags: ignoreversion
@@ -71,19 +71,19 @@ Name: "{commonstartup}\Almarwa Server"; Filename: "wscript.exe"; Parameters: """
 Name: "{commonstartup}\Almarwa Server Tray"; Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File ""{app}\server\almarwa-tray.ps1"""; Tasks: server
 [Run]
 Filename: "{sys}\ie4uinit.exe"; Parameters: "-show"; Flags: runhidden skipifdoesntexist; StatusMsg: "تحديث أيقونات ويندوز..."
-Filename: "netsh"; Parameters: "advfirewall firewall add rule name=""Almarwa Lite"" dir=in action=allow protocol=TCP localport=3100-3109 profile=private"; Flags: runhidden; Tasks: server
+Filename: "netsh"; Parameters: "advfirewall firewall add rule name=""Almarwa Restaurants"" dir=in action=allow protocol=TCP localport=3200-3209 profile=private"; Flags: runhidden; Tasks: server
 Filename: "wscript.exe"; Parameters: """{app}\server\start-server.vbs"""; Flags: nowait runhidden runasoriginaluser; Tasks: server
 Filename: "{app}\almarwa_lite.exe"; Description: "تشغيل البرنامج"; Flags: nowait postinstall skipifsilent
 [UninstallRun]
 ; The uninstall removes the program completely. Same order as an upgrade: the firewall rule, then the app's own
 ; server (its database first), so nothing is left running and no file is held when Windows starts deleting.
-Filename: "netsh"; Parameters: "advfirewall firewall delete rule name=""Almarwa Lite"""; Flags: runhidden; RunOnceId: "delfw"
-Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\server\stop-almarwa.ps1"" ""{app}"" ""{commonappdata}\AlmarwaLite"""; Flags: runhidden; RunOnceId: "stopsrv"
-Filename: "taskkill"; Parameters: "/F /T /IM almarwa-node.exe"; Flags: runhidden; RunOnceId: "stopnode"
+Filename: "netsh"; Parameters: "advfirewall firewall delete rule name=""Almarwa Restaurants"""; Flags: runhidden; RunOnceId: "delfw"
+Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\server\stop-almarwa.ps1"" ""{app}"" ""{commonappdata}\AlmarwaRestaurants"""; Flags: runhidden; RunOnceId: "stopsrv"
+Filename: "taskkill"; Parameters: "/F /T /IM almrest-node.exe"; Flags: runhidden; RunOnceId: "stopnode"
 
 [UninstallDelete]
 ; Everything the installer put in the program folder goes, including files an update left behind (logs, an old
-; server build). The shop's data is not here: it lives in ProgramData\AlmarwaLite and is removed only when the
+; server build). The shop's data is not here: it lives in ProgramData\AlmarwaRestaurants and is removed only when the
 ; owner answers «نعم» to the question in [Code] below.
 Type: filesandordirs; Name: "{app}"
 
@@ -116,7 +116,7 @@ begin
     if MissingRuntimeFiles() <> '' then
       MsgBox('التثبيت خلص بس البرنامج ناقصه ملفات تشغيل من ويندوز، ومش هيفتح من غيرها:' + #13#10 +
         MissingRuntimeFiles() + #13#10 + #13#10 +
-        'شغّل مثبت المروه لايت تاني «Run as administrator». لو الرسالة رجعت تاني، ابعت الصورة دي للدعم الفني.',
+        'شغّل مثبت المروه للمطاعم والكافيهات تاني «Run as administrator». لو الرسالة رجعت تاني، ابعت الصورة دي للدعم الفني.',
         mbError, MB_OK);
 end;
 // An upgrade must not fail because the old Almarwa server still holds its files. The app's private PostgreSQL keeps
@@ -135,7 +135,7 @@ begin
   if not FileExists(ps) then
     ps := 'powershell.exe';
   psArgs := '-NoProfile -ExecutionPolicy Bypass -File "' + ExpandConstant('{tmp}\stop-almarwa.ps1') + '" "' +
-            ExpandConstant('{app}') + '" "' + ExpandConstant('{commonappdata}\AlmarwaLite') + '"';
+            ExpandConstant('{app}') + '" "' + ExpandConstant('{commonappdata}\AlmarwaRestaurants') + '"';
   Result := Exec(ps, psArgs, '', SW_HIDE, ewWaitUntilTerminated, rc);
 end;
 
@@ -144,7 +144,7 @@ var rc: Integer;
 begin
   StopAlmarwaProcesses();
   // belt and braces, in case PowerShell is blocked by policy: the node server by name, then let Windows release the files
-  Exec(ExpandConstant('{sys}\taskkill.exe'), '/F /T /IM almarwa-node.exe', '', SW_HIDE, ewWaitUntilTerminated, rc);
+  Exec(ExpandConstant('{sys}\taskkill.exe'), '/F /T /IM almrest-node.exe', '', SW_HIDE, ewWaitUntilTerminated, rc);
   Sleep(1500);
   Result := '';
 end;
@@ -161,9 +161,9 @@ begin
   Result := True;
   DeleteShopData := False;
   if UninstallSilent then exit;
-  if MsgBox('هتحذف المروه لايت من الجهاز دلوقتي.' + #13#10#13#10 +
+  if MsgBox('هتحذف المروه للمطاعم والكافيهات من الجهاز دلوقتي.' + #13#10#13#10 +
             'تحب تحذف معاه بيانات المحل كمان (الأصناف، الفواتير، العملاء، الورديات، النسخ الاحتياطية)؟' + #13#10#13#10 +
-            '«لا» = البيانات هتفضل زي ما هي في C:\ProgramData\AlmarwaLite. لو ثبّت البرنامج تاني هتلاقي كل حاجة زي ما هي. (ده الاختيار الافتراضي)' + #13#10 +
+            '«لا» = البيانات هتفضل زي ما هي في C:\ProgramData\AlmarwaRestaurants. لو ثبّت البرنامج تاني هتلاقي كل حاجة زي ما هي. (ده الاختيار الافتراضي)' + #13#10 +
             '«نعم» = البيانات هتتمسح خالص ومش هينفع ترجعها.' + #13#10#13#10 +
             'لو مش متأكد: اختار «لا»، ولو عايز تحذفها بعدين اعمل نسخة احتياطية الأول من داخل البرنامج.',
           mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES then
@@ -176,12 +176,12 @@ begin
   if CurUninstallStep = usPostUninstall then begin
     if DeleteShopData then begin
       // the shop's data: database, backups, log and the saved secret
-      p := ExpandConstant('{commonappdata}\AlmarwaLite');
+      p := ExpandConstant('{commonappdata}\AlmarwaRestaurants');
       if DirExists(p) then DelTree(p, True, True, True);
       // the app's own saved settings on this Windows account (server address, light/dark, text size)
-      p := ExpandConstant('{userappdata}\AlmarwaLite');
+      p := ExpandConstant('{userappdata}\AlmarwaRestaurants');
       if DirExists(p) then DelTree(p, True, True, True);
-      p := ExpandConstant('{localappdata}\AlmarwaLite');
+      p := ExpandConstant('{localappdata}\AlmarwaRestaurants');
       if DirExists(p) then DelTree(p, True, True, True);
     end;
   end;

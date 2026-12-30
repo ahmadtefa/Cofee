@@ -11,7 +11,7 @@ class AlmarwaMark extends StatelessWidget {
     final color = light ? Colors.white70 : Theme.of(context).hintColor;
     return Row(key: const Key('almarwaMark'), mainAxisSize: MainAxisSize.min, children: [
       Image.asset(light ? 'assets/branding/almarwa-emblem-dark.png' : 'assets/branding/almarwa-emblem.png', height: height, errorBuilder: (_, __, ___) => SizedBox(height: height)),
-      if (!compact) ...[const SizedBox(width: 6), Text('المروه لايت', style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w600))],
+      if (!compact) ...[const SizedBox(width: 6), Text('المروه للمطاعم والكافيهات', style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w600))],
     ]);
   }
 }

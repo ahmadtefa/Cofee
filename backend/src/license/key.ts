@@ -3,14 +3,14 @@ import { createHash, createPublicKey, KeyObject, verify as verifySignature } fro
 /**
  * Almarwa licence key, verify-only. Same scheme as the KAYAN generator with its own prefix and keypair:
  *
- *     ALM1.<base64url(payload JSON)>.<base64url(Ed25519 signature)>
+ *     COF1.<base64url(payload JSON)>.<base64url(Ed25519 signature)>
  *
- * The signature covers the literal text `ALM1.<payload>`. The product holds only the public key
+ * The signature covers the literal text `COF1.<payload>`. The product holds only the public key
  * (public-key.pem next to the backend, written by the Setup build) and has no secret.
  * KAYAN keys (KYN1./KYN2.) are refused by format before any signature check.
  */
-export const KEY_PREFIX = 'ALM1';
-export const REQUEST_PREFIX = 'ALMREQ1';
+export const KEY_PREFIX = 'COF1';
+export const REQUEST_PREFIX = 'COFREQ1';
 export type KeyType = 'ACTIVATION' | 'RENEWAL' | 'SEATS' | 'TRANSFER';
 const TYPES: KeyType[] = ['ACTIVATION', 'RENEWAL', 'SEATS', 'TRANSFER'];
 

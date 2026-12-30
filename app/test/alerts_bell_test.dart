@@ -31,7 +31,7 @@ http.Response _handle(http.Request r) {
   if (p == '/activities') return _j({'activities': [{'id': 1, 'name': 'المحل'}], 'current': 1, 'multiple': false});
   if (p == '/license') return _j({'mode': 'licensed'});
   if (p == '/profile/photo') return _j({'data': null});
-  if (p == '/settings') return _j({'shopName': 'المروه لايت', 'labelCodeLen': '6'});
+  if (p == '/settings') return _j({'shopName': 'المروه للمطاعم والكافيهات', 'labelCodeLen': '6'});
   if (p == '/settings/logo') return _j({'data': null});
   if (p == '/alerts') return _j({'count': 3, 'counts': {'out': 2, 'low': 1}, 'rows': [
     {'id': 1, 'kind': 'OUT', 'item': {'id': 5, 'name': 'سكر', 'unitType': 'PIECE'}, 'stock': 0, 'minStock': 2, 'suggestedQty': 4},

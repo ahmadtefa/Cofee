@@ -41,7 +41,7 @@ void main() {
       if (p == '/settings/logo') return _j({'data': null});
       if (p == '/license') return _j({'mode': 'licensed', 'seats': 2, 'machineId': 'ABCD-EFGH'});
       if (p == '/backup') return _j([{'file': 'almarwa-a1-auto-2026-12-04.json.gz', 'bytes': 480000, 'at': '2026-12-04T02:00:00.000Z', 'auto': true}]);
-      if (p == '/backup/status') return _j({'folder': 'C:/AlmarwaLite/backups', 'keep': 7, 'daily': true, 'externalDir': 'E:/نسخ المروه', 'lastError': null, 'lastExternalError': null});
+      if (p == '/backup/status') return _j({'folder': 'C:/AlmarwaRestaurants/backups', 'keep': 7, 'daily': true, 'externalDir': 'E:/نسخ المروه', 'lastError': null, 'lastExternalError': null});
       if (p == '/alerts') return _j({'count': 5, 'counts': {'out': 2, 'low': 3}, 'rows': [
         alertRow(null, 11, 'لبن جهينة كامل الدسم ١ لتر', 'OUT', 0, 0, null),
         alertRow(5, 12, 'جبنة رومي', 'OUT', 0, 3, 'مورد الألبان'),
@@ -85,7 +85,7 @@ void main() {
         debugShowCheckedModeBanner: false,
         locale: const Locale('ar'), supportedLocales: const [Locale('ar')], localizationsDelegates: GlobalMaterialLocalizations.delegates,
         theme: ThemeData(colorSchemeSeed: const Color(0xFF1B3A5C), useMaterial3: true, fontFamily: 'NotoAr', fontFamilyFallback: const ['NotoLat']),
-        home: Scaffold(appBar: AppBar(title: const Text('المروه لايت')), body: child),
+        home: Scaffold(appBar: AppBar(title: const Text('المروه للمطاعم والكافيهات')), body: child),
       )));
       await t.pumpAndSettle();
     }

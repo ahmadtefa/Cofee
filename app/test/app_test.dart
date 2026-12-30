@@ -11,7 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   licenseTests();
-  setUp(() => SharedPreferences.setMockInitialValues({'serverUrl': 'http://shop-pc:3100'}));
+  setUp(() => SharedPreferences.setMockInitialValues({'serverUrl': 'http://shop-pc:3200'}));
   test('money format and parse use integer piasters', () {
     expect(fmtMoney(123456), '1,234.56');
     expect(parseMoney('12.5'), 1250);
@@ -62,7 +62,7 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('gear')));
     await t.pumpAndSettle();
-    expect(find.widgetWithText(TextField, 'http://shop-pc:3100'), findsOneWidget); // saved address restored
+    expect(find.widgetWithText(TextField, 'http://shop-pc:3200'), findsOneWidget); // saved address restored
     await t.tap(find.text('إلغاء'));
     await t.pumpAndSettle();
     await t.enterText(find.byKey(const Key('user')), 'admin');
@@ -107,7 +107,7 @@ void licenseTests() {
       if (req.url.path == '/license' && req.method == 'GET') {
         return http.Response.bytes(utf8.encode(jsonEncode({'mode': 'expired', 'daysLeft': 0, 'seats': 2, 'machineId': 'KM-AAAA-BBBB-CCCC-DDDD'})), 200);
       }
-      if (req.url.path == '/license/request') return http.Response('{"requestCode":"ALMREQ1.abc.def"}', 200);
+      if (req.url.path == '/license/request') return http.Response('{"requestCode":"COFREQ1.abc.def"}', 200);
       return http.Response('[]', 200);
     });
     await t.pumpWidget(AlmarwaApp(api: Api('http://x', client: client)));
@@ -123,21 +123,21 @@ void licenseTests() {
     expect(find.text('انتهت فترة التجربة أو الترخيص'), findsOneWidget);
     expect(find.text('KM-AAAA-BBBB-CCCC-DDDD'), findsOneWidget);
     expect(find.byKey(const Key('actBtn')), findsOneWidget);
-    expect(find.text('ALMREQ1.abc.def'), findsOneWidget);
+    expect(find.text('COFREQ1.abc.def'), findsOneWidget);
   });
 
-  testWidgets('first run finds the local server on 3103 when 3100-3102 were busy', (t) async {
+  testWidgets('first run finds the local server on 3203 when 3200-3202 were busy', (t) async {
     SharedPreferences.setMockInitialValues({});
     final client = MockClient((req) async {
-      if (req.url.port == 3103 && req.url.path == '/ping') return http.Response('{"app":"almarwa"}', 200);
+      if (req.url.port == 3203 && req.url.path == '/ping') return http.Response('{"app":"almarwa"}', 200);
       if (req.url.path == '/ping') return http.Response('{"app":"other"}', 200); // another program answering
       return http.Response('[]', 200);
     });
-    await t.pumpWidget(AlmarwaApp(api: Api('http://localhost:3100', client: client)));
+    await t.pumpWidget(AlmarwaApp(api: Api('http://localhost:3200', client: client)));
     await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('gear')));
     await t.pumpAndSettle();
-    expect(find.widgetWithText(TextField, 'http://localhost:3103'), findsOneWidget);
+    expect(find.widgetWithText(TextField, 'http://localhost:3203'), findsOneWidget);
   });
 
   test('cart key: same content same key (retry returns the saved sale), changed content new key', () {
@@ -152,9 +152,9 @@ void licenseTests() {
   });
 
   testWidgets('server not up yet on this PC: login explains the first start takes about a minute', (t) async {
-    SharedPreferences.setMockInitialValues({'serverUrl': 'http://localhost:3100'});
+    SharedPreferences.setMockInitialValues({'serverUrl': 'http://localhost:3200'});
     final client = MockClient((req) async => throw Exception('refused'));
-    await t.pumpWidget(AlmarwaApp(api: Api('http://localhost:3100', client: client)));
+    await t.pumpWidget(AlmarwaApp(api: Api('http://localhost:3200', client: client)));
     await t.pumpAndSettle();
     await t.enterText(find.byKey(const Key('user')), 'admin');
     await t.enterText(find.byKey(const Key('pass')), 'x');

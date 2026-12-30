@@ -33,7 +33,7 @@ void main() {
           ))))
         .load();
 
-    Api api() => Api('http://192.168.1.5:3100', client: MockClient((r) async {
+    Api api() => Api('http://192.168.1.5:3200', client: MockClient((r) async {
           final p = r.url.path;
           if (p == '/kayan/own-store') return _j({'id': 'w-shop', 'code': 'SHOP', 'name': 'مخزن المحل'});
           if (p == '/kayan/company-stores') return _j({
@@ -74,7 +74,7 @@ void main() {
         supportedLocales: const [Locale('ar')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         theme: buildTheme(Brightness.light),
-        home: Scaffold(appBar: AppBar(title: const Text('المروه لايت')), body: StoresScreen(key: ValueKey(a.perms.join('-')), api: a)),
+        home: Scaffold(appBar: AppBar(title: const Text('المروه للمطاعم والكافيهات')), body: StoresScreen(key: ValueKey(a.perms.join('-')), api: a)),
       )));
       await t.pumpAndSettle();
     }

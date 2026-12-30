@@ -11,7 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 http.Response _j(Object o) => http.Response.bytes(utf8.encode(jsonEncode(o)), 200, headers: {'content-type': 'application/json; charset=utf-8'});
 
 Object _data(String p) {
-  if (p == '/settings') return {'shopName': 'المروه لايت', 'receiptFooter': 'شكرا', 'maxDiscountPct': '10'};
+  if (p == '/settings') return {'shopName': 'المروه للمطاعم والكافيهات', 'receiptFooter': 'شكرا', 'maxDiscountPct': '10'};
   if (p == '/settings/logo') return {'data': null};
   if (p == '/categories') return [];
   if (p == '/items/barcode/6220000000001') return {'id': 1, 'name': 'شاي ليبتون', 'barcode': '6220000000001', 'pricePiasters': 8500, 'costPiasters': 6000, 'wholesalePricePiasters': 7000, 'unitType': 'PIECE', 'stock': 61, 'units': []};

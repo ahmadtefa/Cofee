@@ -12,14 +12,14 @@ import { signLicenseState } from '../src/license/state-signature';
 const kp = generateKeyPairSync('ed25519');
 const wrong = generateKeyPairSync('ed25519');
 const b64 = (v: string) => Buffer.from(v).toString('base64url');
-function issue(priv: KeyObject, payload: any, prefix = 'ALM1') {
+function issue(priv: KeyObject, payload: any, prefix = 'COF1') {
   const text = `${prefix}.${b64(JSON.stringify(payload))}`;
   return `${text}.${sign(null, Buffer.from(text), priv).toString('base64url')}`;
 }
 const kid = () => 'key_' + randomBytes(6).toString('hex');
 const base = (type: string, licenseId: string) => ({ v: 1, keyId: kid(), type, licenseId, issuedAt: new Date().toISOString(), machineId: null, term: null, seats: null, state: null });
 
-describe('ALM1 licence', () => {
+describe('COF1 licence', () => {
   let app: INestApplication, db: PrismaService, tok = '', machineId = '';
   const h = () => app.getHttpServer();
   const auth = () => ({ Authorization: `Bearer ${tok}` });
@@ -52,7 +52,7 @@ describe('ALM1 licence', () => {
     expect(s.keyId).toMatch(/^[0-9A-F]{16}$/);
     const rc = (await request(h()).get('/license/request').set(auth())).body.requestCode as string;
     const parts = rc.split('.');
-    expect(parts[0]).toBe('ALMREQ1'); expect(parts.length).toBe(3);
+    expect(parts[0]).toBe('COFREQ1'); expect(parts.length).toBe(3);
     expect(JSON.parse(Buffer.from(parts[1], 'base64url').toString()).machineId).toBe(s.machineId);
   });
 
@@ -60,7 +60,7 @@ describe('ALM1 licence', () => {
     const mk = (extra: any) => ({ ...base('ACTIVATION', 'lic_refuse01'), machineId, term: { kind: 'MONTHS', months: 12 }, seats: { mode: 'CAP', value: 2 }, ...extra });
     const kayan = await activate(issue(kp.privateKey, mk({}), 'KYN1'));
     expect(kayan.status).toBe(400); expect(kayan.body.what).toContain('المروه');
-    expect((await activate('garbage')).body.fix).toContain('ALM1');
+    expect((await activate('garbage')).body.fix).toContain('COF1');
     const forged = await activate(issue(wrong.privateKey, mk({})));
     expect(forged.body.what).toContain('غير صحيح');
     const other = await activate(issue(kp.privateKey, mk({ machineId: 'KM-AAAA-BBBB-CCCC-DDDD' })));
