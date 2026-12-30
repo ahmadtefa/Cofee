@@ -1,0 +1,1398 @@
+{
+ "items": [
+  {
+   "section": "شاي",
+   "item": "شاي أسود بكيس",
+   "parts": [
+    {
+     "component": "كيس شاي أسود",
+     "qty": 2,
+     "unit": "جم",
+     "nature": "مذكور في المصدر",
+     "source": "https://www.lyreco.com/webshop/ENSG/lipton-yellow-label-enveloped-tea-bags-2g-box-of-100-product-000000000013918715.html\nالموضع: الوصف: وزن الكيس 2 جم",
+     "note": "وزن الكيس نفسه 2 جم كما تذكره بطاقة المنتج.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "ماء ساخن",
+     "qty": 237,
+     "unit": "مل",
+     "nature": "مذكور في المصدر",
+     "source": "https://www.lipton.com/us/en/our-teas/black-tea-cup-100-tea-bags/\nالموضع: طريقة التحضير: كيس واحد في 8 أونصة سائلة ماء مغلي",
+     "note": "المصدر يذكر 8 أونصة سائلة لكل كيس؛ 8 أونصة = 237 مل (تحويل حجم إلى حجم).",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    }
+   ]
+  },
+  {
+   "section": "شاي",
+   "item": "شاي مثلج",
+   "parts": [
+    {
+     "component": "كيس شاي أسود",
+     "qty": "قيمة تتحدد",
+     "unit": "جم",
+     "nature": "غير متاح",
+     "source": "https://www.gfsstore.com/products/412775/\nالموضع: Basic Preparation — ICED TEA: 4 أكياس لكل 4 أكواب",
+     "note": "الوصفة تحدد كيسًا واحدًا لكل كوب، لكنها لا تذكر وزن الكيس. الوزن يُقرأ من بطاقة العبوة المستخدمة فعليًا. مثال شرطي فقط: أكياس ليبتون المغلّفة 2 جم، لو كانت هي المستخدمة. ولو كان الكيس أكبر يتغير المقدار.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "ماء ساخن",
+     "qty": 237,
+     "unit": "مل",
+     "nature": "محسوب بالقسمة",
+     "source": "https://www.gfsstore.com/products/412775/\nالموضع: Basic Preparation — ICED TEA: 4 أكياس لكل 4 أكواب",
+     "note": "الدفعة المذكورة في المصدر أربعة أكياس لأربعة أكواب، فنصيب الكوب كيس واحد و237 مل ماء ساخن. المشروب النهائي مثلج ومخفف، وحجمه بعد التبريد لا يذكره المصدر.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    }
+   ]
+  },
+  {
+   "section": "شاي",
+   "item": "شاي بالنعناع",
+   "parts": [
+    {
+     "component": "كيس شاي أسود",
+     "qty": 2,
+     "unit": "جم",
+     "nature": "مذكور في المصدر",
+     "source": "https://www.lyreco.com/webshop/ENSG/lipton-yellow-label-enveloped-tea-bags-2g-box-of-100-product-000000000013918715.html\nالموضع: الوصف: وزن الكيس 2 جم",
+     "note": "نفس كيس الشاي الأسود 2 جم.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "نعناع طازج",
+     "qty": "قيمة تتحدد",
+     "unit": "جم",
+     "nature": "غير متاح",
+     "source": "لا يوجد مصدر يدعم هذا المقدار",
+     "note": "لا يوجد مصدر في هذه المراجعة يحدد وزن النعناع لكل كوب؛ يُحدد محليًا.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    }
+   ]
+  },
+  {
+   "section": "قهوة",
+   "item": "إسبريسو — شوت واحد",
+   "parts": [
+    {
+     "component": "بن مطحون",
+     "qty": 7,
+     "unit": "جم",
+     "nature": "مذكور في المصدر",
+     "source": "https://storefr.lavazza.com/fr/secrets-du-cafe/comment-preparer-espresso-a-l-italienne\nالموضع: خطوة المقدار: 7 إلى 9 جم بن مقابل نحو 14 جم إسبريسو",
+     "note": "المصدر يذكر 7 إلى 9 جم للشوت الواحد؛ أُخذت أدنى قيمة مذكورة (7 جم). الناتج في الفنجان نحو 14 جم.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    }
+   ]
+  },
+  {
+   "section": "قهوة",
+   "item": "قهوة تركي",
+   "parts": [
+    {
+     "component": "بن ناعم",
+     "qty": 7,
+     "unit": "جم",
+     "nature": "مذكور في المصدر",
+     "source": "https://www.specialtyturkishcoffee.com/how-to-make/stc-preparation/\nالموضع: نسبة 1 إلى 10: 7 جم بن لكل 70 جم ماء",
+     "note": "نسبة 1 إلى 10 (7 جم بن : 70 جم ماء).",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "ماء",
+     "qty": 70,
+     "unit": "جم",
+     "nature": "مذكور في المصدر",
+     "source": "https://www.specialtyturkishcoffee.com/how-to-make/stc-preparation/\nالموضع: نسبة 1 إلى 10: 7 جم بن لكل 70 جم ماء",
+     "note": "المصدر يذكر الماء بالوزن (جم) لا بالحجم، لذلك الوحدة جم وليست مل.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    }
+   ]
+  },
+  {
+   "section": "قهوة",
+   "item": "نسكافيه — قهوة سريعة الذوبان",
+   "parts": [
+    {
+     "component": "قهوة سريعة الذوبان",
+     "qty": 1.8,
+     "unit": "جم",
+     "nature": "مذكور في المصدر",
+     "source": "https://www.nestleprofessional.co.uk/coffee/instant-coffee/nescafe-original-200-sachets\nالموضع: العنوان: 200 × 1.8 g، وكل كيس لكوب 200 مل",
+     "note": "كيس واحد بوزن 1.8 جم.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "ماء",
+     "qty": 200,
+     "unit": "مل",
+     "nature": "مذكور في المصدر",
+     "source": "https://www.nestleprofessional.co.uk/coffee/instant-coffee/nescafe-original-200-sachets\nالموضع: العنوان: 200 × 1.8 g، وكل كيس لكوب 200 مل",
+     "note": "المصدر: كل كيس 1.8 جم لكوب 200 مل.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    }
+   ]
+  },
+  {
+   "section": "قهوة",
+   "item": "قهوة فلتر / أمريكانو",
+   "parts": [
+    {
+     "component": "بن مطحون",
+     "qty": "قيمة تتحدد",
+     "unit": "جم",
+     "nature": "غير متاح",
+     "source": "لا يوجد مصدر يدعم هذا المقدار",
+     "note": "لم يُتحقق في هذه المراجعة من مصدر يحدد وزن البن لكل كوب فلتر؛ يُحدد محليًا.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    }
+   ]
+  },
+  {
+   "section": "عصائر",
+   "item": "عصير برتقال (من مركز)",
+   "parts": [
+    {
+     "component": "مركز عصير برتقال",
+     "qty": "قيمة تتحدد",
+     "unit": "مل",
+     "nature": "غير متاح",
+     "source": "https://foodbuyingguide.fns.usda.gov/files/Reports/USDA_FBG_Section3_Fruits_YieldTable.pdf\nالموضع: العمود 6 — Additional Information + صف Juices, frozen",
+     "note": "المقدار لكل حصة = نسبة المركز من الحجم النهائي الذي يختاره المحل: لكل 100 مل مشروب نهائي 25 مل مركز و75 مل ماء. الرقم لا يُثبَّت هنا لأن حجم الكوب قرار المحل، والوصفة لا تذكره.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "ماء",
+     "qty": "قيمة تتحدد",
+     "unit": "مل",
+     "nature": "غير متاح",
+     "source": "https://foodbuyingguide.fns.usda.gov/files/Reports/USDA_FBG_Section3_Fruits_YieldTable.pdf\nالموضع: العمود 6 — Additional Information + صف Juices, frozen",
+     "note": "المقدار لكل حصة = نسبة المركز من الحجم النهائي الذي يختاره المحل: لكل 100 مل مشروب نهائي 25 مل مركز و75 مل ماء. الرقم لا يُثبَّت هنا لأن حجم الكوب قرار المحل، والوصفة لا تذكره.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    }
+   ]
+  },
+  {
+   "section": "عصائر",
+   "item": "عصير تفاح (من مركز)",
+   "parts": [
+    {
+     "component": "مركز عصير تفاح",
+     "qty": "قيمة تتحدد",
+     "unit": "مل",
+     "nature": "غير متاح",
+     "source": "https://foodbuyingguide.fns.usda.gov/files/Reports/USDA_FBG_Section3_Fruits_YieldTable.pdf\nالموضع: العمود 6 — Additional Information + صف Juices, frozen",
+     "note": "المقدار لكل حصة = نسبة المركز من الحجم النهائي الذي يختاره المحل: لكل 100 مل مشروب نهائي 25 مل مركز و75 مل ماء. الرقم لا يُثبَّت هنا لأن حجم الكوب قرار المحل، والوصفة لا تذكره.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "ماء",
+     "qty": "قيمة تتحدد",
+     "unit": "مل",
+     "nature": "غير متاح",
+     "source": "https://foodbuyingguide.fns.usda.gov/files/Reports/USDA_FBG_Section3_Fruits_YieldTable.pdf\nالموضع: العمود 6 — Additional Information + صف Juices, frozen",
+     "note": "المقدار لكل حصة = نسبة المركز من الحجم النهائي الذي يختاره المحل: لكل 100 مل مشروب نهائي 25 مل مركز و75 مل ماء. الرقم لا يُثبَّت هنا لأن حجم الكوب قرار المحل، والوصفة لا تذكره.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    }
+   ]
+  },
+  {
+   "section": "عصائر",
+   "item": "عصير برتقال طازج",
+   "parts": [
+    {
+     "component": "عصير برتقال طازج",
+     "qty": "قيمة تتحدد",
+     "unit": "مل",
+     "nature": "غير متاح",
+     "source": "https://foodbuyingguide.fns.usda.gov/files/Reports/USDA_FBG_Section3_Fruits_YieldTable.pdf\nالموضع: العمود 6 — Additional Information + صف Juices, frozen",
+     "note": "المصدر يعطي محصول الثمار (1 رطل مشترى = 0.40 رطل فصوص جاهزة) ولا يعطي كمية عصير لكل كوب. لا يوجد مقدار مذكور للعصير.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    }
+   ]
+  },
+  {
+   "section": "عصائر",
+   "item": "عصير ليمون طازج",
+   "parts": [
+    {
+     "component": "عصير ليمون",
+     "qty": "قيمة تتحدد",
+     "unit": "مل",
+     "nature": "غير متاح",
+     "source": "https://foodbuyingguide.fns.usda.gov/files/Reports/USDA_FBG_Section3_Fruits_YieldTable.pdf\nالموضع: العمود 6 — Additional Information + صف Juices, frozen",
+     "note": "المصدر يذكر محصول الليمون للعصير (1 رطل مشترى = 0.43 رطل أي نحو ثلاثة أرباع الكوب) لكنه لا يذكر كمية لكل كوب.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    }
+   ]
+  },
+  {
+   "section": "عصائر",
+   "item": "عصير مانجو",
+   "parts": [
+    {
+     "component": "لب مانجو طازج",
+     "qty": "قيمة تتحدد",
+     "unit": "جم",
+     "nature": "غير متاح",
+     "source": "https://foodbuyingguide.fns.usda.gov/files/Reports/USDA_FBG_Section3_Fruits_YieldTable.pdf\nالموضع: العمود 6 — Additional Information + صف Juices, frozen",
+     "note": "المصدر يعطي محصول المانجو (1 رطل مشترى = 0.69 رطل جاهز) ولا يذكر نسبة تخفيف ولا كمية لكل كوب.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    }
+   ]
+  },
+  {
+   "section": "مشروبات باردة",
+   "item": "كولا (نظام post-mix)",
+   "parts": [
+    {
+     "component": "شراب كولا مركز",
+     "qty": "قيمة تتحدد",
+     "unit": "مل",
+     "nature": "غير متاح",
+     "source": "https://www.gfsstore.com/products/322873/\nالموضع: Basic Preparation: جزء شراب إلى 5 أجزاء ماء مكربن",
+     "note": "المقدار لكل حصة = الحجم النهائي ÷ 6 شراب، × 5 ماء مكربن: لكل 100 مل مشروب نهائي 16.7 مل شراب و83.3 مل ماء مكربن. الرقم لا يُثبَّت هنا لأن حجم الكوب قرار المحل، والوصفة لا تذكره.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "ماء مكربن",
+     "qty": "قيمة تتحدد",
+     "unit": "مل",
+     "nature": "غير متاح",
+     "source": "https://www.gfsstore.com/products/322873/\nالموضع: Basic Preparation: جزء شراب إلى 5 أجزاء ماء مكربن",
+     "note": "المقدار لكل حصة = الحجم النهائي ÷ 6 شراب، × 5 ماء مكربن: لكل 100 مل مشروب نهائي 16.7 مل شراب و83.3 مل ماء مكربن. الرقم لا يُثبَّت هنا لأن حجم الكوب قرار المحل، والوصفة لا تذكره.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    }
+   ]
+  },
+  {
+   "section": "صوصات",
+   "item": "كاتشب — مقدار ملعقة كبيرة",
+   "parts": [
+    {
+     "component": "كاتشب",
+     "qty": 17,
+     "unit": "جم",
+     "nature": "مذكور في المصدر",
+     "source": "https://smartlabel.kraftheinz.com/HEINZ/product/00013000006057\nالموضع: Nutrition Facts — Serving Size 1 Tbsp (17 g)، و53 حصة في عبوة 907 جم",
+     "note": "المقدار هو حصة الملعقة الكبيرة كما تعرّفها بطاقة المنتج.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    }
+   ]
+  },
+  {
+   "section": "صوصات",
+   "item": "كاتشب — عبوة فردية",
+   "parts": [
+    {
+     "component": "كاتشب",
+     "qty": 10,
+     "unit": "مل",
+     "nature": "مذكور في المصدر",
+     "source": "https://www.kraftheinzawayfromhome.com/en-GB/products/05000157104533-heinz-tomato-ketchup-sachets-200-x-10-ml\nالموضع: العنوان والوصف: عبوة 10 مل لكل حصة",
+     "note": "العبوة 10 مل بالحجم؛ لا تُحوَّل إلى جرامات بدون كثافة من مصدر.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    }
+   ]
+  },
+  {
+   "section": "صوصات",
+   "item": "كاتشب — لكل ساندوتش",
+   "parts": [
+    {
+     "component": "كاتشب",
+     "qty": "قيمة تتحدد",
+     "unit": "جم",
+     "nature": "غير متاح",
+     "source": "https://smartlabel.kraftheinz.com/HEINZ/product/00013000006057\nالموضع: Nutrition Facts — Serving Size 1 Tbsp (17 g)، و53 حصة في عبوة 907 جم",
+     "note": "لا يوجد مصدر يذكر جرامات الكاتشب لكل ساندوتش. المتاح حصة ملعقة كبيرة (17 جم) أو عبوة 10 مل. تُحدد الكمية لكل ساندوتش محليًا.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    }
+   ]
+  },
+  {
+   "section": "صوصات",
+   "item": "مايونيز — مقدار ملعقة كبيرة",
+   "parts": [
+    {
+     "component": "مايونيز",
+     "qty": 13,
+     "unit": "جم",
+     "nature": "مذكور في المصدر",
+     "source": "https://www.hellmanns.com/us/en/p/real-mayonnaise.html/00048001213487\nالموضع: Nutrition Facts — Serving Size 1 Tbsp (13 g)",
+     "note": "حصة الملعقة الكبيرة 13 جم كما في بطاقة المنتج.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    }
+   ]
+  },
+  {
+   "section": "صوصات",
+   "item": "مايونيز — لكل ساندوتش",
+   "parts": [
+    {
+     "component": "مايونيز",
+     "qty": "قيمة تتحدد",
+     "unit": "جم",
+     "nature": "غير متاح",
+     "source": "https://www.hellmanns.com/us/en/p/real-mayonnaise.html/00048001213487\nالموضع: Nutrition Facts — Serving Size 1 Tbsp (13 g)",
+     "note": "المصدر يعطي حصة الملعقة الكبيرة فقط ولا يذكر مقدار الساندوتش. تُحدد الكمية محليًا.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    }
+   ]
+  },
+  {
+   "section": "ساندوتشات",
+   "item": "ساندوتش تونة",
+   "parts": [
+    {
+     "component": "تونة معلبة مصفاة",
+     "qty": 57.3,
+     "unit": "جم",
+     "nature": "محسوب بالقسمة",
+     "source": "https://theicn.org/cnrb/pdfs/schools/Tuna_Salad_on_a_Whole-Grain_Roll_50-100_Draft3_F.pdf\nالموضع: جدول 50 SERVINGS عمود Weight + خطوة التقديم 5",
+     "note": "وصفة موحدة لـ 50 ساندوتشًا؛ كل الأرقام مقسومة على 50. | 2863 ÷ 50.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "بصل مفروم",
+     "qty": 9.1,
+     "unit": "جم",
+     "nature": "محسوب بالقسمة",
+     "source": "https://theicn.org/cnrb/pdfs/schools/Tuna_Salad_on_a_Whole-Grain_Roll_50-100_Draft3_F.pdf\nالموضع: جدول 50 SERVINGS عمود Weight + خطوة التقديم 5",
+     "note": "454 ÷ 50.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "كرفس مفروم",
+     "qty": 13.6,
+     "unit": "جم",
+     "nature": "محسوب بالقسمة",
+     "source": "https://theicn.org/cnrb/pdfs/schools/Tuna_Salad_on_a_Whole-Grain_Roll_50-100_Draft3_F.pdf\nالموضع: جدول 50 SERVINGS عمود Weight + خطوة التقديم 5",
+     "note": "680 ÷ 50.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "بيض مسلوق مفروم",
+     "qty": 9.1,
+     "unit": "جم",
+     "nature": "محسوب بالقسمة",
+     "source": "https://theicn.org/cnrb/pdfs/schools/Tuna_Salad_on_a_Whole-Grain_Roll_50-100_Draft3_F.pdf\nالموضع: جدول 50 SERVINGS عمود Weight + خطوة التقديم 5",
+     "note": "454 ÷ 50.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "مايونيز قليل الدسم",
+     "qty": 18.1,
+     "unit": "جم",
+     "nature": "محسوب بالقسمة",
+     "source": "https://theicn.org/cnrb/pdfs/schools/Tuna_Salad_on_a_Whole-Grain_Roll_50-100_Draft3_F.pdf\nالموضع: جدول 50 SERVINGS عمود Weight + خطوة التقديم 5",
+     "note": "907 ÷ 50.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "سكر",
+     "qty": 2.3,
+     "unit": "جم",
+     "nature": "محسوب بالقسمة",
+     "source": "https://theicn.org/cnrb/pdfs/schools/Tuna_Salad_on_a_Whole-Grain_Roll_50-100_Draft3_F.pdf\nالموضع: جدول 50 SERVINGS عمود Weight + خطوة التقديم 5",
+     "note": "113 ÷ 50.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "خردل جاف",
+     "qty": "قيمة تتحدد",
+     "unit": "جم",
+     "nature": "غير متاح",
+     "source": "https://theicn.org/cnrb/pdfs/schools/Tuna_Salad_on_a_Whole-Grain_Roll_50-100_Draft3_F.pdf\nالموضع: جدول 50 SERVINGS عمود Weight + خطوة التقديم 5",
+     "note": "المصدر يذكر الملعقة فقط؛ لا تحويل إلى وزن بدون مصدر لهذا الصنف.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "بقدونس",
+     "qty": "قيمة تتحدد",
+     "unit": "جم",
+     "nature": "غير متاح",
+     "source": "https://theicn.org/cnrb/pdfs/schools/Tuna_Salad_on_a_Whole-Grain_Roll_50-100_Draft3_F.pdf\nالموضع: جدول 50 SERVINGS عمود Weight + خطوة التقديم 5",
+     "note": "بالملعقة فقط.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "ثوم بودرة",
+     "qty": "قيمة تتحدد",
+     "unit": "جم",
+     "nature": "غير متاح",
+     "source": "https://theicn.org/cnrb/pdfs/schools/Tuna_Salad_on_a_Whole-Grain_Roll_50-100_Draft3_F.pdf\nالموضع: جدول 50 SERVINGS عمود Weight + خطوة التقديم 5",
+     "note": "بالملعقة فقط.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "بصل بودرة",
+     "qty": "قيمة تتحدد",
+     "unit": "جم",
+     "nature": "غير متاح",
+     "source": "https://theicn.org/cnrb/pdfs/schools/Tuna_Salad_on_a_Whole-Grain_Roll_50-100_Draft3_F.pdf\nالموضع: جدول 50 SERVINGS عمود Weight + خطوة التقديم 5",
+     "note": "بالملعقة فقط.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "خبز رول حبة كاملة",
+     "qty": 28.3,
+     "unit": "جم",
+     "nature": "مذكور في المصدر",
+     "source": "https://theicn.org/cnrb/pdfs/schools/Tuna_Salad_on_a_Whole-Grain_Roll_50-100_Draft3_F.pdf\nالموضع: جدول 50 SERVINGS عمود Weight + خطوة التقديم 5",
+     "note": "المصدر يذكر رول 1 أونصة = 28.3 جم لكل ساندوتش.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "خس رومين — ورقة",
+     "qty": 10.2,
+     "unit": "جم",
+     "nature": "مذكور في المصدر",
+     "source": "https://theicn.org/cnrb/pdfs/schools/Tuna_Salad_on_a_Whole-Grain_Roll_50-100_Draft3_F.pdf\nالموضع: جدول 50 SERVINGS عمود Weight + خطوة التقديم 5",
+     "note": "المصدر يذكر نحو 0.36 أونصة للورقة = 10.2 جم.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "طماطم — شريحة",
+     "qty": 28.3,
+     "unit": "جم",
+     "nature": "مذكور في المصدر",
+     "source": "https://theicn.org/cnrb/pdfs/schools/Tuna_Salad_on_a_Whole-Grain_Roll_50-100_Draft3_F.pdf\nالموضع: جدول 50 SERVINGS عمود Weight + خطوة التقديم 5",
+     "note": "المصدر يذكر نحو 1 أونصة للشريحة = 28.3 جم.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    }
+   ]
+  },
+  {
+   "section": "ساندوتشات",
+   "item": "ساندوتش دجاج — حشوة سلطة دجاج",
+   "parts": [
+    {
+     "component": "دجاج مطبوخ مكعبات",
+     "qty": 63.5,
+     "unit": "جم",
+     "nature": "محسوب بالقسمة",
+     "source": "https://theicn.org/cnrb/recipes-for-schools/chicken-salad-usda-recipe-for-schools/\nالموضع: قسم Ingredients ← 50 Servings ← عمود Weight",
+     "note": "الوصفة لـ 50 حصة حشوة؛ الخبز غير مذكور في الوصفة. | 3175 ÷ 50.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "بصل أبيض مفروم",
+     "qty": 18.1,
+     "unit": "جم",
+     "nature": "محسوب بالقسمة",
+     "source": "https://theicn.org/cnrb/recipes-for-schools/chicken-salad-usda-recipe-for-schools/\nالموضع: قسم Ingredients ← 50 Servings ← عمود Weight",
+     "note": "907 ÷ 50.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "كرفس مفروم",
+     "qty": 18.1,
+     "unit": "جم",
+     "nature": "محسوب بالقسمة",
+     "source": "https://theicn.org/cnrb/recipes-for-schools/chicken-salad-usda-recipe-for-schools/\nالموضع: قسم Ingredients ← 50 Servings ← عمود Weight",
+     "note": "907 ÷ 50.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "مايونيز قليل الدسم",
+     "qty": 18.1,
+     "unit": "جم",
+     "nature": "محسوب بالقسمة",
+     "source": "https://theicn.org/cnrb/recipes-for-schools/chicken-salad-usda-recipe-for-schools/\nالموضع: قسم Ingredients ← 50 Servings ← عمود Weight",
+     "note": "907 ÷ 50.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "بقدونس مجفف",
+     "qty": 4.7,
+     "unit": "مل",
+     "nature": "محسوب بالقسمة",
+     "source": "https://theicn.org/cnrb/recipes-for-schools/chicken-salad-usda-recipe-for-schools/\nالموضع: قسم Ingredients ← 50 Servings ← عمود Weight",
+     "note": "237 ÷ 50؛ حجم إلى حجم.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "عصير ليمون",
+     "qty": 1.8,
+     "unit": "مل",
+     "nature": "محسوب بالقسمة",
+     "source": "https://theicn.org/cnrb/recipes-for-schools/chicken-salad-usda-recipe-for-schools/\nالموضع: قسم Ingredients ← 50 Servings ← عمود Weight",
+     "note": "89 ÷ 50؛ حجم إلى حجم.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "ثوم بودرة",
+     "qty": "قيمة تتحدد",
+     "unit": "جم",
+     "nature": "غير متاح",
+     "source": "https://theicn.org/cnrb/recipes-for-schools/chicken-salad-usda-recipe-for-schools/\nالموضع: قسم Ingredients ← 50 Servings ← عمود Weight",
+     "note": "بالملعقة فقط.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "بصل بودرة",
+     "qty": "قيمة تتحدد",
+     "unit": "جم",
+     "nature": "غير متاح",
+     "source": "https://theicn.org/cnrb/recipes-for-schools/chicken-salad-usda-recipe-for-schools/\nالموضع: قسم Ingredients ← 50 Servings ← عمود Weight",
+     "note": "بالملعقة فقط.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "خردل جاف",
+     "qty": "قيمة تتحدد",
+     "unit": "جم",
+     "nature": "غير متاح",
+     "source": "https://theicn.org/cnrb/recipes-for-schools/chicken-salad-usda-recipe-for-schools/\nالموضع: قسم Ingredients ← 50 Servings ← عمود Weight",
+     "note": "بالملعقة فقط.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "ملح",
+     "qty": "قيمة تتحدد",
+     "unit": "جم",
+     "nature": "غير متاح",
+     "source": "https://theicn.org/cnrb/recipes-for-schools/chicken-salad-usda-recipe-for-schools/\nالموضع: قسم Ingredients ← 50 Servings ← عمود Weight",
+     "note": "بالملعقة فقط.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "خبز / رول",
+     "qty": "قيمة تتحدد",
+     "unit": "جم",
+     "nature": "غير متاح",
+     "source": "لا يوجد مصدر يدعم هذا المقدار",
+     "note": "وصفة السلطة لا تذكر الخبز؛ يُحدد نوع ووزن الخبز لكل ساندوتش محليًا.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    }
+   ]
+  },
+  {
+   "section": "ساندوتشات",
+   "item": "ساندوتش جبنة",
+   "parts": [
+    {
+     "component": "شريحة جبنة أمريكية معالجة",
+     "qty": 21,
+     "unit": "جم",
+     "nature": "مذكور في المصدر",
+     "source": "https://fdc.nal.usda.gov/portal-data/external/976991\nالموضع: foodVersions[0].servingSize = 21 g لكل شريحة",
+     "note": "وزن الشريحة 21 جم كما في بيانات المنتج.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "خبز / رول",
+     "qty": "قيمة تتحدد",
+     "unit": "جم",
+     "nature": "غير متاح",
+     "source": "لا يوجد مصدر يدعم هذا المقدار",
+     "note": "لا يوجد مصدر يحدد وزن الخبز لهذا الساندوتش.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    }
+   ]
+  },
+  {
+   "section": "بيتزا",
+   "item": "بيتزا مارجريتا — عجين نيابوليتان",
+   "parts": [
+    {
+     "component": "دقيق",
+     "qty": 167.2,
+     "unit": "جم",
+     "nature": "محسوب بالقسمة",
+     "source": "https://www.mulinocaputo.it/en/recipes/Neapolitan-pizza/\nالموضع: قسم Dough + خطوة التقسيم: 280 جم للقرص",
+     "note": "الوصفة تعطي مكونات العجين فقط؛ الحشو مذكور بدون كميات. | 1550 × 280 ÷ 2596.5 (وزن الدفعة الكلي 2596.5 جم).",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "ماء",
+     "qty": 107.8,
+     "unit": "مل",
+     "nature": "محسوب بالقسمة",
+     "source": "https://www.mulinocaputo.it/en/recipes/Neapolitan-pizza/\nالموضع: قسم Dough + خطوة التقسيم: 280 جم للقرص",
+     "note": "1000 × 280 ÷ 2596.5.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "ملح",
+     "qty": 4.9,
+     "unit": "جم",
+     "nature": "محسوب بالقسمة",
+     "source": "https://www.mulinocaputo.it/en/recipes/Neapolitan-pizza/\nالموضع: قسم Dough + خطوة التقسيم: 280 جم للقرص",
+     "note": "45 × 280 ÷ 2596.5.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "خميرة",
+     "qty": 0.16,
+     "unit": "جم",
+     "nature": "محسوب بالقسمة",
+     "source": "https://www.mulinocaputo.it/en/recipes/Neapolitan-pizza/\nالموضع: قسم Dough + خطوة التقسيم: 280 جم للقرص",
+     "note": "1.5 × 280 ÷ 2596.5.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "صوص طماطم (بيوريه)",
+     "qty": "قيمة تتحدد",
+     "unit": "جم",
+     "nature": "غير متاح",
+     "source": "https://www.mulinocaputo.it/en/recipes/Neapolitan-pizza/\nالموضع: قسم Dough + خطوة التقسيم: 280 جم للقرص",
+     "note": "المصدر يذكر مكونات الحشو بدون أي كميات.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "جبن فيورديلاتي",
+     "qty": "قيمة تتحدد",
+     "unit": "جم",
+     "nature": "غير متاح",
+     "source": "https://www.mulinocaputo.it/en/recipes/Neapolitan-pizza/\nالموضع: قسم Dough + خطوة التقسيم: 280 جم للقرص",
+     "note": "المصدر يذكر مكونات الحشو بدون أي كميات.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "زيت زيتون بكر",
+     "qty": "قيمة تتحدد",
+     "unit": "مل",
+     "nature": "غير متاح",
+     "source": "https://www.mulinocaputo.it/en/recipes/Neapolitan-pizza/\nالموضع: قسم Dough + خطوة التقسيم: 280 جم للقرص",
+     "note": "المصدر يذكر مكونات الحشو بدون أي كميات.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "ريحان طازج",
+     "qty": "قيمة تتحدد",
+     "unit": "جم",
+     "nature": "غير متاح",
+     "source": "https://www.mulinocaputo.it/en/recipes/Neapolitan-pizza/\nالموضع: قسم Dough + خطوة التقسيم: 280 جم للقرص",
+     "note": "المصدر يذكر مكونات الحشو بدون أي كميات.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    }
+   ]
+  },
+  {
+   "section": "بيتزا",
+   "item": "بيتزا باللحمة المفرومة — مرجع USDA",
+   "parts": [
+    {
+     "component": "عجين بيتزا",
+     "qty": "قيمة تتحدد",
+     "unit": "جم",
+     "nature": "غير متاح",
+     "source": "https://theicn.org/resources/323/usda-recipes-for-schools/105572/pizza-with-ground-beef-topping-d-31.pdf\nالموضع: جدول 50 Servings + خطوات 4 و5 + سطر YIELD",
+     "note": "2½ صينية مقاس 18×26 بوصة، 20 قطعة لكل صينية، الوزن الكلي نحو 15 رطل (6.8 كجم). | المصدر يذكر عدد الصواني لا وزن العجين لكل قطعة.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "لحم مفروم نيء — لا يزيد الدهن عن 20%",
+     "qty": 29.5,
+     "unit": "جم",
+     "nature": "محسوب بالقسمة",
+     "source": "https://theicn.org/resources/323/usda-recipes-for-schools/105572/pizza-with-ground-beef-topping-d-31.pdf\nالموضع: جدول 50 Servings + خطوات 4 و5 + سطر YIELD",
+     "note": "1474 ÷ 50؛ الوزن نيء.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "بصل مفروم",
+     "qty": 2.8,
+     "unit": "جم",
+     "nature": "محسوب بالقسمة",
+     "source": "https://theicn.org/resources/323/usda-recipes-for-schools/105572/pizza-with-ground-beef-topping-d-31.pdf\nالموضع: جدول 50 Servings + خطوات 4 و5 + سطر YIELD",
+     "note": "142 ÷ 50.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "ثوم مجفف حبيبات",
+     "qty": "قيمة تتحدد",
+     "unit": "جم",
+     "nature": "غير متاح",
+     "source": "https://theicn.org/resources/323/usda-recipes-for-schools/105572/pizza-with-ground-beef-topping-d-31.pdf\nالموضع: جدول 50 Servings + خطوات 4 و5 + سطر YIELD",
+     "note": "بالملعقة فقط.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "معجون طماطم",
+     "qty": 15.9,
+     "unit": "جم",
+     "nature": "محسوب بالقسمة",
+     "source": "https://theicn.org/resources/323/usda-recipes-for-schools/105572/pizza-with-ground-beef-topping-d-31.pdf\nالموضع: جدول 50 Servings + خطوات 4 و5 + سطر YIELD",
+     "note": "794 ÷ 50.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "فلفل أسود أو أبيض",
+     "qty": "قيمة تتحدد",
+     "unit": "جم",
+     "nature": "غير متاح",
+     "source": "https://theicn.org/resources/323/usda-recipes-for-schools/105572/pizza-with-ground-beef-topping-d-31.pdf\nالموضع: جدول 50 Servings + خطوات 4 و5 + سطر YIELD",
+     "note": "بالملعقة فقط.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "ماء",
+     "qty": 37.9,
+     "unit": "مل",
+     "nature": "محسوب بالقسمة",
+     "source": "https://theicn.org/resources/323/usda-recipes-for-schools/105572/pizza-with-ground-beef-topping-d-31.pdf\nالموضع: جدول 50 Servings + خطوات 4 و5 + سطر YIELD",
+     "note": "1893 ÷ 50؛ حجم إلى حجم.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "ملح",
+     "qty": "قيمة تتحدد",
+     "unit": "جم",
+     "nature": "غير متاح",
+     "source": "https://theicn.org/resources/323/usda-recipes-for-schools/105572/pizza-with-ground-beef-topping-d-31.pdf\nالموضع: جدول 50 Servings + خطوات 4 و5 + سطر YIELD",
+     "note": "بالملعقة فقط.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "بقدونس مجفف",
+     "qty": 0.9,
+     "unit": "مل",
+     "nature": "محسوب بالقسمة",
+     "source": "https://theicn.org/resources/323/usda-recipes-for-schools/105572/pizza-with-ground-beef-topping-d-31.pdf\nالموضع: جدول 50 Servings + خطوات 4 و5 + سطر YIELD",
+     "note": "44 ÷ 50؛ حجم إلى حجم.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "ريحان مجفف",
+     "qty": "قيمة تتحدد",
+     "unit": "جم",
+     "nature": "غير متاح",
+     "source": "https://theicn.org/resources/323/usda-recipes-for-schools/105572/pizza-with-ground-beef-topping-d-31.pdf\nالموضع: جدول 50 Servings + خطوات 4 و5 + سطر YIELD",
+     "note": "بالملعقة فقط.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "أوريغانو مجفف",
+     "qty": "قيمة تتحدد",
+     "unit": "جم",
+     "nature": "غير متاح",
+     "source": "https://theicn.org/resources/323/usda-recipes-for-schools/105572/pizza-with-ground-beef-topping-d-31.pdf\nالموضع: جدول 50 Servings + خطوات 4 و5 + سطر YIELD",
+     "note": "بالملعقة فقط.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "مارجرام مجفف",
+     "qty": "قيمة تتحدد",
+     "unit": "جم",
+     "nature": "غير متاح",
+     "source": "https://theicn.org/resources/323/usda-recipes-for-schools/105572/pizza-with-ground-beef-topping-d-31.pdf\nالموضع: جدول 50 Servings + خطوات 4 و5 + سطر YIELD",
+     "note": "بالملعقة فقط.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "زعتر مجفف",
+     "qty": "قيمة تتحدد",
+     "unit": "جم",
+     "nature": "غير متاح",
+     "source": "https://theicn.org/resources/323/usda-recipes-for-schools/105572/pizza-with-ground-beef-topping-d-31.pdf\nالموضع: جدول 50 Servings + خطوات 4 و5 + سطر YIELD",
+     "note": "بالملعقة فقط.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "جبن موزاريلا مبشور قليل الدسم",
+     "qty": 36.3,
+     "unit": "جم",
+     "nature": "محسوب بالقسمة",
+     "source": "https://theicn.org/resources/323/usda-recipes-for-schools/105572/pizza-with-ground-beef-topping-d-31.pdf\nالموضع: جدول 50 Servings + خطوات 4 و5 + سطر YIELD",
+     "note": "1814 ÷ 50.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    }
+   ]
+  },
+  {
+   "section": "مشويات",
+   "item": "دجاج باربكيو",
+   "parts": [
+    {
+     "component": "دجاج نيء مقطع",
+     "qty": 222.3,
+     "unit": "جم",
+     "nature": "محسوب بالقسمة",
+     "source": "https://theicn.org/cnrb/recipes-for-schools/barbecued-chicken-usda-recipe-for-schools/\nالموضع: قسم Ingredients ← 50 Servings ← عمود Weight",
+     "note": "طريقة الطهي في المصدر فرن لا شواية؛ فقد الطهي على الشواية يختلف ويُقاس محليًا (انظر ورقة الهالك). | 11113 ÷ 50؛ الوزن نيء بالعظم.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "كاتشب",
+     "qty": 32.9,
+     "unit": "جم",
+     "nature": "محسوب بالقسمة",
+     "source": "https://theicn.org/cnrb/recipes-for-schools/barbecued-chicken-usda-recipe-for-schools/\nالموضع: قسم Ingredients ← 50 Servings ← عمود Weight",
+     "note": "1644 ÷ 50.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "سكر بني",
+     "qty": 6.8,
+     "unit": "جم",
+     "nature": "محسوب بالقسمة",
+     "source": "https://theicn.org/cnrb/recipes-for-schools/barbecued-chicken-usda-recipe-for-schools/\nالموضع: قسم Ingredients ← 50 Servings ← عمود Weight",
+     "note": "340 ÷ 50.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "بصل مفروم",
+     "qty": 1.7,
+     "unit": "جم",
+     "nature": "محسوب بالقسمة",
+     "source": "https://theicn.org/cnrb/recipes-for-schools/barbecued-chicken-usda-recipe-for-schools/\nالموضع: قسم Ingredients ← 50 Servings ← عمود Weight",
+     "note": "85 ÷ 50.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "ثوم حبيبات",
+     "qty": "قيمة تتحدد",
+     "unit": "جم",
+     "nature": "غير متاح",
+     "source": "https://theicn.org/cnrb/recipes-for-schools/barbecued-chicken-usda-recipe-for-schools/\nالموضع: قسم Ingredients ← 50 Servings ← عمود Weight",
+     "note": "بالملعقة فقط.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "مرق دجاج",
+     "qty": 5.9,
+     "unit": "مل",
+     "nature": "محسوب بالقسمة",
+     "source": "https://theicn.org/cnrb/recipes-for-schools/barbecued-chicken-usda-recipe-for-schools/\nالموضع: قسم Ingredients ← 50 Servings ← عمود Weight",
+     "note": "296 ÷ 50؛ حجم إلى حجم.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    }
+   ]
+  },
+  {
+   "section": "مشويات",
+   "item": "برجر لحم — قرص 113 جم مطبوخ",
+   "parts": [
+    {
+     "component": "لحم مفروم — لا يزيد الدهن عن 20%",
+     "qty": 152.7,
+     "unit": "جم",
+     "nature": "محسوب بالقسمة",
+     "source": "https://www.nj.gov/agriculture/divisions/fn/pdf/foodbuyingguidemeat.pdf\nالموضع: صفوف BEEF, GROUND و CHICKEN PARTS — العمود 6",
+     "note": "المقدار النيء محسوب من نسبة المحصول، لا من وصفة. | 113 ÷ 0.74 = 152.7 جم نيء. الظروف: طهي وتصفية الدهن بدون ماء مضاف.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "خبز برجر",
+     "qty": "قيمة تتحدد",
+     "unit": "جم",
+     "nature": "غير متاح",
+     "source": "لا يوجد مصدر يدعم هذا المقدار",
+     "note": "لا يوجد مصدر يحدد وزن الخبز.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    }
+   ]
+  },
+  {
+   "section": "مشويات",
+   "item": "ستيك أو شرائح لحم مشوية",
+   "parts": [
+    {
+     "component": "لحم بقري — تشاك بدون عظم، شبه خالٍ من الدهن",
+     "qty": 134.9,
+     "unit": "جم",
+     "nature": "محسوب بالقسمة",
+     "source": "https://www.nj.gov/agriculture/divisions/fn/pdf/foodbuyingguidemeat.pdf\nالموضع: صفوف BEEF, GROUND و CHICKEN PARTS — العمود 6",
+     "note": "المقدار النيء محسوب من نسبة المحصول. | 85 ÷ 0.63 = 134.9 جم. نسبة FBG لهذا القطع تشمل التشذيب والطهي معًا.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    }
+   ]
+  },
+  {
+   "section": "سلطات",
+   "item": "سلطة طبقية في كوب 16 أونصة",
+   "parts": [
+    {
+     "component": "صوص سبانخ — الحصة المعلنة لكل كوب",
+     "qty": 29.6,
+     "unit": "مل",
+     "nature": "مذكور في المصدر",
+     "source": "https://theicn.org/cnrb/pdfs/schools/Salad-Shakers-50-100.pdf\nالموضع: جدول 50 SERVINGS + خطوات التجميع 5 إلى 11",
+     "note": "الوصفة لـ 50 كوبًا؛ كل مكوّن مقسوم على 50. | خطوة التجميع: 2 ملعقة كبيرة لكل كوب = 29.6 مل. ملاحظة: مجموع مكونات الدفعة ÷ 50 يعطي نحو 23.7 مل، أي أقل من الحصة المعلنة — يُراجع محليًا.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "عصير تفاح مركز — من مكونات الصوص",
+     "qty": 14.2,
+     "unit": "مل",
+     "nature": "محسوب بالقسمة",
+     "source": "https://theicn.org/cnrb/pdfs/schools/Salad-Shakers-50-100.pdf\nالموضع: جدول 50 SERVINGS + خطوات التجميع 5 إلى 11",
+     "note": "710 ÷ 50.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "زيت زيتون — من مكونات الصوص",
+     "qty": 3.5,
+     "unit": "مل",
+     "nature": "محسوب بالقسمة",
+     "source": "https://theicn.org/cnrb/pdfs/schools/Salad-Shakers-50-100.pdf\nالموضع: جدول 50 SERVINGS + خطوات التجميع 5 إلى 11",
+     "note": "177 ÷ 50.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "خل بلسمي — من مكونات الصوص",
+     "qty": 5.9,
+     "unit": "مل",
+     "nature": "محسوب بالقسمة",
+     "source": "https://theicn.org/cnrb/pdfs/schools/Salad-Shakers-50-100.pdf\nالموضع: جدول 50 SERVINGS + خطوات التجميع 5 إلى 11",
+     "note": "296 ÷ 50.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "ثوم مفروم — من مكونات الصوص",
+     "qty": 1.7,
+     "unit": "جم",
+     "nature": "محسوب بالقسمة",
+     "source": "https://theicn.org/cnrb/pdfs/schools/Salad-Shakers-50-100.pdf\nالموضع: جدول 50 SERVINGS + خطوات التجميع 5 إلى 11",
+     "note": "85 ÷ 50.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "ملح — الصوص",
+     "qty": "قيمة تتحدد",
+     "unit": "جم",
+     "nature": "غير متاح",
+     "source": "https://theicn.org/cnrb/pdfs/schools/Salad-Shakers-50-100.pdf\nالموضع: جدول 50 SERVINGS + خطوات التجميع 5 إلى 11",
+     "note": "بالملعقة فقط.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "فلفل أسود — الصوص",
+     "qty": "قيمة تتحدد",
+     "unit": "جم",
+     "nature": "غير متاح",
+     "source": "https://theicn.org/cnrb/pdfs/schools/Salad-Shakers-50-100.pdf\nالموضع: جدول 50 SERVINGS + خطوات التجميع 5 إلى 11",
+     "note": "بالملعقة فقط.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "سبانخ صغيرة — داخل الصوص",
+     "qty": 18.1,
+     "unit": "جم",
+     "nature": "محسوب بالقسمة",
+     "source": "https://theicn.org/cnrb/pdfs/schools/Salad-Shakers-50-100.pdf\nالموضع: جدول 50 SERVINGS + خطوات التجميع 5 إلى 11",
+     "note": "907 ÷ 50.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "طماطم مكعبات",
+     "qty": 27.2,
+     "unit": "جم",
+     "nature": "محسوب بالقسمة",
+     "source": "https://theicn.org/cnrb/pdfs/schools/Salad-Shakers-50-100.pdf\nالموضع: جدول 50 SERVINGS + خطوات التجميع 5 إلى 11",
+     "note": "1361 ÷ 50.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "خيار مكعبات",
+     "qty": 13.6,
+     "unit": "جم",
+     "nature": "محسوب بالقسمة",
+     "source": "https://theicn.org/cnrb/pdfs/schools/Salad-Shakers-50-100.pdf\nالموضع: جدول 50 SERVINGS + خطوات التجميع 5 إلى 11",
+     "note": "680 ÷ 50.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "جزر مبشور",
+     "qty": 13.6,
+     "unit": "جم",
+     "nature": "محسوب بالقسمة",
+     "source": "https://theicn.org/cnrb/pdfs/schools/Salad-Shakers-50-100.pdf\nالموضع: جدول 50 SERVINGS + خطوات التجميع 5 إلى 11",
+     "note": "680 ÷ 50.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "بصل أحمر شرائح",
+     "qty": 11.3,
+     "unit": "جم",
+     "nature": "محسوب بالقسمة",
+     "source": "https://theicn.org/cnrb/pdfs/schools/Salad-Shakers-50-100.pdf\nالموضع: جدول 50 SERVINGS + خطوات التجميع 5 إلى 11",
+     "note": "567 ÷ 50.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "توت بري مجفف",
+     "qty": 18.1,
+     "unit": "جم",
+     "nature": "محسوب بالقسمة",
+     "source": "https://theicn.org/cnrb/pdfs/schools/Salad-Shakers-50-100.pdf\nالموضع: جدول 50 SERVINGS + خطوات التجميع 5 إلى 11",
+     "note": "907 ÷ 50.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "بيض مسلوق مكعبات",
+     "qty": 50.5,
+     "unit": "جم",
+     "nature": "محسوب بالقسمة",
+     "source": "https://theicn.org/cnrb/pdfs/schools/Salad-Shakers-50-100.pdf\nالموضع: جدول 50 SERVINGS + خطوات التجميع 5 إلى 11",
+     "note": "2523 ÷ 50.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    }
+   ]
+  },
+  {
+   "section": "سلطات",
+   "item": "كول سلو",
+   "parts": [
+    {
+     "component": "زبادي قليل الدسم",
+     "qty": 22.7,
+     "unit": "جم",
+     "nature": "محسوب بالقسمة",
+     "source": "https://theicn.org/cnrb/recipes-for-schools-vegetables/creamy-coleslaw-usda-recipe-for-schools/\nالموضع: قسم Ingredients ← 50 Servings ← عمود Weight",
+     "note": "الوصفة لـ 50 حصة؛ كل مكوّن مقسوم على 50. | 1134 ÷ 50.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "مايونيز قليل الدسم",
+     "qty": 9.1,
+     "unit": "جم",
+     "nature": "محسوب بالقسمة",
+     "source": "https://theicn.org/cnrb/recipes-for-schools-vegetables/creamy-coleslaw-usda-recipe-for-schools/\nالموضع: قسم Ingredients ← 50 Servings ← عمود Weight",
+     "note": "454 ÷ 50.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "عسل",
+     "qty": 9.5,
+     "unit": "مل",
+     "nature": "محسوب بالقسمة",
+     "source": "https://theicn.org/cnrb/recipes-for-schools-vegetables/creamy-coleslaw-usda-recipe-for-schools/\nالموضع: قسم Ingredients ← 50 Servings ← عمود Weight",
+     "note": "473 ÷ 50؛ حجم إلى حجم.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "خل تفاح",
+     "qty": 3.5,
+     "unit": "مل",
+     "nature": "محسوب بالقسمة",
+     "source": "https://theicn.org/cnrb/recipes-for-schools-vegetables/creamy-coleslaw-usda-recipe-for-schools/\nالموضع: قسم Ingredients ← 50 Servings ← عمود Weight",
+     "note": "177 ÷ 50؛ حجم إلى حجم.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "ملح",
+     "qty": "قيمة تتحدد",
+     "unit": "جم",
+     "nature": "غير متاح",
+     "source": "https://theicn.org/cnrb/recipes-for-schools-vegetables/creamy-coleslaw-usda-recipe-for-schools/\nالموضع: قسم Ingredients ← 50 Servings ← عمود Weight",
+     "note": "بالملعقة فقط.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "فلفل أسود",
+     "qty": "قيمة تتحدد",
+     "unit": "جم",
+     "nature": "غير متاح",
+     "source": "https://theicn.org/cnrb/recipes-for-schools-vegetables/creamy-coleslaw-usda-recipe-for-schools/\nالموضع: قسم Ingredients ← 50 Servings ← عمود Weight",
+     "note": "بالملعقة فقط.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "كرنب أخضر مبشور",
+     "qty": 9.1,
+     "unit": "جم",
+     "nature": "محسوب بالقسمة",
+     "source": "https://theicn.org/cnrb/recipes-for-schools-vegetables/creamy-coleslaw-usda-recipe-for-schools/\nالموضع: قسم Ingredients ← 50 Servings ← عمود Weight",
+     "note": "454 ÷ 50.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "كرنب بنفسجي مبشور",
+     "qty": 4.5,
+     "unit": "جم",
+     "nature": "محسوب بالقسمة",
+     "source": "https://theicn.org/cnrb/recipes-for-schools-vegetables/creamy-coleslaw-usda-recipe-for-schools/\nالموضع: قسم Ingredients ← 50 Servings ← عمود Weight",
+     "note": "227 ÷ 50.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "جزر مبشور",
+     "qty": 10.2,
+     "unit": "جم",
+     "nature": "محسوب بالقسمة",
+     "source": "https://theicn.org/cnrb/recipes-for-schools-vegetables/creamy-coleslaw-usda-recipe-for-schools/\nالموضع: قسم Ingredients ← 50 Servings ← عمود Weight",
+     "note": "510 ÷ 50.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "بصل أخضر مقطع",
+     "qty": 5.6,
+     "unit": "مل",
+     "nature": "محسوب بالقسمة",
+     "source": "https://theicn.org/cnrb/recipes-for-schools-vegetables/creamy-coleslaw-usda-recipe-for-schools/\nالموضع: قسم Ingredients ← 50 Servings ← عمود Weight",
+     "note": "281 ÷ 50؛ حجم إلى حجم.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "توت بري مجفف",
+     "qty": 17.2,
+     "unit": "مل",
+     "nature": "محسوب بالقسمة",
+     "source": "https://theicn.org/cnrb/recipes-for-schools-vegetables/creamy-coleslaw-usda-recipe-for-schools/\nالموضع: قسم Ingredients ← 50 Servings ← عمود Weight",
+     "note": "858 ÷ 50؛ حجم إلى حجم.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    }
+   ]
+  },
+  {
+   "section": "حلويات",
+   "item": "بارفيه فواكه وزبادي",
+   "parts": [
+    {
+     "component": "فراولة طازجة مقطعة",
+     "qty": 56.7,
+     "unit": "جم",
+     "nature": "محسوب بالقسمة",
+     "source": "https://theicn.org/cnrb/recipes-for-schools-vegetables/seasonal-fruit-and-yogurt-parfaits-usda-recipe-for-schools/\nالموضع: قسم Ingredients ← 50 Servings ← عمود Weight",
+     "note": "الوصفة لـ 50 كوبًا؛ كل مكوّن مقسوم على 50. | 2835 ÷ 50.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "زبادي قليل الدسم",
+     "qty": 113.4,
+     "unit": "جم",
+     "nature": "محسوب بالقسمة",
+     "source": "https://theicn.org/cnrb/recipes-for-schools-vegetables/seasonal-fruit-and-yogurt-parfaits-usda-recipe-for-schools/\nالموضع: قسم Ingredients ← 50 Servings ← عمود Weight",
+     "note": "5670 ÷ 50.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "فانيليا",
+     "qty": "قيمة تتحدد",
+     "unit": "مل",
+     "nature": "غير متاح",
+     "source": "https://theicn.org/cnrb/recipes-for-schools-vegetables/seasonal-fruit-and-yogurt-parfaits-usda-recipe-for-schools/\nالموضع: قسم Ingredients ← 50 Servings ← عمود Weight",
+     "note": "المصدر يذكرها بالملعقة؛ المقدار لكل حصة أقل من 0.5 مل ولا معنى لتحويله إلى وزن.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    },
+    {
+     "component": "عسل",
+     "qty": 2.4,
+     "unit": "مل",
+     "nature": "محسوب بالقسمة",
+     "source": "https://theicn.org/cnrb/recipes-for-schools-vegetables/seasonal-fruit-and-yogurt-parfaits-usda-recipe-for-schools/\nالموضع: قسم Ingredients ← 50 Servings ← عمود Weight",
+     "note": "118 ÷ 50؛ حجم إلى حجم.",
+     "status": "مرجع مبدئي قابل للتعديل — غير معتمد"
+    }
+   ]
+  }
+ ],
+ "waste": [
+  [
+   "نوع الفقد",
+   "الصنف",
+   "نسبة الفقد",
+   "أساس النسبة (المقام)",
+   "الظروف",
+   "المصدر",
+   "ملاحظة",
+   "حالة الصف"
+  ],
+  [
+   "ثلاث فئات: «فقد تجهيز» بين الوزن المشترى والوزن المنظف الجاهز، «فقد طهي» بين الوزن الجاهز للطهي والوزن بعد الطهي، و«فقد مركّب» عندما يجمع المصدر مرحلتين فلا تصلح النسبة لأي منهما منفردة.",
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   "فقد تجهيز",
+   "جزر طازج بدون أوراق",
+   0.17,
+   "1 رطل مشترى (AP) ← 0.83 رطل مقشر ومقطع",
+   "تقشير وتقطيع يدوي",
+   "https://foodbuyingguide.fns.usda.gov/files/Reports/USDA_FBG_Section2_Vegetables_YieldTable.pdf\nالموضع: العمود 6 — Additional Information",
+   "الباقي 0.83 رطل جاهز للاستخدام.",
+   "مرجع مبدئي قابل للتعديل — غير معتمد"
+  ],
+  [
+   "فقد تجهيز",
+   "أوراق كولارد (خضر ورقية)",
+   0.43,
+   "1 رطل مشترى ← 0.57 رطل أوراق جاهزة للطهي",
+   "إزالة السيقان",
+   "https://foodbuyingguide.fns.usda.gov/files/Reports/USDA_FBG_Section2_Vegetables_YieldTable.pdf\nالموضع: العمود 6 — Additional Information",
+   null,
+   "مرجع مبدئي قابل للتعديل — غير معتمد"
+  ],
+  [
+   "فقد تجهيز",
+   "شيكوري طازج",
+   0.11,
+   "1 رطل مشترى ← 0.89 رطل جاهز",
+   "تنظيف وتشذيب",
+   "https://foodbuyingguide.fns.usda.gov/files/Reports/USDA_FBG_Section2_Vegetables_YieldTable.pdf\nالموضع: العمود 6 — Additional Information",
+   null,
+   "مرجع مبدئي قابل للتعديل — غير معتمد"
+  ],
+  [
+   "فقد تجهيز",
+   "كزبرة طازجة",
+   0.16,
+   "1 رطل مشترى ← 0.84 رطل مقطعة جاهزة",
+   "تشذيب وتقطيع",
+   "https://foodbuyingguide.fns.usda.gov/files/Reports/USDA_FBG_Section2_Vegetables_YieldTable.pdf\nالموضع: العمود 6 — Additional Information",
+   null,
+   "مرجع مبدئي قابل للتعديل — غير معتمد"
+  ],
+  [
+   "فقد مركّب (تجهيز + طهي)",
+   "خرشوف طازج كامل",
+   0.77,
+   "1 رطل مشترى ← 0.23 رطل مسلوق مصفى",
+   "إزالة الأوراق الخارجية",
+   "https://foodbuyingguide.fns.usda.gov/files/Reports/USDA_FBG_Section2_Vegetables_YieldTable.pdf\nالموضع: العمود 6 — Additional Information",
+   "المرحلتان غير مفصولتين في المصدر، فالنسبة مركّبة ولا تصلح كنسبة تجهيز أو كنسبة طهي منفردة؛ النسبة المنفردة لكل مرحلة «قيمة تتحدد» وتُقاس محليًا.",
+   "مرجع مبدئي قابل للتعديل — غير معتمد"
+  ],
+  [
+   "فقد تجهيز",
+   "برتقال طازج (كل الأحجام)",
+   0.6,
+   "1 رطل مشترى ← 0.40 رطل فصوص جاهزة",
+   "تقشير وفصل الفصوص — ليس عصيرًا",
+   "https://foodbuyingguide.fns.usda.gov/files/Reports/USDA_FBG_Section3_Fruits_YieldTable.pdf\nالموضع: العمود 6 — Additional Information + صف Juices, frozen",
+   "محصول العصير رقم مختلف، انظر صف الليمون.",
+   "مرجع مبدئي قابل للتعديل — غير معتمد"
+  ],
+  [
+   "فقد تجهيز",
+   "ليمون طازج",
+   0.57,
+   "1 رطل مشترى ← 0.43 رطل (نحو ثلاثة أرباع الكوب) عصير",
+   "عصر",
+   "https://foodbuyingguide.fns.usda.gov/files/Reports/USDA_FBG_Section3_Fruits_YieldTable.pdf\nالموضع: العمود 6 — Additional Information + صف Juices, frozen",
+   "المقام هو الوزن المشترى، والناتج عصير فقط بدون قشر أو لب.",
+   "مرجع مبدئي قابل للتعديل — غير معتمد"
+  ],
+  [
+   "فقد تجهيز",
+   "مانجو طازج",
+   0.31,
+   "1 رطل مشترى ← 0.69 رطل جاهز",
+   "تقشير ونزع النوى",
+   "https://foodbuyingguide.fns.usda.gov/files/Reports/USDA_FBG_Section3_Fruits_YieldTable.pdf\nالموضع: العمود 6 — Additional Information + صف Juices, frozen",
+   null,
+   "مرجع مبدئي قابل للتعديل — غير معتمد"
+  ],
+  [
+   "فقد تجهيز",
+   "مانجو مجمد مكعبات",
+   0.26,
+   "1 رطل مشترى ← 0.74 رطل بعد الذوبان والتصفية",
+   "ذوبان وتصفية",
+   "https://foodbuyingguide.fns.usda.gov/files/Reports/USDA_FBG_Section3_Fruits_YieldTable.pdf\nالموضع: العمود 6 — Additional Information + صف Juices, frozen",
+   null,
+   "مرجع مبدئي قابل للتعديل — غير معتمد"
+  ],
+  [
+   "فقد تجهيز",
+   "خس وطماطم وبصل وبطاطس",
+   "قيمة تتحدد",
+   "—",
+   "—",
+   "لا يوجد مصدر يدعم هذه النسبة",
+   "لم يُتحقق في هذه المراجعة من صف Food Buying Guide لهذه الأصناف. تُقاس محليًا: وزن مشترى مقابل وزن منظف، ولا يُطبَّق أي نسبة عامة.",
+   "مرجع مبدئي قابل للتعديل — غير معتمد"
+  ],
+  [
+   "فقد طهي",
+   "لحم مفروم لا يزيد الدهن عن 20%",
+   0.26,
+   "1 رطل نيء جاهز للطهي ← 0.74 رطل مطبوخ مصفى",
+   "طهي وتصفية الدهن، بدون ماء مضاف",
+   "https://www.nj.gov/agriculture/divisions/fn/pdf/foodbuyingguidemeat.pdf\nالموضع: صفوف BEEF, GROUND و CHICKEN PARTS — العمود 6",
+   "المقام وزن نيء جاهز للطهي، فلا يوجد فقد تجهيز قبله.",
+   "مرجع مبدئي قابل للتعديل — غير معتمد"
+  ],
+  [
+   "فقد طهي",
+   "لحم مفروم لا يزيد الدهن عن 30%",
+   0.3,
+   "1 رطل نيء ← 0.70 رطل مطبوخ مصفى",
+   "نفس الظروف",
+   "https://www.nj.gov/agriculture/divisions/fn/pdf/foodbuyingguidemeat.pdf\nالموضع: صفوف BEEF, GROUND و CHICKEN PARTS — العمود 6",
+   null,
+   "مرجع مبدئي قابل للتعديل — غير معتمد"
+  ],
+  [
+   "فقد طهي",
+   "لحم مفروم لا يزيد الدهن عن 15%",
+   0.25,
+   "1 رطل نيء ← 0.75 رطل مطبوخ مصفى",
+   "نفس الظروف",
+   "https://www.nj.gov/agriculture/divisions/fn/pdf/foodbuyingguidemeat.pdf\nالموضع: صفوف BEEF, GROUND و CHICKEN PARTS — العمود 6",
+   null,
+   "مرجع مبدئي قابل للتعديل — غير معتمد"
+  ],
+  [
+   "فقد مركّب (تجهيز + طهي)",
+   "دجاج كامل",
+   0.64,
+   "1 رطل مشترى ← 0.36 رطل لحم مطبوخ منزوع العظم والجلد",
+   "يشمل فقد العظم والجلد والطهي معًا",
+   "https://www.nj.gov/agriculture/divisions/fn/pdf/foodbuyingguidemeat.pdf\nالموضع: صفوف BEEF, GROUND و CHICKEN PARTS — العمود 6",
+   "ليس فقد طهي صافيًا؛ المقام وزن مشترى بالعظم. — المرحلتان غير مفصولتين في المصدر، فالنسبة مركّبة ولا تصلح كنسبة تجهيز أو كنسبة طهي منفردة؛ النسبة المنفردة لكل مرحلة «قيمة تتحدد» وتُقاس محليًا.",
+   "مرجع مبدئي قابل للتعديل — غير معتمد"
+  ],
+  [
+   "فقد مركّب (تجهيز + طهي)",
+   "صدور دجاج بنصف الظهر مع الجلد",
+   0.44,
+   "1 رطل مشترى ← 0.56 رطل لحم مطبوخ منزوع العظم بدون جلد",
+   "يشمل العظم والجلد",
+   "https://www.nj.gov/agriculture/divisions/fn/pdf/foodbuyingguidemeat.pdf\nالموضع: صفوف BEEF, GROUND و CHICKEN PARTS — العمود 6",
+   "المرحلتان غير مفصولتين في المصدر، فالنسبة مركّبة ولا تصلح كنسبة تجهيز أو كنسبة طهي منفردة؛ النسبة المنفردة لكل مرحلة «قيمة تتحدد» وتُقاس محليًا.",
+   "مرجع مبدئي قابل للتعديل — غير معتمد"
+  ],
+  [
+   "فقد مركّب (تجهيز + طهي)",
+   "بريسكت بقري بقص ¼ بوصة دهن",
+   0.54,
+   "1 رطل مشترى ← 0.46 رطل لحم مطبوخ خالٍ من الدهن",
+   "يشمل التشذيب والطهي",
+   "https://www.nj.gov/agriculture/divisions/fn/pdf/foodbuyingguidemeat.pdf\nالموضع: صفوف BEEF, GROUND و CHICKEN PARTS — العمود 6",
+   "المرحلتان غير مفصولتين في المصدر، فالنسبة مركّبة ولا تصلح كنسبة تجهيز أو كنسبة طهي منفردة؛ النسبة المنفردة لكل مرحلة «قيمة تتحدد» وتُقاس محليًا.",
+   "مرجع مبدئي قابل للتعديل — غير معتمد"
+  ],
+  [
+   "فقد مركّب (تجهيز + طهي)",
+   "تشاك بقري بدون عظم شبه خالٍ من الدهن",
+   0.37,
+   "1 رطل مشترى ← 0.63 رطل لحم مطبوخ",
+   "الوزن المشترى هنا جاهز للطهي تقريبًا",
+   "https://www.nj.gov/agriculture/divisions/fn/pdf/foodbuyingguidemeat.pdf\nالموضع: صفوف BEEF, GROUND و CHICKEN PARTS — العمود 6",
+   "أقرب صف إلى فقد طهي صافٍ في هذا المرجع. — المرحلتان غير مفصولتين في المصدر، فالنسبة مركّبة ولا تصلح كنسبة تجهيز أو كنسبة طهي منفردة؛ النسبة المنفردة لكل مرحلة «قيمة تتحدد» وتُقاس محليًا.",
+   "مرجع مبدئي قابل للتعديل — غير معتمد"
+  ],
+  [
+   "فقد طهي",
+   "دجاج مشوي على الشواية (فقد طهي صافٍ)",
+   "قيمة تتحدد",
+   "—",
+   "—",
+   "لا يوجد مصدر يدعم هذه النسبة",
+   "المرجع المتاح يجمع التشذيب والعظم مع الطهي. يُقاس محليًا: وزن القطع المتبلة قبل الشوي وبعده، وتُسجَّل النتيجة لكل صنف.",
+   "مرجع مبدئي قابل للتعديل — غير معتمد"
+  ],
+  [
+   "كيف تُستخدم هذه الورقة: نسبة فقد التجهيز تُقاس بين الوزن المشترى والوزن المنظف الجاهز. نسبة فقد الطهي تُقاس بين الوزن الجاهز للطهي والوزن بعد الطهي. عندما يجمع المصدر المرحلتين (عظم أو دهن مع طهي) ذُكر ذلك في عمود الظروف. لا تُستخدم أي نسبة هنا لصنف لم يذكره مصدرها، ويُفضّل قياس صنفك بنفسك بوزن قبل وبعد.",
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ]
+ ]
+}
