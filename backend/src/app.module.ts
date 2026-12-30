@@ -47,6 +47,7 @@ import { AccountsController } from './accounts/accounts.controller';
 import { AccountsService } from './accounts/accounts.service';
 import { DiningController } from './dining/dining.controller';
 import { DiningService } from './dining/dining.service';
+import { VarianceService } from './dining/variance.service';
 import { KitchenController } from './kitchen/kitchen.controller';
 import { KitchenService } from './kitchen/kitchen.service';
 import { MenuController } from './menu/menu.controller';
@@ -59,6 +60,6 @@ export { jwtSecret };
 @Module({
   imports: [JwtModule.registerAsync({ global: true, useFactory: () => ({ secret: jwtSecret(), signOptions: { expiresIn: '12h' } }) })],
   controllers: [DiningController, KitchenController, MenuController, AccountsController, StocktakesController, PingController, AuthController, UsersController, ProfileController, ItemsController, CategoriesController, StockController, SalesController, ReportsController, ExpensesController, PartiesController, InstallmentsController, NetworkController, CertificateController, SettingsController, LicenseController, BackupController, PurchasesController, AlertsController, SetupController, LoyaltyController, ActivitiesController, AuditController, KayanController, DisplayController, TvController, DataVersionController],
-  providers: [DiningService, KitchenService, AuditLockService, AccountsService, KayanService, LoyaltyService, PrismaService, LicenseService, BackupService, AuthService, StockService, SalesService, PurchasesService, ShiftsService, DrawerService, { provide: APP_FILTER, useClass: DbErrorsFilter }, { provide: APP_GUARD, useClass: AuthGuard }, { provide: APP_INTERCEPTOR, useClass: ActivityInterceptor }, { provide: APP_INTERCEPTOR, useClass: HideCostInterceptor }],
+  providers: [DiningService, VarianceService, KitchenService, AuditLockService, AccountsService, KayanService, LoyaltyService, PrismaService, LicenseService, BackupService, AuthService, StockService, SalesService, PurchasesService, ShiftsService, DrawerService, { provide: APP_FILTER, useClass: DbErrorsFilter }, { provide: APP_GUARD, useClass: AuthGuard }, { provide: APP_INTERCEPTOR, useClass: ActivityInterceptor }, { provide: APP_INTERCEPTOR, useClass: HideCostInterceptor }],
 })
 export class AppModule {}

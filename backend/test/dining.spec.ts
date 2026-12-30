@@ -128,4 +128,58 @@ describe('المطعم: ترابيزات وطلبات ومطبخ ووصفات و
     await request(h).get(`/menu/${old}`).expect(404);
     await request(h).get(`/menu/${r.token}`).expect(200);
   });
+
+  it('هالك سريع في خطوتين: صنف وكمية وخلاص', async () => {
+    const h = app.getHttpServer();
+    const before = (await db.item.findUnique({ where: { id: bean.id } }))!.stock;
+    await request(h).post('/stock/waste').set(auth()).send({ itemId: bean.id, qty: 5 }).expect(201);
+    expect((await db.item.findUnique({ where: { id: bean.id } }))!.stock).toBe(before - 5);
+    const w = await db.stockMove.findFirst({ where: { itemId: bean.id, type: 'WRITE_OFF' }, orderBy: { id: 'desc' } });
+    expect(w!.note).toBe('هالك');
+  });
+
+  it('تقرير الفرق بيفصل الفقد المتوقع عن الفرق غير المفسَّر', async () => {
+    const h = app.getHttpServer();
+    // سماحية ٢٠٪ على البن في وصفة الكابتشينو
+    await request(h).put(`/items/${coffee.id}/recipe`).set(auth()).send({ parts: [{ componentId: bean.id, qtyPerUnit: 10, wastePct: 20 }] }).expect(200);
+    // بيع ٥ كوبايات من الترابيزة (بيخصم ٥٠ جرام بن)
+    const s = (await request(h).post(`/dining/tables/${table.id}/open`).set(auth()).send({})).body;
+    await request(h).post(`/dining/sessions/${s.id}/lines`).set(auth()).send({ lines: [{ itemId: coffee.id, qty: 5 }] }).expect(201);
+    await request(h).post(`/dining/sessions/${s.id}/send`).set(auth()).send({}).expect(201);
+    const from = new Date(Date.now() - 3600000).toISOString().slice(0, 10);
+    const to = new Date().toISOString().slice(0, 10);
+    const r1 = (await request(h).get(`/dining/variance?from=${from}&to=${to}`).set(auth())).body;
+    const beanRow = r1.rows.find((x: any) => x.itemId === bean.id);
+    expect(beanRow.allowanceQty).toBe(10); // ٥ كوبايات × ١٠ جرام × ٢٠٪
+    // جرد مُرحَّل بيقول ناقص ١٥ جرام عن المتوقع
+    const st = await db.stocktake.create({ data: { activityId: 1, number: 901, status: 'POSTED', createdBy: 1, postedBy: 1, postedAt: new Date(),
+      lines: { create: [{ itemId: bean.id, bookQty: beanRow.theoretical, countedQty: beanRow.theoretical - 15, postedQty: -15 }] } } });
+    const r2 = (await request(h).get(`/dining/variance?from=${from}&to=${to}`).set(auth())).body;
+    const row2 = r2.rows.find((x: any) => x.itemId === bean.id);
+    expect(row2.counted).toBe(beanRow.theoretical - 15);
+    expect(row2.shortage).toBe(15);
+    expect(row2.expectedLoss).toBe(10); // اللي بتغطيه السماحية
+    expect(row2.unexplained).toBe(5); // الباقي غير مفسَّر
+    expect(r2.stocktake.number).toBe(901);
+    await db.stocktake.delete({ where: { id: st.id } });
+    await request(h).post(`/dining/sessions/${s.id}/settle`).set(auth()).send({ cashPiasters: 17500 }).expect(201);
+  });
+
+  it('قفل الوردية بينبّه على الحسابات المفتوحة، وبعد التأكيد يقفل والحسابات تفضل مفتوحة', async () => {
+    const h = app.getHttpServer();
+    const s = (await request(h).post(`/dining/tables/${table.id}/open`).set(auth()).send({})).body;
+    await request(h).post(`/dining/sessions/${s.id}/lines`).set(auth()).send({ lines: [{ itemId: coffee.id, qty: 1 }] }).expect(201);
+    await request(h).post(`/dining/sessions/${s.id}/send`).set(auth()).send({}).expect(201);
+    const blocked = await request(h).post('/shift/close').set(auth()).send({ countedPiasters: 0 });
+    expect(blocked.status).toBe(409);
+    expect(blocked.body.code).toBe('OPEN_TABLES');
+    expect(blocked.body.openBills.count).toBe(1);
+    const open = (await request(h).get('/dining/open-bills').set(auth())).body;
+    expect(open.count).toBe(1); expect(open.totalPiasters).toBe(3500);
+    const closed = await request(h).post('/shift/close').set(auth()).send({ countedPiasters: 0, confirmOpenTables: true });
+    expect(closed.status).toBe(201);
+    expect((await db.tableSession.findUnique({ where: { id: s.id } }))!.status).toBe('OPEN');
+    // تنظيف: الحساب يتلغي عشان ما يلوّثش اختبارات تانية بتشترك في نفس القاعدة
+    await request(h).post(`/dining/sessions/${s.id}/cancel`).set(auth()).send({ reason: 'تنظيف الاختبار' }).expect(201);
+  });
 });

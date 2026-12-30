@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { HttpException, Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma.service';
 import { activityId as act } from '../common/activity-context';
 import { fail } from '../common/errors';
@@ -15,10 +15,18 @@ export class ShiftsService {
     return this.db.shift.create({ data: { activityId: act(),  userId, floatPiasters } });
   }
   openShifts() { return this.db.shift.findMany({ where: { closedAt: null }, include: { user: { select: { fullName: true } } }, orderBy: { id: 'asc' } }); }
-  async close(userId: number, countedPiasters: unknown, blind = false) {
+  async close(userId: number, countedPiasters: unknown, blind = false, confirmOpenTables = false) {
     const s = await this.current(userId);
     if (!s) fail('مفيش وردية مفتوحة.', 'افتح وردية الأول.');
-    return this.closeById(s!.id, countedPiasters, blind);
+    return this.closeById(s!.id, countedPiasters, blind, confirmOpenTables);
+  }
+
+  /** الحسابات المفتوحة على الترابيزات: بتفضل مفتوحة بعد قفل الوردية وتتحصّل في اللي بعدها. */
+  async openBills() {
+    const rows = await this.db.tableSession.findMany({ where: { status: 'OPEN' }, include: { table: true, rounds: { include: { lines: true } } } });
+    const bills = rows.map(s => ({ sessionId: s.id, tableNumber: s.table.number,
+      totalPiasters: s.rounds.flatMap(r => r.lines).filter(l => l.status !== 'CANCELLED').reduce((n, l) => n + l.unitPricePiasters * l.qty, 0) }));
+    return { count: bills.length, totalPiasters: bills.reduce((n, b) => n + b.totalPiasters, 0), tables: bills.map(b => b.tableNumber), bills };
   }
   /** Owner's choice (Settings): may the cashier see what should be in the drawer? Default yes. */
   async cashierSeesDrawer() {
@@ -52,9 +60,19 @@ export class ShiftsService {
   }
 
   /** Counting is blind for a cashier: the answer says match, short or over, without the day's takings. */
-  async closeById(shiftId: number, countedPiasters: unknown, blind = false) {
+  async closeById(shiftId: number, countedPiasters: unknown, blind = false, confirmOpenTables = false) {
     const s = await this.db.shift.findUnique({ where: { id: shiftId } });
     if (!s || s.closedAt) fail('الوردية دي مش مفتوحة.', 'اختار وردية مفتوحة.');
+    // تنبيه قبل القفل: الحسابات المفتوحة بتفضل مفتوحة وتتحصّل في الوردية الجديدة
+    const openBills = await this.openBills();
+    if (openBills.count && !confirmOpenTables) {
+      throw new HttpException({
+        message: `فيه ${openBills.count} ترابيزات عليها حسابات مفتوحة (${openBills.totalPiasters / 100}). ${'هتفضل مفتوحة وتتحصّل في الوردية الجديدة.'}`,
+        what: `فيه ${openBills.count} ترابيزات عليها حسابات مفتوحة بإجمالي ${openBills.totalPiasters / 100}.`,
+        fix: 'لو موافق، اقفل الوردية تاني مع تأكيد إن الحسابات تفضل مفتوحة.',
+        code: 'OPEN_TABLES', openBills,
+      }, 409);
+    }
     if (typeof countedPiasters !== 'number' || !Number.isInteger(countedPiasters) || countedPiasters < 0 || countedPiasters > 1_000_000_000_00)
       fail('الفلوس المعدودة غير صحيحة.', 'عدّ الدرج واكتب المبلغ بالأرقام (صفر أو أكبر). الوردية لسه مفتوحة.');
     const counted = countedPiasters as number;

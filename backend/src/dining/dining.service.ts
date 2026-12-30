@@ -284,7 +284,7 @@ export class DiningService {
   }
 
   /** حفظ وصفة الصنف كاملة (بتمسح القديمة وتكتب الجديدة في نفس المعاملة). */
-  async saveRecipe(itemId: number, parts: { componentId: number; qtyPerUnit: number }[]) {
+  async saveRecipe(itemId: number, parts: { componentId: number; qtyPerUnit: number; wastePct?: number }[]) {
     const item = await this.db.item.findFirst({ where: { id: itemId } });
     if (!item) fail('الصنف مش موجود.', 'اختار صنف من قائمة الأصناف.');
     if (item.kind === 'RAW') fail('المادة الخام مش بيتعملها وصفة.', 'الوصفة بتتعمل لصنف بيتباع.');
@@ -292,6 +292,8 @@ export class DiningService {
     for (const p of clean) {
       if (p.componentId === itemId) fail('الصنف مش ممكن يكون مكوّن لنفسه.', 'شيل السطر ده من الوصفة.');
       if (!Number.isInteger(p.qtyPerUnit) || p.qtyPerUnit <= 0) fail(`كمية المكوّن غير صحيحة في «${item.name}».`, 'اكتب كمية صحيحة أكبر من صفر (جرام للموزون، قطعة للقطعة).');
+      if (p.wastePct !== undefined && (!Number.isInteger(p.wastePct) || p.wastePct < 0 || p.wastePct > 100))
+        fail(`سماحية الهالك غير صحيحة في «${item.name}».`, 'اكتب نسبة من ٠ لـ١٠٠، أو سيبها صفر.');
     }
     const ids = [...new Set(clean.map(p => p.componentId))];
     const components = await this.db.item.findMany({ where: { id: { in: ids } }, select: { id: true, name: true, kind: true, active: true } });
@@ -302,7 +304,7 @@ export class DiningService {
     if (clean.length && !ids.length) fail('الوصفة فاضية.', 'ضيف مكوّن واحد على الأقل، أو امسح الوصفة كلها.');
     return this.db.$transaction(async tx => {
       await tx.recipeComponent.deleteMany({ where: { itemId } });
-      for (const p of clean) await tx.recipeComponent.create({ data: { activityId: act(), itemId, componentId: p.componentId, qtyPerUnit: p.qtyPerUnit } });
+      for (const p of clean) await tx.recipeComponent.create({ data: { activityId: act(), itemId, componentId: p.componentId, qtyPerUnit: p.qtyPerUnit, wastePct: p.wastePct ?? 0 } });
       return this.recipe(itemId);
     });
   }

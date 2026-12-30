@@ -33,7 +33,9 @@ export class SalesController {
     return this.sh.summary(s.id);
   }
   @Need('sell') @Post('shift/open') open(@Body() b: any, @Req() r: any) { return this.sh.open(r.user.sub, b.floatPiasters ?? 0); }
-  @Post('shift/close') close(@Body() b: any, @Req() r: any) { return this.sh.close(r.user.sub, b.countedPiasters, !r.user.perms.includes('shifts_all')); }
+  @Post('shift/close') close(@Body() b: any, @Req() r: any) { return this.sh.close(r.user.sub, b.countedPiasters, !r.user.perms.includes('shifts_all'), b?.confirmOpenTables === true); }
+  /** الحسابات المفتوحة على الترابيزات (بتفضل مفتوحة بعد قفل الوردية). */
+  @Need('sell') @Get('dining/open-bills') openBills() { return this.sh.openBills(); }
   /** إيداع / سحب من الدرج (مدير أو صاحب المحل) على وردية الشخص المفتوحة. */
   @Need('shifts_all') @Post('shift/drawer') drawerMove(@Body() b: any, @Req() r: any) { return this.sh.move(r.user.sub, b.kind, b.amountPiasters, b.reason); }
   @Need('shifts_all') @Get('shift/drawer') async drawerMoves(@Req() r: any) { const s = await this.sh.current(r.user.sub); return s ? this.sh.moves(s.id) : []; }

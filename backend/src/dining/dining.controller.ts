@@ -1,10 +1,13 @@
 import { Body, Controller, Delete, Get, Param, ParseIntPipe, Post, Put, Query, Req } from '@nestjs/common';
 import { DiningService } from './dining.service';
+import { VarianceService } from './variance.service';
+import { StockService } from '../stock/stock.service';
 import { Need, NeedAny } from '../auth/guard';
+import { fail } from '../common/errors';
 
 @Controller()
 export class DiningController {
-  constructor(private d: DiningService) {}
+  constructor(private d: DiningService, private v: VarianceService, private stock: StockService) {}
 
   // ---- الأقسام والترابيزات (مدير أو صاحب المحل) ----
   @NeedAny('settings', 'items_edit') @Get('dining/areas') areas() { return this.d.areas(); }
@@ -37,6 +40,24 @@ export class DiningController {
   /** التحصيل: بيقفل الحساب بفاتورة بيع عادية. */
   @Need('sell') @Post('dining/sessions/:id/settle') settle(@Param('id', ParseIntPipe) id: number, @Body() b: any, @Req() r: any) {
     return this.d.settle(r.user.sub, id, b ?? {});
+  }
+
+  /** فروق الجرد: الفقد المتوقع (سماحية الهالك) منفصل عن الفرق غير المفسَّر. */
+  @Need('reports') @Get('dining/variance') variance(@Query('from') from?: string, @Query('to') to?: string) {
+    const ok = (v?: string) => !v || /^\d{4}-\d{2}-\d{2}$/.test(v);
+    if (!ok(from) || !ok(to)) fail('التاريخ غير صحيح.', 'اختار التاريخ من التقويم (سنة-شهر-يوم).');
+    const f = from ? new Date(`${from}T00:00:00`) : new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+    const t = to ? new Date(new Date(`${to}T00:00:00`).getTime() + 86400000) : new Date();
+    return this.v.report(f, t);
+  }
+
+  /** هالك سريع في خطوتين: صنف + كمية (والسبب اختياري، افتراضي «هالك»). */
+  @Need('stock_writeoff') @Post('stock/waste') async waste(@Body() b: any, @Req() r: any) {
+    const itemId = Number(b?.itemId), qty = Number(b?.qty);
+    if (!Number.isInteger(itemId) || itemId <= 0) fail('اختار الصنف.', 'اختار المادة اللي اتلقت بايظة من القايمة.');
+    if (!Number.isInteger(qty) || qty <= 0) fail('الكمية غير صحيحة.', 'اكتب كمية صحيحة أكبر من صفر.');
+    await this.stock.writeOff(itemId, qty, (b?.reason ?? '').trim() || 'هالك', r.user.sub);
+    return { ok: true, itemId, qty };
   }
 
   // ---- الوصفات ----
