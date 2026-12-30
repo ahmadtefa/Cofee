@@ -52,6 +52,8 @@ export class KitchenService {
     const t = await this.db.kitchenTicket.findFirst({ where: { id: ticketId } });
     if (!t) fail('التذكرة مش موجودة.', 'حدّث الشاشة وجرّب تاني.');
     if (t.status === 'CANCELLED') fail('التذكرة دي اتلغت.', 'حدّث الشاشة.');
+    // التسليم بعد ما المطبخ/البار يعلّم «جاهز» — مش قبل كده
+    if (t.status !== 'READY') fail('الطلب لسه ما اتعلمش جاهز من المطبخ.', 'استنى لحد ما المحطة تضغط «جاهز»، وبعدها سلّم.');
     return this.db.kitchenTicket.update({ where: { id: ticketId }, data: { status: 'SERVED', servedAt: new Date(), servedById: userId } });
   }
 

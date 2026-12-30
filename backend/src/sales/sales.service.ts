@@ -278,6 +278,19 @@ export class SalesService {
    * Loyalty count for one phone: the retail value of its posted sales since its last reset, and a
    * notification when it crosses a tier. Wholesale lines never count, and nothing is ever discounted here.
    */
+  /**
+   * الأصناف اللي اتخصم مخزونها فعلاً لهذه الفاتورة. فاتورة الترابيزة بتتخصم وقت الإرسال للمطبخ،
+   * فلو مفيش حركة مربوطة بسطر الطلب يبقى مفيش خصم مرحّل، ومفيش رجوع مخزون.
+   */
+  private async deductedItems(tx: any, sale: { tableSessionId: number | null }, itemIds: number[]): Promise<Set<number>> {
+    if (!sale.tableSessionId) return new Set(itemIds);
+    const lines = await tx.orderLine.findMany({ where: { round: { sessionId: sale.tableSessionId }, itemId: { in: itemIds } }, select: { id: true, itemId: true } });
+    if (!lines.length) return new Set();
+    const moves = await tx.stockMove.findMany({ where: { refOrderLineId: { in: lines.map((l: any) => l.id) } }, select: { refOrderLineId: true } });
+    const moved = new Set(moves.map((m: any) => m.refOrderLineId));
+    return new Set(lines.filter((l: any) => moved.has(l.id)).map((l: any) => l.itemId));
+  }
+
   private async countLoyalty(tx: any, phone: string, saleId: number) {
     const tiers = await this.loyaltyTiers(tx);
     if (!tiers.length) return;
@@ -409,10 +422,18 @@ export class SalesService {
           activityId: act(), number: c[0].value, saleId: s!.id, userId, approvedById, shiftId: shift!.id, reason, method: method as any, damaged: !!input.damaged,
           refundTotalPiasters: total, creditOffsetPiasters: offset, refundCashPiasters: cash, refundCardPiasters: card, clientKey: key,
           lines: { create: rows.map(r => ({ saleLineId: r.line.id, itemId: r.line.itemId, qty: r.qty, amountPiasters: r.amount })) } }, include: { lines: true } });
+        // الرجوع للمخزون بشرط إن الخصم كان مرحّل فعلاً. لو مفيش خصم مرحّل: مفيش زيادة مخزون، والفرق يتسجل.
+        const deducted = await this.deductedItems(tx, s!, [...new Set(rows.map(r => r.line.itemId))]);
+        const notRestocked: string[] = [];
         if (!input.damaged)
-          for (const r of [...rows].sort((a, b) => a.line.itemId - b.line.itemId))
+          for (const r of [...rows].sort((a, b) => a.line.itemId - b.line.itemId)) {
+            if (!deducted.has(r.line.itemId)) { notRestocked.push(`${r.line.item.name} (${r.qty})`); continue; }
             // صنف معمول من وصفة: المواد الخام هي اللي بترجع للمخزن، مش الصنف المباع نفسه
             await restockSold(tx, this.stock, r.line.itemId, r.qty * r.line.unitFactor, r.line.unitCostPiasters / r.line.unitFactor, userId, `مرتجع فاتورة ${number}`, s!.id);
+          }
+        if (notRestocked.length)
+          await audit(tx, { userId, action: 'return_no_stock', ref: String(number),
+            detail: `مرتجع بدون رجوع مخزون (مفيش خصم مرحّل): ${notRestocked.join('، ')}`.slice(0, 200) });
         const allBack = s!.lines.every(l => (doneQty.get(l.id) ?? 0) + (rows.find(r => r.line.id === l.id)?.qty ?? 0) === l.qty);
         await tx.sale.update({ where: { id: s!.id }, data: { status: allBack ? 'RETURNED' : 'PARTIALLY_RETURNED', returnedAt: new Date() } });
         await audit(tx, { userId, action: 'return', ref: String(number), detail: `مرتجع رقم ${doc.number}: ${reason}`, amountPiasters: total });

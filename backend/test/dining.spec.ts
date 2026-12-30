@@ -14,7 +14,7 @@ describe('المطعم: ترابيزات وطلبات ومطبخ ووصفات و
   beforeAll(async () => {
     const m = await Test.createTestingModule({ imports: [AppModule] }).compile();
     app = m.createNestApplication(); await app.init(); db = app.get(PrismaService);
-    await db.$executeRawUnsafe('TRUNCATE "RecipeComponent","KitchenTicket","OrderLine","OrderRound","TableSession","DiningTable","DiningArea","StockMove","SaleLine","Sale","Shift","Item","Counter","Setting","User" RESTART IDENTITY CASCADE');
+    await db.$executeRawUnsafe('TRUNCATE "OrderComplaint","RecipeComponent","KitchenTicket","OrderLine","OrderRound","TableSession","DiningTable","DiningArea","StockMove","SaleLine","Sale","Shift","Item","Counter","Setting","User" RESTART IDENTITY CASCADE');
     await app.get(AuthService).onModuleInit();
     const h = app.getHttpServer();
     const l = await request(h).post('/auth/login').send({ username: 'admin', password: 'admin1234' });
@@ -309,6 +309,7 @@ describe('المطعم: ترابيزات وطلبات ومطبخ ووصفات و
     const st = (await request(h).get(`/menu/${tok}/status`)).body;
     expect(st.stages.registered).toBe(true); expect(st.expectedMinutes).toBeGreaterThan(0);
     const c = await request(h).post(`/menu/${tok}/complaint`).send({ reason: 'الطلب اتأخر' });
+
     expect(c.status).toBe(201); expect(c.body.tableNumber).toBe(1); expect(c.body.complaints).toBe(1);
     const again = await request(h).post(`/menu/${tok}/complaint`).send({});
     expect(again.status).toBe(400); expect(again.body.message).toContain('وصلت خلاص');
@@ -321,5 +322,46 @@ describe('المطعم: ترابيزات وطلبات ومطبخ ووصفات و
     expect(logged!.resolvedAt).toBeTruthy(); expect(logged!.reason).toBe('الطلب اتأخر');
     const s = await db.tableSession.findFirst({ where: { tableId: table.id, status: 'OPEN' } });
     await request(h).post(`/dining/sessions/${s!.id}/cancel`).set(auth()).send({}).expect(201);
+  });
+
+  it('التسليم ممنوع قبل «جاهز»، وفتح نفس الترابيزة من تاني بيقول على حساب مين', async () => {
+    const h = app.getHttpServer();
+    // الترابيزة تبدأ فاضية
+    for (const old of await db.tableSession.findMany({ where: { tableId: table.id, status: 'OPEN' } }))
+      await request(h).post(`/dining/sessions/${old.id}/cancel`).set(auth()).send({}).expect(201);
+    const s = (await request(h).post(`/dining/tables/${table.id}/open`).set(auth()).send({})).body;
+    const twice = await request(h).post(`/dining/tables/${table.id}/open`).set(auth()).send({});
+    expect(twice.status).toBe(400);
+    expect(twice.body.message).toContain(`مفتوحة على حساب رقم ${s.id}`);
+    await request(h).post(`/dining/sessions/${s.id}/lines`).set(auth()).send({ lines: [{ itemId: coffee.id, qty: 1 }] }).expect(201);
+    await request(h).post(`/dining/sessions/${s.id}/send`).set(auth()).send({}).expect(201);
+    const card = (await request(h).get('/kitchen/tickets?station=DRINKS').set(auth())).body.find((t: any) => t.sessionId === s.id);
+    const early = await request(h).post(`/kitchen/tickets/${card.id}/served`).set(auth()).send({});
+    expect(early.status).toBe(400); expect(early.body.message).toContain('جاهز');
+    await request(h).post(`/kitchen/tickets/${card.id}/ready`).set(auth()).expect(201);
+    await request(h).post(`/kitchen/tickets/${card.id}/served`).set(auth()).expect(201);
+    await request(h).post(`/dining/sessions/${s.id}/settle`).set(auth()).send({ cashPiasters: 3500 }).expect(201);
+  });
+
+  it('مرتجع فاتورة ترابيزة بيرجّع المواد، وكل إلغاء بيتسجل في سجل العمليات', async () => {
+    const h = app.getHttpServer();
+    const beans = (await db.item.findUnique({ where: { id: bean.id } }))!.stock;
+    for (const old of await db.tableSession.findMany({ where: { tableId: table.id, status: 'OPEN' } }))
+      await request(h).post(`/dining/sessions/${old.id}/cancel`).set(auth()).send({}).expect(201);
+    const s = (await request(h).post(`/dining/tables/${table.id}/open`).set(auth()).send({})).body;
+    const added = (await request(h).post(`/dining/sessions/${s.id}/lines`).set(auth()).send({ lines: [{ itemId: coffee.id, qty: 3 }] })).body;
+    await request(h).post(`/dining/sessions/${s.id}/send`).set(auth()).send({ roundId: added.roundId }).expect(201);
+    const line = (await db.orderLine.findMany({ where: { roundId: added.roundId } }))[0];
+    // إلغاء قبل الإرسال بيتسجل بردك في السجل
+    await request(h).post(`/dining/lines/${line.id}/cancel`).set(auth()).send({}).expect(201);
+    const logged = await db.auditLog.findFirst({ where: { action: 'order_cancel' }, orderBy: { id: 'desc' } });
+    expect(logged).toBeTruthy(); expect(logged!.ref).toBe(String(line.id));
+    // طلب تاني على نفس الحساب، والتحصيل، وبعدها مرتجع الفاتورة يرجّع المواد
+    const added2 = (await request(h).post(`/dining/sessions/${s.id}/lines`).set(auth()).send({ lines: [{ itemId: coffee.id, qty: 2 }] })).body;
+    await request(h).post(`/dining/sessions/${s.id}/send`).set(auth()).send({ roundId: added2.roundId }).expect(201);
+    const sale = (await request(h).post(`/dining/sessions/${s.id}/settle`).set(auth()).send({ cashPiasters: 7000 })).body.sale;
+    expect((await db.item.findUnique({ where: { id: bean.id } }))!.stock).toBe(beans - 20);
+    await request(h).post(`/sales/${sale.number}/return`).set(auth()).send({}).expect(201);
+    expect((await db.item.findUnique({ where: { id: bean.id } }))!.stock).toBe(beans);
   });
 });

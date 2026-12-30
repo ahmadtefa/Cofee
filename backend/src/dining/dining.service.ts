@@ -120,7 +120,13 @@ export class DiningService {
     return this.db.$transaction(async tx => {
       await tx.$queryRaw`SELECT id FROM "DiningTable" WHERE id = ${tableId} FOR UPDATE`;
       const open = await tx.tableSession.findFirst({ where: { tableId, status: 'OPEN' } });
-      if (open) fail(`ترابيزة ${table.number} عليها حساب مفتوح بالفعل.`, 'روح للحساب المفتوح وضيف عليه طلب، أو اقفله الأول.');
+      if (open) {
+        // قفل على مستوى الترابيزة: مفيش حسابين لنفس الترابيزة، والرسالة بتقول الحساب المفتوح لمين
+        const who = open.openedById ? await tx.user.findUnique({ where: { id: open.openedById }, select: { fullName: true } }) : null;
+        const at = open.openedAt.toISOString().slice(11, 16);
+        fail(`الترابيزة ${table.number} مفتوحة على حساب رقم ${open.id}${who ? ` لـ${who.fullName}` : ''} من ${at}.`,
+          'روح للحساب المفتوح ده وضيف عليه طلب، أو اقفله الأول — مش ينفع يفتح حساب تاني على نفس الترابيزة.');
+      }
       return tx.tableSession.create({ data: { activityId: act(), tableId, guests: guests ?? null, openedById: userId } });
     });
   }
@@ -223,6 +229,8 @@ export class DiningService {
       }
       if (line.status === 'SENT') await this.returnStock(tx, line, userId, `إلغاء طلب ترابيزة ${line.round.session.table.number}`);
       await tx.orderLine.update({ where: { id: line.id }, data: { status: 'CANCELLED', cancelledAt: new Date() } });
+      await audit(tx, { userId, action: 'order_cancel', ref: String(line.id),
+        detail: `إلغاء «${line.name}» (كمية ${line.qty}) ${line.status === 'SENT' ? 'بعد الإرسال' : 'قبل الإرسال'}${(opts.reason ?? '').trim() ? `: ${(opts.reason ?? '').trim()}` : ''}`.slice(0, 200) });
       if (ticket) {
         const left = await tx.orderLine.count({ where: { ticketId: ticket.id, status: 'SENT' } });
         if (left === 0) await tx.kitchenTicket.update({ where: { id: ticket.id }, data: { status: 'CANCELLED' } });
