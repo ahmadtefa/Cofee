@@ -32,3 +32,23 @@ export async function recipeCosts(tx: any, itemIds: number[]): Promise<Map<numbe
   for (const [itemId, parts] of grouped) out.set(itemId, costOfParts(parts));
   return out;
 }
+
+/**
+ * إرجاع صنف مباع للمخزن. الصنف المعمول من وصفة ملهوش رصيد: المواد الخام هي اللي بترجع،
+ * بالكمية اللي في الوصفة × الكمية المرتجعة (بالوحدة الأساسية).
+ */
+export async function restockSold(
+  tx: any, stock: { returnFromSale: (tx: any, itemId: number, qty: number, unitCostBase: number, userId: number, note: string, refSaleId: number) => Promise<void> },
+  itemId: number, qtyBase: number, unitCostBase: number, userId: number, note: string, refSaleId: number,
+) {
+  const parts = await recipeParts(tx, itemId);
+  if (!parts.length) return stock.returnFromSale(tx, itemId, qtyBase, unitCostBase, userId, note, refSaleId);
+  const ids = parts.map(p => p.componentId);
+  const rows = await tx.item.findMany({ where: { id: { in: ids } }, select: { id: true, costPiasters: true } });
+  for (const p of parts) {
+    const qty = p.qtyPerUnit * qtyBase;
+    if (!qty) continue;
+    const cost = rows.find((r: any) => r.id === p.componentId)?.costPiasters ?? 0;
+    await stock.returnFromSale(tx, p.componentId, qty, cost, userId, note, refSaleId);
+  }
+}

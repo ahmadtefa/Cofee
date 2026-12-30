@@ -33,7 +33,9 @@ export class DiningController {
   @Need('sell') @Post('dining/sessions/:id/send') send(@Param('id', ParseIntPipe) id: number, @Body() b: any, @Req() r: any) {
     return this.d.send(r.user.sub, id, b?.roundId ? Number(b.roundId) : undefined);
   }
-  @Need('sell') @Post('dining/lines/:id/cancel') cancelLine(@Param('id', ParseIntPipe) id: number, @Req() r: any) { return this.d.cancelLine(r.user.sub, id); }
+  @Need('sell') @Post('dining/lines/:id/cancel') cancelLine(@Param('id', ParseIntPipe) id: number, @Body() b: any, @Req() r: any) {
+    return this.d.cancelLine(r.user.sub, id, { reason: b?.reason, manager: r.user.perms.includes('void_inv') });
+  }
   @NeedAny('sell', 'void_inv') @Post('dining/sessions/:id/cancel') cancelSession(@Param('id', ParseIntPipe) id: number, @Body() b: any, @Req() r: any) {
     return this.d.cancelSession(r.user.sub, id, b?.reason);
   }

@@ -940,6 +940,7 @@ enum Station {
 
 enum TicketStatus {
   NEW
+  PREPARING
   READY
   SERVED
   CANCELLED
@@ -1069,6 +1070,7 @@ model KitchenTicket {
   station    Station
   status     TicketStatus @default(NEW)
   createdAt  DateTime     @default(now())
+  startedAt  DateTime? // أول ما المحطة فتحت التذكرة (قيد التحضير) — عشان الوقت المنقضي يتحسب صح
   readyAt    DateTime?
   readyById  Int?
   servedAt   DateTime?

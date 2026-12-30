@@ -6,6 +6,7 @@ import { StockService } from '../stock/stock.service';
 import { SalesService } from '../sales/sales.service';
 import { fail } from '../common/errors';
 import { recipeCosts, recipeParts } from './recipe';
+import { audit } from '../common/audit';
 
 export interface AddLine { itemId: number; qty: number; note?: string }
 
@@ -202,13 +203,19 @@ export class DiningService {
   }
 
   /** إلغاء سطر: مسموح طول ما المطبخ ما بدأش. المواد اللي اتخصمت بترجع للمخزن. */
-  async cancelLine(userId: number, lineId: number) {
+  async cancelLine(userId: number, lineId: number, opts: { reason?: string; manager?: boolean } = {}) {
     return this.db.$transaction(async tx => {
       const line = await tx.orderLine.findFirst({ where: { id: lineId }, include: { round: { include: { session: { include: { table: true } } } } } });
       if (!line) fail('السطر مش موجود.', 'حدّث شاشة الحساب وجرّب تاني.');
       if (line.status === 'CANCELLED') return { ok: true };
       const ticket = line.ticketId ? await tx.kitchenTicket.findUnique({ where: { id: line.ticketId } }) : null;
-      if (ticket && ticket.status !== 'NEW') fail('المطبخ بدأ الطلب ده فمش هينفع يتلغى.', 'سيبه للمطبخ، أو اعمله مرتجع بعد التحصيل.');
+      if (ticket && ticket.status !== 'NEW') {
+        // بعد بدء التحضير: المدير بس، وبسبب مكتوب، والمواد بترجع للمخزن
+        if (!opts.manager) fail('المطبخ بدأ الطلب ده فمش هينفع يتلغى من الكاشيير.', 'اطلب من المدير يلغيه بسبب مكتوب، أو اعمله مرتجع بعد التحصيل.', 403);
+        if (!(opts.reason ?? '').trim()) fail('إلغاء طلب بدأ تحضيره محتاج سبب.', 'اكتب سبب الإلغاء (مثال: العميل غيّر رأيه).');
+        await audit(tx, { userId, action: 'order_cancel_after_prep', ref: String(line.id),
+          detail: `إلغاء «${line.name}» (كمية ${line.qty}) بعد بدء التحضير: ${(opts.reason ?? '').trim()}`.slice(0, 200) });
+      }
       if (line.status === 'SENT') await this.returnStock(tx, line, userId, `إلغاء طلب ترابيزة ${line.round.session.table.number}`);
       await tx.orderLine.update({ where: { id: line.id }, data: { status: 'CANCELLED', cancelledAt: new Date() } });
       if (ticket) {

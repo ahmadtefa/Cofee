@@ -12,6 +12,8 @@ export class KitchenController {
     if (station && station !== 'KITCHEN' && station !== 'DRINKS') fail('المحطة غير معروفة.', 'اختار «مطبخ» أو «مشروبات».');
     return this.k.tickets(station as 'KITCHEN' | 'DRINKS' | undefined);
   }
+  /** المحطة فتحت التذكرة: «قيد التحضير» أوتوماتيك. */
+  @Need('sell') @Post('kitchen/tickets/:id/start') start(@Param('id', ParseIntPipe) id: number, @Req() r: any) { return this.k.start(r.user.sub, id); }
   @Need('sell') @Post('kitchen/tickets/:id/ready') ready(@Param('id', ParseIntPipe) id: number, @Req() r: any) { return this.k.ready(r.user.sub, id); }
   @Need('sell') @Post('kitchen/tickets/:id/served') served(@Param('id', ParseIntPipe) id: number, @Req() r: any) { return this.k.served(r.user.sub, id); }
   /** عدّاد الكاشيير: عدد الطلبات اللي في المطبخ وتفاصيلها. */

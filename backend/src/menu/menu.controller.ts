@@ -56,6 +56,16 @@ export class MenuController {
     const lines = (b?.lines ?? []).filter((l: any) => l && Number.isInteger(Number(l.itemId)) && Number(l.qty) > 0)
       .map((l: any) => ({ itemId: Number(l.itemId), qty: Number(l.qty), note: typeof l.note === 'string' ? l.note.slice(0, 200) : undefined }));
     if (!lines.length) fail('الطلب فاضي.', 'اختار صنف واحد على الأقل.');
+    // منع الطلب المكرر: نفس الأصناف بنفس الكميات من نفس الترابيزة خلال المدة المحددة في الإعدادات
+    const win = Number((await this.db.setting.findUnique({ where: { key: 'qrDupWindowSec' } }))?.value ?? 120);
+    const last = await this.db.orderRound.findFirst({
+      where: { session: { tableId: table.id, status: 'OPEN' }, source: 'QR', at: { gte: new Date(Date.now() - Math.max(1, win) * 1000) } },
+      orderBy: { id: 'desc' }, include: { lines: true },
+    });
+    if (last) {
+      const sig = (rows: { itemId: number; qty: number }[]) => rows.map(r => `${r.itemId}:${r.qty}`).sort().join(',');
+      if (sig(last.lines) === sig(lines)) fail('الطلب ده اتبعت حالًا.', 'استنى شوية قبل ما تبعته تاني، أو ضيف صنف مختلف.');
+    }
     let session = await this.db.tableSession.findFirst({ where: { tableId: table.id, status: 'OPEN' } });
     if (!session) session = await this.db.tableSession.create({ data: { activityId: act(), tableId: table.id, openedById: 0 } });
     const added = await this.dining.addLines(0, session.id, lines, 'QR');

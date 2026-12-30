@@ -13,7 +13,7 @@ import { businessDate, businessDayWindow } from '../kayan/kayan-map';
 import { KayanService } from '../kayan/kayan.service';
 import { schedule } from '../installments/installments.controller';
 import { PRICE_DEFAULTS, instalmentPrice, pctOf } from '../common/pricing';
-import { recipeCosts, recipeParts } from '../dining/recipe';
+import { recipeCosts, recipeParts, restockSold } from '../dining/recipe';
 
 /** خيارات داخلية لإنشاء فاتورة من غير واجهة: فاتورة ترابيزة مطعم. */
 export interface CreateOpts {
@@ -406,7 +406,8 @@ export class SalesService {
           lines: { create: rows.map(r => ({ saleLineId: r.line.id, itemId: r.line.itemId, qty: r.qty, amountPiasters: r.amount })) } }, include: { lines: true } });
         if (!input.damaged)
           for (const r of [...rows].sort((a, b) => a.line.itemId - b.line.itemId))
-            await this.stock.returnFromSale(tx, r.line.itemId, r.qty * r.line.unitFactor, r.line.unitCostPiasters / r.line.unitFactor, userId, `مرتجع فاتورة ${number}`, s!.id);
+            // صنف معمول من وصفة: المواد الخام هي اللي بترجع للمخزن، مش الصنف المباع نفسه
+            await restockSold(tx, this.stock, r.line.itemId, r.qty * r.line.unitFactor, r.line.unitCostPiasters / r.line.unitFactor, userId, `مرتجع فاتورة ${number}`, s!.id);
         const allBack = s!.lines.every(l => (doneQty.get(l.id) ?? 0) + (rows.find(r => r.line.id === l.id)?.qty ?? 0) === l.qty);
         await tx.sale.update({ where: { id: s!.id }, data: { status: allBack ? 'RETURNED' : 'PARTIALLY_RETURNED', returnedAt: new Date() } });
         await audit(tx, { userId, action: 'return', ref: String(number), detail: `مرتجع رقم ${doc.number}: ${reason}`, amountPiasters: total });
@@ -447,7 +448,7 @@ export class SalesService {
       if (s!.status === 'VOID') fail('الفاتورة دي ملغاة قبل كده.', 'مفيش حاجة تانية تتعمل.');
       if (s!.status !== 'POSTED') fail('الفاتورة دي ليها مرتجع، ومينفعش إلغاءها.', 'كمل بمرتجع عادي للباقي.');
       for (const l of [...s!.lines].sort((a, b) => a.itemId - b.itemId))
-        await this.stock.returnFromSale(tx, l.itemId, l.qty * l.unitFactor, l.unitCostPiasters / l.unitFactor, userId, `إلغاء فاتورة ${number}`, s!.id);
+        await restockSold(tx, this.stock, l.itemId, l.qty * l.unitFactor, l.unitCostPiasters / l.unitFactor, userId, `إلغاء فاتورة ${number}`, s!.id);
       const done = await tx.sale.update({ where: { id: s!.id }, data: {
         status: 'VOID', voidReason: r, voidedAt: new Date(), voidById: userId,
         creditPiasters: 0, returnedAt: new Date(), returnShiftId: shift!.id,
