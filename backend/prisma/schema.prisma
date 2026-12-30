@@ -59,6 +59,7 @@ model Activity {
   orderRounds         OrderRound[]
   orderLines          OrderLine[]
   kitchenTickets      KitchenTicket[]
+  orderComplaints     OrderComplaint[]
   recipes             RecipeComponent[]
   categorys           Category[]
   items               Item[]
@@ -1097,4 +1098,21 @@ model RecipeComponent {
 
   @@unique([activityId, itemId, componentId])
   @@unique([activityId, id])
+}
+
+/// شكوى العميل من تأخير طلبه: بتظهر للكاشيير فورًا بصوت، وبتتقفل بوقت الحل.
+model OrderComplaint {
+  id         Int      @id @default(autoincrement())
+  activityId Int
+  activity   Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  sessionId  Int
+  tableNumber Int
+  ticketId   Int?
+  reason     String?
+  at         DateTime @default(now())
+  resolvedAt DateTime?
+  resolvedBy Int?
+
+  @@unique([activityId, id])
+  @@index([activityId, resolvedAt])
 }

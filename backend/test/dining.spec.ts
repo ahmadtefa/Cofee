@@ -280,4 +280,46 @@ describe('المطعم: ترابيزات وطلبات ومطبخ ووصفات و
     expect(r.totalQty).toBe(3); expect(r.totalPiasters).toBe(6000);
     expect(r.items[0].name).toBe('تذكرة لعب');
   });
+
+  it('تحذير التأخير بيطلع على وقت تجهيز القسم، وبيروح لما يتعلم جاهز', async () => {
+    const h = app.getHttpServer();
+    await request(h).put('/settings').set(auth()).send({ prepMinutesDrinks: '10', prepMinutesKitchen: '15' }).expect(200);
+    const s = (await request(h).post(`/dining/tables/${table.id}/open`).set(auth()).send({})).body;
+    await request(h).post(`/dining/sessions/${s.id}/lines`).set(auth()).send({ lines: [{ itemId: coffee.id, qty: 1 }] }).expect(201);
+    await request(h).post(`/dining/sessions/${s.id}/send`).set(auth()).send({}).expect(201);
+    const card = (await request(h).get('/kitchen/tickets?station=DRINKS').set(auth())).body.find((t: any) => t.sessionId === s.id);
+    await request(h).post(`/kitchen/tickets/${card.id}/start`).set(auth()).expect(201);
+    // نرجّع وقت البداية ٢٥ دقيقة لورا: عدّى الـ١٠ دقايق بتاعة المشروبات
+    await db.kitchenTicket.update({ where: { id: card.id }, data: { startedAt: new Date(Date.now() - 25 * 60000) } });
+    const late = (await request(h).get('/kitchen/late').set(auth())).body;
+    const mine = late.tickets.find((t: any) => t.ticketId === card.id);
+    expect(mine).toBeTruthy(); expect(mine.limit).toBe(10); expect(mine.lateBy).toBe(15);
+    const counter = (await request(h).get('/kitchen/counter').set(auth())).body;
+    expect(counter.late).toBeGreaterThan(0);
+    await request(h).post(`/kitchen/tickets/${card.id}/ready`).set(auth()).expect(201);
+    const after = (await request(h).get('/kitchen/late').set(auth())).body;
+    expect(after.tickets.some((t: any) => t.ticketId === card.id)).toBe(false);
+    await request(h).post(`/dining/sessions/${s.id}/settle`).set(auth()).send({ cashPiasters: 3500 }).expect(201);
+  });
+
+  it('شكوى العميل بتوصل للكاشيير فورًا، واحدة كل دقيقتين، وبتتقفل بوقت الحل', async () => {
+    const h = app.getHttpServer();
+    const tok = (await db.diningTable.findUnique({ where: { id: table.id } }))!.token;
+    await request(h).post(`/menu/${tok}/order`).send({ lines: [{ itemId: coffee.id, qty: 1 }] }).expect(201);
+    const st = (await request(h).get(`/menu/${tok}/status`)).body;
+    expect(st.stages.registered).toBe(true); expect(st.expectedMinutes).toBeGreaterThan(0);
+    const c = await request(h).post(`/menu/${tok}/complaint`).send({ reason: 'الطلب اتأخر' });
+    expect(c.status).toBe(201); expect(c.body.tableNumber).toBe(1); expect(c.body.complaints).toBe(1);
+    const again = await request(h).post(`/menu/${tok}/complaint`).send({});
+    expect(again.status).toBe(400); expect(again.body.message).toContain('وصلت خلاص');
+    const list = (await request(h).get('/kitchen/complaints').set(auth())).body;
+    expect(list.some((x: any) => x.id === c.body.complaintId)).toBe(true);
+    await request(h).post(`/kitchen/complaints/${c.body.complaintId}/resolve`).set(auth()).expect(201);
+    const after = (await request(h).get('/kitchen/complaints').set(auth())).body;
+    expect(after.some((x: any) => x.id === c.body.complaintId)).toBe(false);
+    const logged = await db.orderComplaint.findUnique({ where: { id: c.body.complaintId } });
+    expect(logged!.resolvedAt).toBeTruthy(); expect(logged!.reason).toBe('الطلب اتأخر');
+    const s = await db.tableSession.findFirst({ where: { tableId: table.id, status: 'OPEN' } });
+    await request(h).post(`/dining/sessions/${s!.id}/cancel`).set(auth()).send({}).expect(201);
+  });
 });

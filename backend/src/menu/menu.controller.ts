@@ -49,6 +49,43 @@ export class MenuController {
     return { shopName: shop?.value ?? 'المطعم', tableNumber: table.number, area: table.area.name, sessionOpen: !!session, groups };
   }
 
+  /** حالة الطلب للعميل: اتسجل / بيتجهز / جاهز، والوقت المتوقع لكل قسم. */
+  @Public() @Get('menu/:token/status') async status(@Param('token') token: string) {
+    const table = await this.table(token);
+    const session = await this.db.tableSession.findFirst({ where: { tableId: table.id, status: 'OPEN' }, orderBy: { id: 'desc' } });
+    if (!session) return { tableNumber: table.number, sessionOpen: false, stages: null };
+    const tickets = await this.db.kitchenTicket.findMany({ where: { sessionId: session.id, status: { not: 'CANCELLED' } } });
+    const setting = async (k: string, d: number) => { const v = Number((await this.db.setting.findUnique({ where: { key: k } }))?.value ?? d); return Number.isFinite(v) && v > 0 ? v : d; };
+    const limits = { KITCHEN: await setting('prepMinutesKitchen', 15), DRINKS: await setting('prepMinutesDrinks', 10) };
+    const now = Date.now();
+    const elapsed = (d: Date) => Math.max(0, Math.round((now - d.getTime()) / 60000));
+    const lines = tickets.map(t => ({ station: t.station, status: t.status,
+      minutes: elapsed(t.readyAt ?? t.startedAt ?? t.createdAt), expected: limits[t.station as 'KITCHEN' | 'DRINKS'] ?? limits.KITCHEN }));
+    const expectedMinutes = lines.length ? Math.max(...lines.map(l => l.expected)) : 0;
+    const done = lines.length > 0 && lines.every(l => l.status === 'READY' || l.status === 'SERVED');
+    return {
+      tableNumber: table.number, sessionOpen: true,
+      stages: { registered: lines.length > 0, preparing: lines.some(l => l.status === 'PREPARING' || l.status === 'READY' || l.status === 'SERVED'),
+        ready: done, served: lines.length > 0 && lines.every(l => l.status === 'SERVED') },
+      expectedMinutes, waitedMinutes: lines.length ? Math.max(...lines.map(l => l.minutes)) : 0, lines,
+    };
+  }
+
+  /** شكوى العميل: زرار «طلبي اتأخر» — بتظهر للكاشيير فورًا، واحدة كل دقيقتين. */
+  @Public() @Post('menu/:token/complaint') async complaint(@Param('token') token: string, @Body() b: any) {
+    const table = await this.table(token);
+    this.guardRate(`${token}:complaint`);
+    const session = await this.db.tableSession.findFirst({ where: { tableId: table.id, status: 'OPEN' } });
+    if (!session) fail('مفيش طلب مفتوح على الترابيزة.', 'لو الطلب خلص، نادي الكاشيير.');
+    const recent = await this.db.orderComplaint.findFirst({ where: { sessionId: session.id, at: { gte: new Date(Date.now() - 120000) } } });
+    if (recent) fail('الشكوى وصلت خلاص.', 'استنى دقيقتين قبل ما تبعت تاني، أو نادي الكاشيير.');
+    const ticket = await this.db.kitchenTicket.findFirst({ where: { sessionId: session.id, status: { in: ['NEW', 'PREPARING', 'READY'] } }, orderBy: { id: 'desc' } });
+    const c = await this.db.orderComplaint.create({ data: { activityId: act(), sessionId: session.id, tableNumber: table.number,
+      ticketId: ticket?.id ?? null, reason: typeof b?.reason === 'string' ? b.reason.slice(0, 200) : null } });
+    const minutes = ticket ? Math.max(0, Math.round((Date.now() - (ticket.startedAt ?? ticket.createdAt).getTime()) / 60000)) : null;
+    return { ok: true, complaintId: c.id, tableNumber: table.number, minutes, complaints: await this.db.orderComplaint.count({ where: { sessionId: session.id } }) };
+  }
+
   /** طلب العميل: بيتضاف على فاتورة الترابيزة (أو بيفتح واحدة) وبيتبعت للمطبخ على طول. */
   @Public() @Post('menu/:token/order') async order(@Param('token') token: string, @Body() b: any) {
     const table = await this.table(token);

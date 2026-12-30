@@ -66,7 +66,10 @@ export class KitchenService {
     const mins = (d: Date) => Math.max(0, Math.round((now - d.getTime()) / 60000));
     const waiting = rows.filter(r => r.status === 'NEW' || r.status === 'PREPARING');
     const ready = rows.filter(r => r.status === 'READY');
+    const late = await this.late();
+    const complaints = await this.complaints();
     return {
+      late: late.count, lateTickets: late.tickets, complaints: complaints.length, complaintList: complaints,
       total: rows.length,
       kitchen: waiting.filter(r => r.station === 'KITCHEN').length,
       drinks: waiting.filter(r => r.station === 'DRINKS').length,
@@ -75,6 +78,45 @@ export class KitchenService {
       readyList: ready.map(r => ({ ticketId: r.id, tableNumber: r.session.table.number, sessionId: r.session.id, minutes: mins(r.readyAt ?? r.createdAt) })),
       waitingList: waiting.map(r => ({ ticketId: r.id, tableNumber: r.session.table.number, sessionId: r.session.id, station: r.station, status: r.status, minutes: mins(r.startedAt ?? r.createdAt) })),
     };
+  }
+
+  /** وقت التجهيز المسموح لكل محطة (دقايق) من الإعدادات. */
+  private async prepMinutes(station: 'KITCHEN' | 'DRINKS') {
+    const key = station === 'KITCHEN' ? 'prepMinutesKitchen' : 'prepMinutesDrinks';
+    const fallback = station === 'KITCHEN' ? 15 : 10;
+    const v = Number((await this.db.setting.findUnique({ where: { key } }))?.value ?? fallback);
+    return Number.isFinite(v) && v > 0 ? v : fallback;
+  }
+
+  /** تحذير التأخير: طلبات عدّت وقت التجهيز المسموح لقسمها ولسه ما اتعلمتش جاهزة. */
+  async late() {
+    const rows = await this.db.kitchenTicket.findMany({
+      where: { activityId: act(), status: { in: ['NEW', 'PREPARING'] } },
+      include: { session: { include: { table: true } } }, orderBy: { id: 'asc' },
+    });
+    const limits = { KITCHEN: await this.prepMinutes('KITCHEN'), DRINKS: await this.prepMinutes('DRINKS') };
+    const now = Date.now();
+    const tickets = rows.map(t => {
+      const minutes = Math.max(0, Math.round((now - (t.startedAt ?? t.createdAt).getTime()) / 60000));
+      const limit = limits[t.station as 'KITCHEN' | 'DRINKS'] ?? limits.KITCHEN;
+      return { ticketId: t.id, station: t.station, tableNumber: t.session.table.number, sessionId: t.sessionId, minutes, limit, lateBy: minutes - limit };
+    }).filter(t => t.lateBy > 0);
+    return { count: tickets.length, limits, tickets };
+  }
+
+  /** شكاوى العملاء اللي لسه ما اتحلّتش (الكاشيير بيشوفها بصوت). */
+  async complaints() {
+    const rows = await this.db.orderComplaint.findMany({ where: { activityId: act(), resolvedAt: null }, orderBy: { at: 'asc' } });
+    const now = Date.now();
+    return rows.map(c => ({ id: c.id, tableNumber: c.tableNumber, sessionId: c.sessionId, ticketId: c.ticketId,
+      at: c.at, minutes: Math.max(0, Math.round((now - c.at.getTime()) / 60000)), reason: c.reason }));
+  }
+
+  async resolveComplaint(userId: number, id: number) {
+    const c = await this.db.orderComplaint.findFirst({ where: { id } });
+    if (!c) fail('الشكوى مش موجودة.', 'حدّث الشاشة وجرّب تاني.');
+    if (c.resolvedAt) return { ok: true };
+    return this.db.orderComplaint.update({ where: { id }, data: { resolvedAt: new Date(), resolvedBy: userId } });
   }
 
   /** إشعارات الكاشيير: التذاكر اللي بقت جاهزة بعد الوقت اللي الشاشة شافته آخر مرة. */

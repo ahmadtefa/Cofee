@@ -18,6 +18,11 @@ export class KitchenController {
   @Need('sell') @Post('kitchen/tickets/:id/served') served(@Param('id', ParseIntPipe) id: number, @Req() r: any) { return this.k.served(r.user.sub, id); }
   /** عدّاد الكاشيير: عدد الطلبات اللي في المطبخ وتفاصيلها. */
   @Need('sell') @Get('kitchen/counter') counter() { return this.k.counter(); }
+  /** تحذير التأخير: طلبات عدّت وقت التجهيز المسموح لقسمها. */
+  @Need('sell') @Get('kitchen/late') late() { return this.k.late(); }
+  /** شكاوى العملاء اللي لسه ما اتحلّتش. */
+  @Need('sell') @Get('kitchen/complaints') complaints() { return this.k.complaints(); }
+  @Need('sell') @Post('kitchen/complaints/:id/resolve') resolve(@Param('id', ParseIntPipe) id: number, @Req() r: any) { return this.k.resolveComplaint(r.user.sub, id); }
   @Need('sell') @Get('kitchen/ready') readySince(@Query('since') since?: string) {
     const d = since ? new Date(since) : new Date(Date.now() - 120000);
     if (Number.isNaN(d.getTime())) fail('وقت غير صحيح.', 'الشاشة بتبعت وقت آخر تحديث تلقائيًا؛ حدّث الصفحة.');
