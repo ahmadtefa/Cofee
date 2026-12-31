@@ -129,7 +129,8 @@ void licenseTests() {
   testWidgets('first run finds the local server on 3203 when 3200-3202 were busy', (t) async {
     SharedPreferences.setMockInitialValues({});
     final client = MockClient((req) async {
-      if (req.url.port == 3203 && req.url.path == '/ping') return http.Response('{"app":"almarwa"}', 200);
+      // السيرفر بيعرّف نفسه بـ«almrest» (ping.controller) — الاختبار كان مكتوب على الاسم القديم
+      if (req.url.port == 3203 && req.url.path == '/ping') return http.Response('{"app":"almrest"}', 200);
       if (req.url.path == '/ping') return http.Response('{"app":"other"}', 200); // another program answering
       return http.Response('[]', 200);
     });

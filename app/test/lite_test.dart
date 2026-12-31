@@ -128,7 +128,16 @@ void main() {
     await t.enterText(find.byKey(const Key('pass')), 'x');
     await t.tap(find.byKey(const Key('loginBtn')));
     await t.pumpAndSettle();
-    for (final n in ['البيع', 'الأصناف', 'المخزون', 'الوردية', 'التقارير', 'سجل العمليات', 'المستخدمون', 'الإعدادات']) { expect(find.byKey(Key('nav-$n')), findsOneWidget); }
+    // القايمة بقت أطول (الترابيزات والمطبخ والبار)، والقائمة الجانبية lazy: بنوصل للبند بالتمرير
+    // قبل ما نتأكد إنه موجود — البند اللي تحت الشاشة مش بيتبني أصلًا.
+    final rail = find.descendant(of: find.byKey(const Key('sideRail')), matching: find.byType(Scrollable));
+    for (final n in ['البيع', 'الأصناف', 'المخزون', 'الوردية', 'التقارير', 'سجل العمليات', 'المستخدمون', 'الإعدادات']) {
+      final f = find.byKey(Key('nav-$n'));
+      if (f.evaluate().isEmpty && rail.evaluate().isNotEmpty) {
+        await t.scrollUntilVisible(f, 80, scrollable: rail.first);
+      }
+      expect(f, findsOneWidget);
+    }
     expect(find.byKey(const Key('nav-المرتجعات')), findsNothing);
     await t.tap(find.byKey(const Key('fontPlus')));
     await t.pump();
