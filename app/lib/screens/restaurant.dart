@@ -8,6 +8,7 @@ import '../theme.dart';
 /// الضغط على ترابيزة بيفتح فاتورتها. الألوان: أبيض فاضي، نبيتي مشغول، أخضر جاهز، برتقالي متأخر.
 class TablesScreen extends StatefulWidget {
   const TablesScreen({super.key, required this.api});
+  static const double minPageWidth = 420;
   final Api api;
   @override
   State<TablesScreen> createState() => _TablesScreenState();
@@ -126,6 +127,7 @@ class _TablesScreenState extends State<TablesScreen> {
 
 /// فاتورة الترابيزة: السطور، إضافة طلب، إرسال للمطبخ، والتحصيل.
 class TableBillScreen extends StatefulWidget {
+  static const double minPageWidth = 420;
   const TableBillScreen({super.key, required this.api, required this.tableId, this.sessionId});
   final Api api;
   final int tableId;
@@ -297,9 +299,48 @@ class _ItemPickerState extends State<_ItemPicker> {
   }
 }
 
+/// شريط العدّادات فوق شاشة المطبخ/البار: المطبخ، البار، جاهز، متأخر، شكاوى، وأقدم طلب.
+class _CounterStrip extends StatelessWidget {
+  const _CounterStrip({required this.counter, required this.station});
+  final Map<String, dynamic> counter;
+  final String station;
+
+  @override
+  Widget build(BuildContext context) {
+    int n(String k) => (counter[k] as num? ?? 0).toInt();
+    final cells = <(String, int, Color)>[
+      ('المطبخ', n('kitchen'), Brand.navy),
+      ('البار', n('drinks'), Brand.navy),
+      ('جاهز', n('ready'), Brand.ok),
+      ('متأخر', n('late'), Brand.danger),
+      ('شكاوى', n('complaints'), Brand.warn),
+    ];
+    return Row(children: [
+      for (final c in cells) ...[
+        Expanded(child: Container(
+          margin: const EdgeInsets.only(left: 8),
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12), border: Border.all(color: c.$3, width: 2)),
+          child: Row(children: [
+            Text('${c.$2}', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: c.$3)),
+            const SizedBox(width: 8),
+            Expanded(child: Text(c.$1, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Brand.textSecondary))),
+          ]),
+        )),
+      ],
+      Container(
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+        decoration: BoxDecoration(color: const Color(0xFFF4F6FA), borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFFD5DAE3))),
+        child: Text('أقدم طلب منذ ${n('oldestMinutes')} دقيقة', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Brand.navy)),
+      ),
+    ]);
+  }
+}
+
 /// شاشة المطبخ أو البار: تذاكر بالأصناف والوقت المنقضي، وزرار واحد «جاهز».
 class KitchenScreen extends StatefulWidget {
   const KitchenScreen({super.key, required this.api, required this.station});
+  static const double minPageWidth = 420;
   final Api api;
   final String station; // KITCHEN أو DRINKS
   @override
@@ -308,6 +349,7 @@ class KitchenScreen extends StatefulWidget {
 
 class _KitchenScreenState extends State<KitchenScreen> {
   List<dynamic> tickets = [];
+  Map<String, dynamic> counter = const {};
   bool loading = true;
   String? error;
   Timer? _timer;
@@ -326,7 +368,9 @@ class _KitchenScreenState extends State<KitchenScreen> {
     if (!quiet) setState(() { loading = true; error = null; });
     try {
       final rows = await widget.api.get('/kitchen/tickets?station=${widget.station}') as List<dynamic>;
-      if (mounted) setState(() { tickets = rows; loading = false; });
+      Map<String, dynamic> c = const {};
+      try { c = await widget.api.get('/kitchen/counter') as Map<String, dynamic>; } catch (_) { /* الشريط مش أساسي: التذاكر تفضل شغالة */ }
+      if (mounted) setState(() { tickets = rows; counter = c; loading = false; });
     } on ApiError catch (e) {
       if (mounted) setState(() { loading = false; error = e.message; });
     }
@@ -356,6 +400,8 @@ class _KitchenScreenState extends State<KitchenScreen> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         if (loading) const LinearProgressIndicator(minHeight: 3),
         if (error != null) Padding(padding: const EdgeInsets.only(bottom: 12), child: _ErrorLine(text: error!)),
+        _CounterStrip(counter: counter, station: widget.station),
+        const SizedBox(height: 12),
         Expanded(child: LayoutBuilder(builder: (context, box) {
           final cols = (box.maxWidth / 320).floor().clamp(1, 4);
           return GridView.builder(
@@ -378,7 +424,7 @@ class _KitchenScreenState extends State<KitchenScreen> {
                   Row(children: [
                     Text('ترابيزة ${t['tableNumber']}', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: Brand.navy)),
                     const Spacer(),
-                    Text('$mins د${late ? ' — متأخر' : ''}', style: TextStyle(fontWeight: FontWeight.w700, color: late ? Brand.danger : Brand.textSecondary)),
+                    Text('منذ $mins دقيقة${late ? ' — متأخر' : ''}', style: TextStyle(fontWeight: FontWeight.w700, color: late ? Brand.danger : Brand.textSecondary)),
                   ]),
                   Text('${t['area']} · ${t['status'] == 'NEW' ? 'جديد' : (t['status'] == 'PREPARING' ? 'قيد التحضير' : 'جاهز')}', style: const TextStyle(fontSize: 12, color: Brand.textSecondary)),
                   const SizedBox(height: 6),

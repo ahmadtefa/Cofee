@@ -39,6 +39,9 @@ import 'ui.dart';
 double pageMinWidth(Widget page) {
   if (page is PartiesScreen) return PartiesScreen.minPageWidth;
   if (page is InvoicesScreen) return InvoicesScreen.minPageWidth;
+  if (page is TablesScreen) return TablesScreen.minPageWidth;
+  if (page is TableBillScreen) return TableBillScreen.minPageWidth;
+  if (page is KitchenScreen) return KitchenScreen.minPageWidth;
   return 900;
 }
 
