@@ -50,14 +50,19 @@ Future<void> _seedRestaurant() async {
   }
   try { await api.post('/shift/open', {'floatPiasters': 0}); } catch (_) { /* وردية مفتوحة بالفعل */ }
   // أصناف للطلب
-  final items = await api.get('/items') as List<dynamic>;
+  // /items بيرجّع قايمة مباشرة، وبنقبل الشكل المغلف كمان لو اتغير
+  final itemsRaw = await api.get('/items');
+  final items = itemsRaw is List ? itemsRaw : ((itemsRaw as Map)['items'] as List);
   final sellable = items.where((i) => (i as Map)['kind'] != 'RAW' && ((i)['pricePiasters'] as num) > 0).toList();
+  if (sellable.isEmpty) throw StateError('مفيش أصناف بيع بعد تحميل القائمة');
   int idOf(String part) {
     final hit = sellable.firstWhere((i) => '${(i as Map)['name']}'.contains(part), orElse: () => sellable.first);
     return ((hit as Map)['id'] as num).toInt();
   }
-  final tables = (await api.get('/dining/tables') as List<dynamic>)
+  final tablesRaw = await api.get('/dining/tables');
+  final tables = (tablesRaw as List<dynamic>)
       .expand((a) => ((a as Map)['tables'] as List).cast<Map<String, dynamic>>()).toList();
+  if (tables.length < 6) throw StateError('الترابيزات مش كفاية للتصوير: ${tables.length}');
   Future<int> openTable(Map<String, dynamic> t) async {
     final s = await api.post('/dining/tables/${t['id']}/open', {}) as Map<String, dynamic>;
     return (s['id'] as num).toInt();
