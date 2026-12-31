@@ -99,10 +99,24 @@ Future<Uint8List> buildReceiptPdf(ReceiptData r) async {
 
 /// سطر في فاتورة الترابيزة (قبل التحصيل): الصنف والكمية وسعره والإجمالي.
 class BillLine {
-  BillLine(this.name, this.qty, this.unitPrice, this.total, {this.note = '', this.sent = true});
-  final String name, note;
+  BillLine(this.name, this.qty, this.unitPrice, this.total, {this.options = '', this.note = '', this.sent = true});
+  final String name;
+  /// الخيارات المختارة (سكر/حجم/حليب) — بتظهر مرة واحدة بعد اسم الصنف، مش في سطر تاني.
+  final String options;
+  /// ملاحظة العميل أو الكاشيير على السطر نفسه («من غير بصل»).
+  final String note;
   final int qty, unitPrice, total;
   final bool sent;
+}
+
+/// اسم السطر زي ما بيتطبع: الصنف وخياراته مرة واحدة. لو الخيارات أصلًا جوه الاسم
+/// (زي «كابتشينو (وسط)») مش بنكرّرها تاني.
+String billLineTitle(BillLine l) {
+  final opts = l.options.trim();
+  final name = l.name.trim();
+  if (opts.isEmpty) return name;
+  if (name.contains('($opts)') || name.contains('（$opts）') || name.endsWith('— $opts') || name.endsWith('- $opts')) return name;
+  return '$name — $opts';
 }
 
 /// فاتورة الترابيزة: الورقة اللي بتتطبع للعميل قبل ما يدفع — بتوري الأصناف والإجمالي،
@@ -134,8 +148,9 @@ Future<Uint8List> buildTableBillPdf({
       _row('التاريخ', '${when.year}-${_two(when.month)}-${_two(when.day)} ${_two(when.hour)}:${_two(when.minute)}'),
       pw.Divider(),
       for (final l in lines) ...[
-        pw.Text(l.name, textDirection: pw.TextDirection.rtl),
-        if (l.note.isNotEmpty) pw.Text(l.note, textDirection: pw.TextDirection.rtl, style: pw.TextStyle(fontSize: fs - 2, color: PdfColors.grey700)),
+        pw.Text(billLineTitle(l), textDirection: pw.TextDirection.rtl),
+        if (l.note.trim().isNotEmpty)
+          pw.Text('ملاحظة: ${l.note.trim()}', textDirection: pw.TextDirection.rtl, style: pw.TextStyle(fontSize: fs - 2, color: PdfColors.grey700)),
         _row('${l.qty} × ${fmtMoney(l.unitPrice)}', fmtMoney(l.total), aLtr: true),
         // علامة «لسه ما اتبعتش» في سطر لوحدها بالعربي: حشرها جوه سطر الأرقام بيلخبط شكل الحروف
         if (!l.sent) pw.Text('لسه ما اتبعتش للمطبخ', textDirection: pw.TextDirection.rtl, style: pw.TextStyle(fontSize: fs - 2, color: PdfColors.orange800)),

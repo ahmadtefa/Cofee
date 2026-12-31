@@ -196,7 +196,7 @@ class _TableBillScreenState extends State<TableBillScreen> {
         final qty = (m['qty'] as num? ?? 0).toInt();
         final price = (m['unitPricePiasters'] as num? ?? 0).toInt();
         return BillLine('${m['name']}', qty, price, price * qty,
-            note: '${m['optionsText'] ?? ''}', sent: m['status'] != 'DRAFT');
+            options: '${m['optionsText'] ?? ''}', note: '${m['note'] ?? ''}', sent: m['status'] != 'DRAFT');
       }).toList();
       await printTableBill(shop: shop.name.isEmpty ? 'المطعم' : shop.name,
         tableNumber: (b['tableNumber'] as num? ?? 0).toInt(), area: '${b['area'] ?? ''}',

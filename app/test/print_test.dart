@@ -17,11 +17,24 @@ void main() {
     File('/tmp/labels.pdf').writeAsBytesSync(l);
   });
 
+  test('الخيار بيظهر مرة واحدة في فاتورة الترابيزة (خيارين، خيار جوه الاسم، بدون خيارات، وملاحظة)', () {
+    // صنف بخيارين (سكر + حجم): الاتنين في سطر واحد بعد الاسم
+    expect(billLineTitle(BillLine('شاي', 1, 1500, 1500, options: 'سكر زيادة، وسط')), 'شاي — سكر زيادة، وسط');
+    // خيار جوه الاسم أصلًا: مش بيتكرر
+    expect(billLineTitle(BillLine('كابتشينو (وسط)', 1, 3500, 3500, options: 'وسط')), 'كابتشينو (وسط)');
+    // صنف من غير خيارات: الاسم زي ما هو
+    expect(billLineTitle(BillLine('مياه', 1, 500, 500)), 'مياه');
+    // ملاحظة لوحدها مش بتتحوّل لخيار
+    expect(billLineTitle(BillLine('برجر', 1, 8000, 8000, note: 'من غير بصل')), 'برجر');
+  });
+
   test('فاتورة الترابيزة بتتبني على الرول وعلى A4', () async {
     final bill = await buildTableBillPdf(shop: 'المروه للمطاعم والكافيهات', tableNumber: 2, area: 'الصالة',
-      lines: [BillLine('بيتزا باللحمة المفرومة (وسط)', 1, 15000, 15000, note: 'وسط'),
-              BillLine('ساندوتش برجر فراخ', 2, 8000, 16000, sent: false)],
-      totalPiasters: 31000, footer: 'شكراً لزيارتكم');
+      lines: [BillLine('شاي', 1, 1500, 1500, options: 'سكر زيادة، وسط'),
+              BillLine('كابتشينو (وسط)', 2, 3500, 7000, options: 'وسط'),
+              BillLine('مياه', 1, 500, 500),
+              BillLine('برجر فراخ', 2, 8000, 16000, note: 'من غير بصل', sent: false)],
+      totalPiasters: 25000, footer: 'شكراً لزيارتكم');
     expect(String.fromCharCodes(bill.take(4)), '%PDF');
     File('/tmp/table-bill.pdf').writeAsBytesSync(bill);
     final a4 = await buildTableBillPdf(shop: 'المروه للمطاعم والكافيهات', tableNumber: 5, area: 'التراس',
