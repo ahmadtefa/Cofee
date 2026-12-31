@@ -60,7 +60,7 @@ Source: "{#VCRuntimeDir}\msvcp140_2.dll"; DestDir: "{app}\server\backend\node_mo
 Source: "{#VCRuntimeDir}\msvcp140_atomic_wait.dll"; DestDir: "{app}\server\backend\node_modules\@embedded-postgres\windows-x64\native\bin"; Flags: ignoreversion skipifsourcedoesntexist; Tasks: server
 Source: "{#VCRuntimeDir}\msvcp140_codecvt_ids.dll"; DestDir: "{app}\server\backend\node_modules\@embedded-postgres\windows-x64\native\bin"; Flags: ignoreversion skipifsourcedoesntexist; Tasks: server
 ; used from [Code] before the old server is stopped (never installed from here; the copy under server\ is the installed one)
-Source: "server\stop-almarwa.ps1"; Flags: dontcopy
+Source: "server\stop-almrest.ps1"; Flags: dontcopy
 ; أمر إعادة تعيين كلمة مرور المالك في فولدر التثبيت (محلي بس، بيسأل عن كلمة المرور وهي مستخبية)
 Source: "server\reset-owner.cmd"; DestDir: "{app}"; Flags: ignoreversion; Tasks: server
 [Icons]
@@ -68,7 +68,7 @@ Name: "{group}\{#AppName}"; Filename: "{app}\almarwa_lite.exe"; IconFilename: "{
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\almarwa_lite.exe"; IconFilename: "{app}\app_icon.ico"
 Name: "{commonstartup}\Almarwa Server"; Filename: "wscript.exe"; Parameters: """{app}\server\start-server.vbs"""; Tasks: server
 ; الأيقونة تحت الساعة: نفس أمر إعادة التعيين من غير ما تفتح البرنامج
-Name: "{commonstartup}\Almarwa Server Tray"; Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File ""{app}\server\almarwa-tray.ps1"""; Tasks: server
+Name: "{commonstartup}\Almarwa Server Tray"; Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File ""{app}\server\almrest-tray.ps1"""; Tasks: server
 [Run]
 Filename: "{sys}\ie4uinit.exe"; Parameters: "-show"; Flags: runhidden skipifdoesntexist; StatusMsg: "تحديث أيقونات ويندوز..."
 Filename: "netsh"; Parameters: "advfirewall firewall add rule name=""Almarwa Restaurants"" dir=in action=allow protocol=TCP localport=3200-3209 profile=private"; Flags: runhidden; Tasks: server
@@ -78,7 +78,7 @@ Filename: "{app}\almarwa_lite.exe"; Description: "تشغيل البرنامج"; 
 ; The uninstall removes the program completely. Same order as an upgrade: the firewall rule, then the app's own
 ; server (its database first), so nothing is left running and no file is held when Windows starts deleting.
 Filename: "netsh"; Parameters: "advfirewall firewall delete rule name=""Almarwa Restaurants"""; Flags: runhidden; RunOnceId: "delfw"
-Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\server\stop-almarwa.ps1"" ""{app}"" ""{commonappdata}\AlmarwaRestaurants"""; Flags: runhidden; RunOnceId: "stopsrv"
+Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\server\stop-almrest.ps1"" ""{app}"" ""{commonappdata}\AlmarwaRestaurants"""; Flags: runhidden; RunOnceId: "stopsrv"
 Filename: "taskkill"; Parameters: "/F /T /IM almrest-node.exe"; Flags: runhidden; RunOnceId: "stopnode"
 
 [UninstallDelete]
@@ -122,7 +122,7 @@ end;
 // An upgrade must not fail because the old Almarwa server still holds its files. The app's private PostgreSQL keeps
 // postgres.exe running from {app}\server, and Windows will not replace a running exe: the Setup then stops with
 // "Setup was unable to automatically close all applications (PostgreSQL Server)".
-// stop-almarwa.ps1 stops that database (cleanly) and then the node server and the app; it only touches processes
+// stop-almrest.ps1 stops that database (cleanly) and then the node server and the app; it only touches processes
 // inside the Almarwa folders, so another PostgreSQL on the same PC is left alone. The data in ProgramData stays.
 function StopAlmarwaProcesses(): Boolean;
 var
@@ -130,11 +130,11 @@ var
   psArgs: String;
   rc: Integer;
 begin
-  ExtractTemporaryFile('stop-almarwa.ps1');
+  ExtractTemporaryFile('stop-almrest.ps1');
   ps := ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe');
   if not FileExists(ps) then
     ps := 'powershell.exe';
-  psArgs := '-NoProfile -ExecutionPolicy Bypass -File "' + ExpandConstant('{tmp}\stop-almarwa.ps1') + '" "' +
+  psArgs := '-NoProfile -ExecutionPolicy Bypass -File "' + ExpandConstant('{tmp}\stop-almrest.ps1') + '" "' +
             ExpandConstant('{app}') + '" "' + ExpandConstant('{commonappdata}\AlmarwaRestaurants') + '"';
   Result := Exec(ps, psArgs, '', SW_HIDE, ewWaitUntilTerminated, rc);
 end;
