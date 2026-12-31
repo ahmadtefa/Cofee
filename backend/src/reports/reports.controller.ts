@@ -117,6 +117,57 @@ export class ReportsController {
     return { from: q.from, to: q.to, priceList: list ?? 'ALL', rows: [...m.values()].sort((a, b) => b.totalPiasters - a.totalPiasters) };
   }
 
+  /**
+   * تقرير الأصناف: الأكثر والأقل مبيعًا، أعلى هامش، وأكتر صنف بيتعمل فيه هالك.
+   * المبيعات من سطور الفواتير (بدون الملغى)، والهالك من حركات الإعدام في نفس الفترة.
+   */
+  @Need('reports') @Get('items-summary') async itemsSummary(@Query('from') from?: string, @Query('to') to?: string, @Query('limit') limit?: string) {
+    const q = range(from, to);
+    const n = Math.min(Math.max(Number(limit) || 10, 1), 50);
+    const { sales } = await this.load(q);
+    const m = new Map<number, { itemId: number; name: string; qty: number; totalPiasters: number; profitPiasters: number }>();
+    const row = (id: number, name: string) => {
+      if (!m.has(id)) m.set(id, { itemId: id, name, qty: 0, totalPiasters: 0, profitPiasters: 0 });
+      return m.get(id)!;
+    };
+    for (const s of sales) for (const l of s.lines) {
+      const w = l.item.unitType === 'WEIGHT';
+      const net = lineAmount(l.item.unitType, l.unitPricePiasters, l.qty) - l.lineDiscountPiasters;
+      const r = row(l.itemId, l.item.name);
+      r.qty += l.qty * l.unitFactor;
+      r.totalPiasters += net;
+      r.profitPiasters += net - costOf(w, l.unitCostPiasters, l.qty);
+    }
+    const sold = [...m.values()];
+    // الأقل مبيعًا لازم يشمل اللي ماباعش خالص، مش بس اللي باع قليل
+    const all = await this.db.item.findMany({ where: { activityId: act(), active: true, kind: { in: ['SOLD', 'PLAY_TICKET'] } }, select: { id: true, name: true } });
+    for (const it of all) if (!m.has(it.id)) row(it.id, it.name);
+    const every = [...m.values()];
+    const marginPct = (r: { totalPiasters: number; profitPiasters: number }) => (r.totalPiasters > 0 ? Math.round((r.profitPiasters / r.totalPiasters) * 100) : 0);
+
+    // الهالك: حركات الإعدام بالكمية والقيمة بسعر التكلفة
+    const writes = await this.db.stockMove.findMany({
+      where: { activityId: act(), type: 'WRITE_OFF', at: { gte: q.start, lt: q.end } },
+      select: { itemId: true, qty: true, item: { select: { name: true, unitType: true, costPiasters: true } } },
+    });
+    const waste = new Map<number, { itemId: number; name: string; qty: number; costPiasters: number }>();
+    for (const w of writes) {
+      const qty = Math.abs(w.qty);
+      const cost = costOf(w.item.unitType === 'WEIGHT', w.item.costPiasters, qty);
+      const cur = waste.get(w.itemId) ?? { itemId: w.itemId, name: w.item.name, qty: 0, costPiasters: 0 };
+      cur.qty += qty; cur.costPiasters += cost;
+      waste.set(w.itemId, cur);
+    }
+    const byQty = (a: any, b: any) => b.qty - a.qty;
+    return {
+      from: q.from, to: q.to,
+      topSelling: sold.filter(r => r.qty > 0).sort(byQty).slice(0, n),
+      leastSelling: every.filter(r => r.qty >= 0).sort((a, b) => a.qty - b.qty || a.name.localeCompare(b.name, 'ar')).slice(0, n),
+      highestMargin: sold.filter(r => r.totalPiasters > 0).map(r => ({ ...r, marginPct: marginPct(r) })).sort((a, b) => b.marginPct - a.marginPct || b.profitPiasters - a.profitPiasters).slice(0, n),
+      mostWasted: [...waste.values()].sort((a, b) => b.costPiasters - a.costPiasters || b.qty - a.qty).slice(0, n),
+    };
+  }
+
   /** Dead stock: active items with no sale in the period (best-selling is by-item, sorted by value). */
   @Need('reports') @Get('dead-stock') async deadStock(@Query('from') from?: string, @Query('to') to?: string) {
     const q = range(from, to);
