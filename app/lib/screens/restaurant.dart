@@ -523,7 +523,7 @@ class _KitchenScreenState extends State<KitchenScreen> {
           _AlertBar(
             muted: muted, kind: lastAlert,
             newCount: tickets.where((t) => (t as Map<String, dynamic>)['status'] == 'NEW').length,
-            lateCount: tickets.where((t) => (t as Map<String, dynamic>)['status'] != 'READY' && _minutes(t as Map<String, dynamic>) >= (widget.station == 'DRINKS' ? 10 : 15)).length,
+            lateCount: tickets.where((t) => (t as Map<String, dynamic>)['status'] != 'READY' && _minutes(t) >= (widget.station == 'DRINKS' ? 10 : 15)).length,
             onSound: () { setState(() => muted = false); _beep(AlertKind.newOrder); },
             onMute: () => setState(() => muted = true),
             onAck: _acknowledgeAll,
