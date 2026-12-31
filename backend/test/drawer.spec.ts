@@ -44,7 +44,7 @@ describe('drawer pay-in / pay-out and the optional pulse', () => {
     expect(big.body.message).toMatch(/120\.00/);
     expect((await request(h()).get('/shift/drawer').set(A()).expect(200)).body).toHaveLength(2);
     // closing: the expected figure the shift is closed against includes the moves
-    const c = (await request(h()).post('/shift/close').set(A()).send({ countedPiasters: 12000 }).expect(201)).body;
+    const c = (await request(h()).post('/shift/close').set(A()).send({ countedPiasters: 12000, confirmOpenTables: true }).expect(201)).body;
     expect(c.expectedPiasters).toBe(12000); expect(c.result).toBe('MATCH');
   });
 

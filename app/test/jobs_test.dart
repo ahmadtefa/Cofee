@@ -12,7 +12,8 @@ void main() {
     await t.pumpWidget(MaterialApp(home: Directionality(textDirection: TextDirection.rtl, child: Scaffold(body: SingleChildScrollView(child: StatefulBuilder(
       builder: (c, set) => JobPerms(job: job, perms: perms, onChanged: (j, p) => set(() { job = j; perms = p; })),
     ))))));
-    expect(perms, {'sell', 'return'});
+    // الكاشير بياخد صلاحيات المطعم كمان (ياخد طلب ويسلّم)، والمالك بيشيلها لو حب
+    expect(perms, {'sell', 'return', 'dining_order', 'dining_serve'});
     await t.ensureVisible(find.byKey(const Key('perm-reports')));
     await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('perm-reports')));

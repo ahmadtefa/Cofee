@@ -6,7 +6,7 @@ import 'package:almarwa_lite/api.dart';
 void main() {
   test('the fallback permission list covers every tickable permission the build ships', () {
     const expected = ['sell', 'return', 'return_unlimited', 'discount_unlimited', 'price_edit', 'credit_sale',
-      'cost', 'items_edit', 'stock_manage', 'purchase', 'void_inv', 'reports', 'shifts_all'];
+      'cost', 'items_edit', 'stock_manage', 'purchase', 'void_inv', 'reports', 'shifts_all', 'dining_order', 'dining_serve'];
     expect(Api.allTickablePerms, expected);
   });
 

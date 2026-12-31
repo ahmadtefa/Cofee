@@ -97,6 +97,8 @@ describe('التحصيل والإرسال مش بيتوقفوا على المخ�
     });
     const bean = await db.item.findFirst({ where: { name: 'بن' } });
     const cup = await db.item.findFirst({ where: { name: 'كابتشينو' } });
+    // الكابتشينو اتقفل لوحده في الاختبار اللي فات لأن البن خلص؛ هنا بنفتحه بإيدنا عشان نجرّب الإعداد
+    await db.item.update({ where: { id: cup!.id }, data: { active: true, soldOutAt: null } });
     const area = await db.diningArea.findFirst({ where: { name: 'الصالة' } });
     const table = (await request(h).post('/dining/tables').set(auth()).send({ areaId: area!.id, number: 2 })).body;
     const s = (await request(h).post(`/dining/tables/${table.id}/open`).set(auth()).send({})).body;

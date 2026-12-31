@@ -4,7 +4,9 @@ import { JOB_PERMS, OWNER_ALL, PERM_LABEL, Perm, ROLE_PERMS, TICKABLE, can, perm
 describe('permissions: the owner holds everything, and every permission has a name and a screen rule', () => {
   const ALL: Perm[] = ['sell', 'return', 'return_unlimited', 'discount_unlimited', 'price_edit', 'credit_sale', 'cost',
     'items_edit', 'items_delete', 'stock_manage', 'stock_receive', 'stock_count', 'stock_writeoff', 'purchase', 'void_inv',
-    'reports', 'shifts_all', 'company_stores', 'users', 'settings', 'backup', 'license', 'owner'];
+    'reports', 'shifts_all', 'company_stores', 'users', 'settings', 'backup', 'license', 'owner',
+    // المطعم: صلاحيات الكابتن
+    'dining_order', 'dining_serve'];
 
   it('the owner is granted every permission the build ships', () => {
     const owner = { role: 'OWNER' as const };
