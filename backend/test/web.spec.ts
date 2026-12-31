@@ -27,7 +27,7 @@ describe('web access: the app opens from any browser on the same port', () => {
     expect(r.text).toContain('المروه');
     await request(h).get('/assets/a.js').expect(200);
     const ping = await request(h).get('/ping').expect(200);
-    expect(ping.body.app).toBe('almarwa'); // API not shadowed by the page
+    expect(ping.body.app).toBe('almrest'); // السيرفر بيعرّف نفسه بـalmrest // API not shadowed by the page
     await request(h).get('/items').expect(401); // still protected
     await request(h).get('/no-such-page').expect(404);
     await app.close();

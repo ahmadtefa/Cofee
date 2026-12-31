@@ -63,6 +63,8 @@ export class ShiftsService {
   async closeById(shiftId: number, countedPiasters: unknown, blind = false, confirmOpenTables = false) {
     const s = await this.db.shift.findUnique({ where: { id: shiftId } });
     if (!s || s.closedAt) fail('الوردية دي مش مفتوحة.', 'اختار وردية مفتوحة.');
+    if (typeof countedPiasters !== 'number' || !Number.isInteger(countedPiasters) || countedPiasters < 0 || countedPiasters > 1_000_000_000_00)
+      fail('الفلوس المعدودة غير صحيحة.', 'عدّ الدرج واكتب المبلغ بالأرقام (صفر أو أكبر). الوردية لسه مفتوحة.');
     // تنبيه قبل القفل: الحسابات المفتوحة بتفضل مفتوحة وتتحصّل في الوردية الجديدة
     const openBills = await this.openBills();
     if (openBills.count && !confirmOpenTables) {
@@ -73,8 +75,6 @@ export class ShiftsService {
         code: 'OPEN_TABLES', openBills,
       }, 409);
     }
-    if (typeof countedPiasters !== 'number' || !Number.isInteger(countedPiasters) || countedPiasters < 0 || countedPiasters > 1_000_000_000_00)
-      fail('الفلوس المعدودة غير صحيحة.', 'عدّ الدرج واكتب المبلغ بالأرقام (صفر أو أكبر). الوردية لسه مفتوحة.');
     const counted = countedPiasters as number;
     const sm = await this.summary(s!.id);
     const expected = sm.expectedPiasters;

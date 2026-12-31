@@ -15,7 +15,7 @@ describe('money safety: refunds on the drawer, price change, retry, count race, 
   beforeAll(async () => {
     const m = await Test.createTestingModule({ imports: [AppModule] }).compile();
     app = m.createNestApplication(); await app.init(); db = app.get(PrismaService); h = app.getHttpServer();
-    await db.$executeRawUnsafe('TRUNCATE "StockMove","SaleLine","Sale","Shift","Item","Counter","Setting","User" RESTART IDENTITY CASCADE');
+    await db.$executeRawUnsafe('TRUNCATE "StockMove","SaleLine","Sale","Shift","Item","Counter","Setting","User","KitchenTicket","OrderLine","OrderRound","TableSession" RESTART IDENTITY CASCADE');
     await app.get(AuthService).onModuleInit();
     const l = await request(h).post('/auth/login').send({ username: 'admin', password: 'admin1234' });
     await request(h).post('/auth/change-password').set({ Authorization: `Bearer ${l.body.token}` }).send({ oldPassword: 'admin1234', newPassword: 'newpass123' }).expect(201);
@@ -25,7 +25,8 @@ describe('money safety: refunds on the drawer, price change, retry, count race, 
   });
   afterAll(async () => { await app.close(); });
 
-  const closeOpen = async () => { const s = await db.shift.findFirst({ where: { closedAt: null } }); if (s) await post('/shift/close', { countedPiasters: 0 }); };
+  // القفل بقى بينبّه على الحسابات المفتوحة على الترابيزات؛ الاختبار ده عن الدرج مش عن الترابيزات، فبيأكد القفل
+  const closeOpen = async () => { const s = await db.shift.findFirst({ where: { closedAt: null } }); if (s) await post('/shift/close', { countedPiasters: 0, confirmOpenTables: true }); };
 
   it('1. cash refund lowers the expected drawer cash (no false shortage); card part is not cash', async () => {
     await closeOpen();
