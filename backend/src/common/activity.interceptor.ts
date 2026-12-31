@@ -27,7 +27,7 @@ const OPEN = [/^\/auth\b/, /^\/setup\b/, /^\/ping\b/, /^\/activities\b/, /^\/lic
 const OPEN_MENU = /^\/menu\/([A-Za-z0-9]{6,64})(\/|$)/;
 
 /** صفحة المنيو والكروت: بيفتحها متصفح العميل من غير حساب. الكروت محمية بمفتاح الشاشة، والنشاط بيتحدد منه. */
-const OPEN_PAGES = /^\/(m(\/[A-Za-z0-9]{6,64})?(\/app\.(js|css))?|cards(\/(app\.(js|css)|qr\.js))?)$/;
+const OPEN_PAGES = /^\/(m(\/[A-Za-z0-9]{6,64})?(\/app\.(js|css))?|cards(\/(app\.(js|css)|qr\.js))?|app(\/(app\.(js|css)))?)$/;
 
 const OPEN_DISPLAY_READ = /^\/(display(\/live|\/app\.css|\/app\.js)?|tv(\/[A-Za-z0-9]{1,12})?)$/;
 
