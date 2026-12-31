@@ -433,7 +433,7 @@ export class DiningService {
       discountPiasters: pay.discountPiasters ?? 0, cashPiasters: pay.cashPiasters, cardPiasters: pay.cardPiasters,
       partyId: pay.partyId, loyaltyPhone: pay.loyaltyPhone,
       clientKey: pay.clientKey ?? `table-session-${sessionId}`,
-    }, { stockPosted: true, pricesFromServer: true, table: { sessionId, tableNumber: s.table.number, area: s.table.area.name } });
+    }, { stockPosted: true, pricesFromServer: true, allowInactiveItems: true, table: { sessionId, tableNumber: s.table.number, area: s.table.area.name } });
     const closed = await this.db.tableSession.update({ where: { id: sessionId }, data: { status: 'SETTLED', closedAt: new Date(), saleId: sale.id, saleNumber: sale.number } });
     // الفاتورة بترجع مع الجلسة عشان شاشة الكاشيير تطبع الإيصال على طول
     return { ...closed, sale };

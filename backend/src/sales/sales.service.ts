@@ -23,6 +23,11 @@ export interface CreateOpts {
   pricesFromServer?: boolean;
   /** الترابيزة اللي الفاتورة اتقفلت منها. */
   table?: { sessionId: number; tableNumber: number; area: string };
+  /**
+   * الأكل اتعمل واتقدم خلاص: الصنف اللي اتقفل بعد كده (مكوّناته خلصت) لازم يتحصّل عادي.
+   * الفلوس ما تتوقفش عشان المخزون.
+   */
+  allowInactiveItems?: boolean;
 }
 
 export interface ReturnInput {
@@ -82,7 +87,7 @@ export class SalesService {
 
     const saved = await this.db.$transaction(async tx => {
       const ids = [...new Set(input.lines.map(l => l.itemId))].sort((a, b) => a - b); // fixed order: no deadlocks
-      const items = await tx.item.findMany({ where: { id: { in: ids }, active: true } });
+      const items = await tx.item.findMany({ where: { id: { in: ids }, ...(opts?.allowInactiveItems ? {} : { active: true }) } });
       const byId = new Map(items.map(i => [i.id, i]));
       const unitIds = input.lines.map(l => l.unitId).filter((x): x is number => typeof x === 'number');
       const unitRows = unitIds.length ? await tx.itemUnit.findMany({ where: { id: { in: unitIds } } }) : [];
