@@ -223,9 +223,13 @@ class _TableBillScreenState extends State<TableBillScreen> {
               ]),
               const SizedBox(height: 16),
               Wrap(spacing: 10, runSpacing: 10, children: [
-                FilledButton.icon(onPressed: _addItems, icon: const Icon(Icons.add), label: const Text('+ طلب')),
-                FilledButton.tonalIcon(onPressed: (b?['unsent'] as int? ?? 0) > 0 ? _send : null, icon: const Icon(Icons.send), label: Text('إرسال للمطبخ${(b?['unsent'] as int? ?? 0) > 0 ? ' (${b!['unsent']})' : ''}')),
-                FilledButton.icon(onPressed: (b?['totalPiasters'] as int? ?? 0) > 0 ? _settle : null, icon: const Icon(Icons.payments), label: const Text('تحصيل')),
+                // الكابتن اللي معاه «أخذ طلب من الترابيزة» بيطلب ويبعت، والتحصيل لصاحب صلاحية البيع
+                if (widget.api.can('dining_order') || widget.api.can('sell'))
+                  FilledButton.icon(onPressed: _addItems, icon: const Icon(Icons.add), label: const Text('+ طلب')),
+                if (widget.api.can('dining_order') || widget.api.can('sell'))
+                  FilledButton.tonalIcon(onPressed: (b?['unsent'] as int? ?? 0) > 0 ? _send : null, icon: const Icon(Icons.send), label: Text('إرسال للمطبخ${(b?['unsent'] as int? ?? 0) > 0 ? ' (${b!['unsent']})' : ''}')),
+                if (widget.api.can('sell'))
+                  FilledButton.icon(onPressed: (b?['totalPiasters'] as int? ?? 0) > 0 ? _settle : null, icon: const Icon(Icons.payments), label: const Text('تحصيل')),
               ]),
             ]),
     );
@@ -432,9 +436,10 @@ class _KitchenScreenState extends State<KitchenScreen> {
                     for (final l in lines) Text('${l['qty']} × ${l['name']}${(l['options'] ?? '') == '' ? '' : ' (${l['options']})'}', style: const TextStyle(fontSize: 14)),
                   ])),
                   Row(children: [
-                    if (!ready) FilledButton(onPressed: () => _act(t['id'] as int, 'ready'), child: const Text('جاهز')),
+                    if (!ready && (widget.api.can('sell'))) FilledButton(onPressed: () => _act(t['id'] as int, 'ready'), child: const Text('جاهز')),
                     if (ready) ...[
-                      FilledButton(onPressed: () => _act(t['id'] as int, 'served'), child: const Text('تم التسليم')),
+                      if (widget.api.can('dining_serve') || widget.api.can('sell'))
+                        FilledButton(onPressed: () => _act(t['id'] as int, 'served'), child: const Text('تم التسليم')),
                       const SizedBox(width: 8),
                       OutlinedButton(onPressed: () => _act(t['id'] as int, 'back'), child: const Text('رجوع')),
                     ],

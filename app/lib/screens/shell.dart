@@ -237,9 +237,9 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
         onOpenShift: () => goTo('الوردية'))),
       if (api.can('sell')) ('البيع', Icons.point_of_sale, CashierScreen(api: api, kayan: _kayan)),
       // المطعم والكافيه: الترابيزات، المطبخ، البار
-      if (api.can('sell')) ('الترابيزات', Icons.table_restaurant_outlined, TablesScreen(api: api)),
-      if (api.can('sell')) ('المطبخ', Icons.soup_kitchen_outlined, KitchenScreen(api: api, station: 'KITCHEN')),
-      if (api.can('sell')) ('البار', Icons.local_cafe_outlined, KitchenScreen(api: api, station: 'DRINKS')),
+      if (api.can('sell') || api.can('dining_order') || api.can('dining_serve')) ('الترابيزات', Icons.table_restaurant_outlined, TablesScreen(api: api)),
+      if (api.can('sell') || api.can('dining_serve')) ('المطبخ', Icons.soup_kitchen_outlined, KitchenScreen(api: api, station: 'KITCHEN')),
+      if (api.can('sell') || api.can('dining_serve')) ('البار', Icons.local_cafe_outlined, KitchenScreen(api: api, station: 'DRINKS')),
       if (api.can('items_edit')) ('الأصناف', Icons.inventory_2, ItemsScreen(api: api)),
       // A tab for each store; only once the till is paired with the office, since before that there is one shop store.
       if (api.can('sell') && _kayan.state.configured) ('المخازن', Icons.warehouse_outlined, StoresScreen(api: api)),

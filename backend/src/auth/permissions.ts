@@ -2,24 +2,26 @@ export type Role = 'OWNER' | 'MANAGER' | 'CASHIER';
 export type Perm =
   | 'sell' | 'return' | 'return_unlimited' | 'discount_unlimited' | 'price_edit' | 'credit_sale' | 'cost'
   | 'items_edit' | 'items_delete' | 'stock_manage' | 'stock_receive' | 'stock_count' | 'stock_writeoff' | 'purchase' | 'void_inv'
-  | 'reports' | 'shifts_all' | 'company_stores' | 'users' | 'settings' | 'backup' | 'license' | 'owner';
+  | 'reports' | 'shifts_all' | 'company_stores' | 'users' | 'settings' | 'backup' | 'license' | 'owner'
+  // المطعم: الكابتن بياخد الطلب ويسلّمه، ومالك المحل بيحدد مين ياخد إيه
+  | 'dining_order' | 'dining_serve';
 
 /** Permissions the owner may tick per user. The rest (users, settings, backup, licence, deleting items) stay with the owner. */
-export const TICKABLE: readonly Perm[] = ['sell', 'return', 'return_unlimited', 'discount_unlimited', 'price_edit', 'credit_sale', 'cost', 'items_edit', 'stock_manage', 'stock_receive', 'stock_count', 'stock_writeoff', 'purchase', 'void_inv', 'reports', 'shifts_all', 'company_stores'];
+export const TICKABLE: readonly Perm[] = ['sell', 'return', 'return_unlimited', 'discount_unlimited', 'price_edit', 'credit_sale', 'cost', 'items_edit', 'stock_manage', 'stock_receive', 'stock_count', 'stock_writeoff', 'purchase', 'void_inv', 'reports', 'shifts_all', 'company_stores', 'dining_order', 'dining_serve'];
 
 export const OWNER_ALL: readonly Perm[] = [...TICKABLE, 'items_delete', 'users', 'settings', 'backup', 'license', 'owner'];
 
 /** Ready-made permissions per user type (owner: everything; manager: running the shop; cashier: selling). */
 export const ROLE_PERMS: Record<Role, readonly Perm[]> = {
   OWNER: OWNER_ALL,
-  MANAGER: ['sell', 'return', 'return_unlimited', 'discount_unlimited', 'price_edit', 'credit_sale', 'cost', 'items_edit', 'stock_manage', 'purchase', 'void_inv', 'reports', 'shifts_all'],
-  CASHIER: ['sell', 'return'],
+  MANAGER: ['sell', 'return', 'return_unlimited', 'discount_unlimited', 'price_edit', 'credit_sale', 'cost', 'items_edit', 'stock_manage', 'purchase', 'void_inv', 'reports', 'shifts_all', 'dining_order', 'dining_serve'],
+  CASHIER: ['sell', 'return', 'dining_order', 'dining_serve'],
 };
 
 export type Job = 'CASHIER' | 'ACCOUNTANT' | 'MANAGER' | 'STOREKEEPER';
 /** Ready-made set per job. The owner can tick or untick afterwards. */
 export const JOB_PERMS: Record<Job, readonly Perm[]> = {
-  CASHIER: ['sell', 'return'],
+  CASHIER: ['sell', 'return', 'dining_order', 'dining_serve'],
   ACCOUNTANT: ['reports', 'cost', 'shifts_all'],
   MANAGER: ROLE_PERMS.MANAGER,
   STOREKEEPER: ['items_edit', 'stock_manage', 'stock_receive', 'stock_count', 'stock_writeoff', 'purchase', 'cost'],
@@ -32,6 +34,7 @@ export const PERM_LABEL: Record<string, string> = {
   purchase: 'فواتير الشراء والموردين', void_inv: 'إلغاء فاتورة',
   reports: 'التقارير والمصروفات والحسابات', shifts_all: 'قفل ورديات الكل',
   company_stores: 'يشوف مخازن المروه (عرض فقط)',
+  dining_order: 'أخذ طلب من الترابيزة', dining_serve: 'تسليم الطلبات للترابيزة',
 };
 
 /** What a user may do: owner = everything; else the owner's ticks if saved; else the type's ready-made set. */

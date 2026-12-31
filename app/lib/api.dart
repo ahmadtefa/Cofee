@@ -232,12 +232,12 @@ class Api {
   /// answer arrives without a perms list (an older server): a manager must not lose the till's
   /// price edit or the purchase screens because of a missing field.
   static const List<String> allTickablePerms = ['sell', 'return', 'return_unlimited', 'discount_unlimited', 'price_edit', 'credit_sale',
-    'cost', 'items_edit', 'stock_manage', 'purchase', 'void_inv', 'reports', 'shifts_all'];
+    'cost', 'items_edit', 'stock_manage', 'purchase', 'void_inv', 'reports', 'shifts_all', 'dining_order', 'dining_serve'];
 
   static List<String> _permsFrom(dynamic d) {
     final p = d['perms'];
     if (p is List) return [for (final x in p) '$x'];
-    return d['role'] == 'CASHIER' ? ['sell', 'return'] : allTickablePerms;
+    return d['role'] == 'CASHIER' ? ['sell', 'return', 'dining_order', 'dining_serve'] : allTickablePerms;
   }
 
   Future<void> changePassword(String oldP, String newP) async {

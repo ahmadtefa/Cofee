@@ -16,11 +16,12 @@ const permLabel = {
   'price_edit': 'تغيير السعر أثناء البيع', 'purchase': 'فواتير الشراء والموردين', 'void_inv': 'إلغاء فاتورة',
   'reports': 'التقارير والمصروفات والحسابات', 'shifts_all': 'قفل ورديات الكل',
   'company_stores': 'يشوف مخازن المروه (عرض فقط)',
+  'dining_order': 'أخذ طلب من الترابيزة', 'dining_serve': 'تسليم الطلبات للترابيزة',
 };
 const jobPresets = <String, List<String>>{
-  'CASHIER': ['sell', 'return'],
+  'CASHIER': ['sell', 'return', 'dining_order', 'dining_serve'],
   'ACCOUNTANT': ['reports', 'cost', 'shifts_all'],
-  'MANAGER': ['sell', 'return', 'return_unlimited', 'discount_unlimited', 'credit_sale', 'cost', 'items_edit', 'stock_manage', 'reports', 'shifts_all'],
+  'MANAGER': ['sell', 'return', 'return_unlimited', 'discount_unlimited', 'credit_sale', 'cost', 'items_edit', 'stock_manage', 'reports', 'shifts_all', 'dining_order', 'dining_serve'],
   'STOREKEEPER': ['items_edit', 'stock_manage', 'stock_receive', 'stock_count', 'stock_writeoff', 'cost'],
 };
 

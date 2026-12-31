@@ -18,7 +18,7 @@ export class DiningController {
   @NeedAny('settings', 'items_edit') @Delete('dining/areas/:id') delArea(@Param('id', ParseIntPipe) id: number) { return this.d.deleteArea(id); }
 
   /** شبكة الترابيزات: أي حد بيبيع يشوفها. */
-  @Need('sell') @Get('dining/tables') grid() { return this.d.grid(); }
+  @NeedAny('sell', 'dining_order') @Get('dining/tables') grid() { return this.d.grid(); }
   @NeedAny('settings', 'items_edit') @Post('dining/tables') addTable(@Body() b: any) { return this.d.saveTable(b ?? {}); }
   @NeedAny('settings', 'items_edit') @Put('dining/tables/:id') editTable(@Param('id', ParseIntPipe) id: number, @Body() b: any) { return this.d.saveTable({ ...(b ?? {}), id }); }
   /** عدد ترابيزات القسم: زيادة بتولّد مرقمة بكود QR، ونقص بيوقف من الأعلى (واللي عليها حساب بتفضل). */
@@ -29,14 +29,14 @@ export class DiningController {
   @NeedAny('settings', 'items_edit') @Post('dining/tables/:id/token') rotate(@Param('id', ParseIntPipe) id: number) { return this.d.rotateToken(id); }
 
   // ---- الحساب المفتوح ----
-  @Need('sell') @Post('dining/tables/:id/open') open(@Param('id', ParseIntPipe) id: number, @Body() b: any, @Req() r: any) {
+  @NeedAny('sell', 'dining_order') @Post('dining/tables/:id/open') open(@Param('id', ParseIntPipe) id: number, @Body() b: any, @Req() r: any) {
     return this.d.open(r.user.sub, id, b?.guests === undefined || b?.guests === null ? undefined : Number(b.guests));
   }
-  @Need('sell') @Get('dining/sessions/:id') bill(@Param('id', ParseIntPipe) id: number) { return this.d.bill(id); }
-  @Need('sell') @Post('dining/sessions/:id/lines') addLines(@Param('id', ParseIntPipe) id: number, @Body() b: any, @Req() r: any) {
+  @NeedAny('sell', 'dining_order') @Get('dining/sessions/:id') bill(@Param('id', ParseIntPipe) id: number) { return this.d.bill(id); }
+  @NeedAny('sell', 'dining_order') @Post('dining/sessions/:id/lines') addLines(@Param('id', ParseIntPipe) id: number, @Body() b: any, @Req() r: any) {
     return this.d.addLines(r.user.sub, id, b?.lines ?? []);
   }
-  @Need('sell') @Post('dining/sessions/:id/send') send(@Param('id', ParseIntPipe) id: number, @Body() b: any, @Req() r: any) {
+  @NeedAny('sell', 'dining_order') @Post('dining/sessions/:id/send') send(@Param('id', ParseIntPipe) id: number, @Body() b: any, @Req() r: any) {
     return this.d.send(r.user.sub, id, b?.roundId ? Number(b.roundId) : undefined);
   }
   @Need('sell') @Post('dining/lines/:id/cancel') cancelLine(@Param('id', ParseIntPipe) id: number, @Body() b: any, @Req() r: any) {
