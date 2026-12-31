@@ -17,9 +17,10 @@ class _FakeApi extends Api {
     }
     if (p == '/dining/wifi') return {'ssid': 'Almarwa-Guest', 'auth': 'WPA', 'hasPass': true};
     if (p == '/dining/areas') {
+      // الشكل الحقيقي من السيرفر: tables عدد مش قايمة
       return [
-        {'id': 1, 'name': 'الصالة', 'tables': [1, 2, 3]},
-        {'id': 2, 'name': 'التراس', 'tables': [1, 2]},
+        {'id': 1, 'name': 'الصالة', 'tables': 3},
+        {'id': 2, 'name': 'التراس', 'tables': 2},
       ];
     }
     return null;

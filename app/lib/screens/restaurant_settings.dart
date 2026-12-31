@@ -58,7 +58,11 @@ class _RestaurantSettingsScreenState extends State<RestaurantSettingsScreen> {
         areas = list;
         tables.clear();
         for (final a in list) {
-          tables[(a as Map<String, dynamic>)['id'] as int] = TextEditingController(text: '${(a['tables'] as List? )?.length ?? a['tablesCount'] ?? 0}');
+          final m = a as Map<String, dynamic>;
+          // /dining/areas بيرجّع «tables» عدد، وشاشة تانية ممكن ترجّع قايمة — بنقبل الاتنين
+          final t = m['tables'];
+          final count = t is List ? t.length : (t is num ? t.toInt() : (m['tablesCount'] as num? ?? 0).toInt());
+          tables[m['id'] as int] = TextEditingController(text: '$count');
         }
         loading = false;
       });
