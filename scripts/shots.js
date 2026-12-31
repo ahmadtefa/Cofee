@@ -26,7 +26,11 @@ function call(method, path, body) {
     req.end();
   });
 }
-const sql = (q) => execSync(`psql -h localhost -p 55442 -U almrest -d almrest -At -c ${JSON.stringify(q)}`, { encoding: 'utf8' }).trim();
+const fs = require('fs');
+const sql = (q) => {
+  fs.writeFileSync('/tmp/q.sql', q + ';\n');
+  return execSync('psql -h localhost -p 55442 -U almrest -d almrest -At -f /tmp/q.sql', { encoding: 'utf8' }).trim();
+};
 
 (async () => {
   // ===== تسجيل دخول + بيانات =====
@@ -76,10 +80,13 @@ const sql = (q) => execSync(`psql -h localhost -p 55442 -U almrest -d almrest -A
   const token4 = sql(`select token from "DiningTable" where id=${tables[4].id}`);
   await call('POST', `/menu/${token4}/complaint`, { reason: 'الطلب اتأخر' });
   // ٥) تذكرة متأخرة: نرجّع وقت بدء التحضير ٢٢ دقيقة
+  // وقت التجهيز دقيقة واحدة، ونستنى شوية: التذكرة تبقى متأخرة بالكود الحقيقي مش بتعديل في القاعدة
+  await call('PUT', '/settings', { prepMinutesKitchen: '1', prepMinutesDrinks: '1' });
   const lateTicket = Number(sql(`select id from "KitchenTicket" where "sessionId"=${s1.id} and station='KITCHEN' order by id limit 1`));
-  sql(`update "KitchenTicket" set status='PREPARING', "startedAt"=now() - interval '22 minutes', "createdAt"=now() - interval '24 minutes' where id=${lateTicket}`);
+  sql(`update "KitchenTicket" set status='PREPARING', "startedAt"=(now() at time zone 'utc') - interval '22 minutes', "createdAt"=(now() at time zone 'utc') - interval '24 minutes' where id=${lateTicket}`);
+  console.log('late ticket', lateTicket, sql(`select status, extract(epoch from (now()-"startedAt"))/60 from "KitchenTicket" where id=${lateTicket}`));
   const barTicket = Number(sql(`select id from "KitchenTicket" where "sessionId"=${s2.id} and station='DRINKS' order by id limit 1`));
-  sql(`update "KitchenTicket" set status='PREPARING', "startedAt"=now() - interval '6 minutes', "createdAt"=now() - interval '7 minutes' where id=${barTicket}`);
+  sql(`update "KitchenTicket" set status='PREPARING', "startedAt"=(now() at time zone 'utc') - interval '6 minutes', "createdAt"=(now() at time zone 'utc') - interval '7 minutes' where id=${barTicket}`);
 
   // ===== الصور =====
   const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--font-render-hinting=none'] });

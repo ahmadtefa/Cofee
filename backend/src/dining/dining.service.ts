@@ -94,7 +94,25 @@ export class DiningService {
       for (const r of rows) totals.set(Number(r.session_id), {
         total: Number(r.total ?? 0), items: Number(r.items ?? 0), unsent: Number(r.unsent ?? 0) });
     }
-    const tickets = await this.db.kitchenTicket.groupBy({ by: ['sessionId'], where: { status: { in: ['NEW', 'READY'] } }, _count: { _all: true } });
+    // عدّادات التذاكر لكل حساب: في المطبخ، جاهز للتسليم، ومتأخر (عدّى وقت التجهيز)
+    const prepK = Number((await this.db.setting.findUnique({ where: { key: 'prepMinutesKitchen' } }))?.value ?? 15) || 15;
+    const prepD = Number((await this.db.setting.findUnique({ where: { key: 'prepMinutesDrinks' } }))?.value ?? 10) || 10;
+    const openTickets = sessions.length
+      ? await this.db.kitchenTicket.findMany({ where: { sessionId: { in: sessions.map(s => s.id) }, status: { in: ['NEW', 'PREPARING', 'READY'] } },
+          select: { sessionId: true, station: true, status: true, startedAt: true, createdAt: true } })
+      : [];
+    const now = Date.now();
+    const tick = new Map<number, { inKitchen: number; ready: number; late: number }>();
+    for (const t of openTickets) {
+      const cur = tick.get(t.sessionId) ?? { inKitchen: 0, ready: 0, late: 0 };
+      if (t.status === 'READY') cur.ready++;
+      else {
+        cur.inKitchen++;
+        const mins = (now - (t.startedAt ?? t.createdAt).getTime()) / 60000;
+        if (mins > (t.station === 'DRINKS' ? prepD : prepK)) cur.late++;
+      }
+      tick.set(t.sessionId, cur);
+    }
     return areas.map(a => ({
       id: a.id, name: a.name, sortOrder: a.sortOrder,
       tables: tables.filter(t => t.areaId === a.id).map(t => {
@@ -103,7 +121,9 @@ export class DiningService {
         return {
           id: t.id, number: t.number, seats: t.seats, busy: !!s, sessionId: s?.id ?? null, openedAt: s?.openedAt ?? null,
           guests: s?.guests ?? null, totalPiasters: agg.total, items: agg.items, unsent: agg.unsent,
-          inKitchen: s ? (tickets.find(x => x.sessionId === s.id)?._count._all ?? 0) : 0,
+          inKitchen: s ? (tick.get(s.id)?.inKitchen ?? 0) : 0,
+          ready: s ? (tick.get(s.id)?.ready ?? 0) : 0,
+          late: s ? (tick.get(s.id)?.late ?? 0) : 0,
         };
       }),
     }));
@@ -147,16 +167,22 @@ export class DiningService {
     let created = 0, stopped = 0;
     const keptOpen: number[] = [];
     if (count > active.length) {
-      const base = numbering === 'VENUE'
-        ? ((await this.db.diningTable.aggregate({ _max: { number: true } }))._max.number ?? 0)
-        : ((await this.db.diningTable.aggregate({ where: { areaId }, _max: { number: true } }))._max.number ?? 0);
-      for (let i = 1; i <= count - active.length; i++) {
-        const number = base + i;
-        // رقم مستخدم في قسم تاني (ترقيم المكان) أو في نفس القسم: نتخطاه
-        const taken = await this.db.diningTable.findFirst({ where: { number } });
-        if (taken) { await this.db.diningTable.update({ where: { id: taken.id }, data: { active: true, areaId } }); created++; continue; }
-        await this.db.diningTable.create({ data: { activityId: act(), areaId, number, token: randomBytes(12).toString('hex') } });
-        created++;
+      // الأرقام فريدة على المكان كله (عشان «ترابيزة ٥» تبقى واضحة في المطبخ والكاشيير).
+      // «جوه القسم» معناه: الرقم الجديد يبدأ بعد آخر رقم في القسم، ولو الرقم مأخوذ في قسم تاني
+      // بناخد اللي بعده — وممنوع ناخد ترابيزة قسم تاني (ده اللي كان بيخلي كل الترابيزات
+      // تنزل على آخر قسم ويرجع ١٢ بس في الشبكة).
+      let next = numbering === 'VENUE'
+        ? ((await this.db.diningTable.aggregate({ _max: { number: true } }))._max.number ?? 0) + 1
+        : ((await this.db.diningTable.aggregate({ where: { areaId }, _max: { number: true } }))._max.number ?? 0) + 1;
+      const free = await this.db.diningTable.findMany({ where: { areaId, active: false }, orderBy: { number: 'asc' } });
+      const needed = count - active.length;
+      for (let i = 0; i < needed; i++) {
+        // الأول نرجّع ترابيزة متوقفة في نفس القسم (نفس الرقم والكارت والكود)
+        const back = free.shift();
+        if (back) { await this.db.diningTable.update({ where: { id: back.id }, data: { active: true } }); created++; continue; }
+        while (await this.db.diningTable.findFirst({ where: { number: next } })) next++;
+        await this.db.diningTable.create({ data: { activityId: act(), areaId, number: next, token: randomBytes(12).toString('hex') } });
+        next++; created++;
       }
     } else if (count < active.length) {
       for (const t of active) {
