@@ -1,5 +1,6 @@
-// Photographs the four restaurant screens on Windows: the tables grid, one table's bill,
-// the kitchen board and the bar board. It seeds its own data through the API first, so the
+// Photographs the restaurant screens on Windows: the tables grid, one table's bill,
+// the kitchen board, the bar board, the captain's delivery list, the manager's dashboard
+// and the restaurant settings. It seeds its own data through the API first, so the
 // screens carry real orders, a ready ticket, a late ticket and a complaint - not an empty shop.
 //
 // Run:  flutter test integration_test/restaurant_shots_test.dart -d windows
@@ -173,5 +174,20 @@ void main() {
     await openPage('البار', Icons.local_cafe_outlined, find.textContaining('ترابيزة'));
     await tester.pumpAndSettle(const Duration(seconds: 2));
     await _shot(tester, 'restaurant-04-bar');
+
+    // ٥) شاشة الكابتن: الجاهز للتسليم بس
+    await openPage('الكابتن', Icons.room_service_outlined, find.textContaining('جاهز للتسليم'));
+    await tester.pumpAndSettle(const Duration(seconds: 2));
+    await _shot(tester, 'restaurant-05-captain');
+
+    // ٦) شاشة المدير: أرباح اليوم وتقرير الأصناف والفروق والتقييمات
+    await openPage('المدير', Icons.insights_outlined, find.text('مبيعات اليوم'));
+    await tester.pumpAndSettle(const Duration(seconds: 3));
+    await _shot(tester, 'restaurant-06-manager');
+
+    // ٧) إعدادات المطعم
+    await openPage('إعدادات المطعم', Icons.tune, find.textContaining('أوقات التجهيز'));
+    await tester.pumpAndSettle(const Duration(seconds: 2));
+    await _shot(tester, 'restaurant-07-settings');
   });
 }
