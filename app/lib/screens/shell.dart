@@ -15,6 +15,7 @@ import 'shift.dart';
 import 'reports.dart';
 import 'settings.dart';
 import 'restaurant.dart';
+import 'captain.dart';
 import 'printing_screen.dart';
 import 'audit.dart';
 import 'activation.dart';
@@ -42,6 +43,7 @@ double pageMinWidth(Widget page) {
   if (page is TablesScreen) return TablesScreen.minPageWidth;
   if (page is TableBillScreen) return TableBillScreen.minPageWidth;
   if (page is KitchenScreen) return KitchenScreen.minPageWidth;
+  if (page is CaptainScreen) return CaptainScreen.minPageWidth;
   return 900;
 }
 
@@ -238,6 +240,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       if (api.can('sell')) ('البيع', Icons.point_of_sale, CashierScreen(api: api, kayan: _kayan)),
       // المطعم والكافيه: الترابيزات، المطبخ، البار
       if (api.can('sell') || api.can('dining_order') || api.can('dining_serve')) ('الترابيزات', Icons.table_restaurant_outlined, TablesScreen(api: api)),
+      if (api.can('sell') || api.can('dining_serve')) ('الكابتن', Icons.room_service_outlined, CaptainScreen(api: api)),
       if (api.can('sell') || api.can('dining_serve')) ('المطبخ', Icons.soup_kitchen_outlined, KitchenScreen(api: api, station: 'KITCHEN')),
       if (api.can('sell') || api.can('dining_serve')) ('البار', Icons.local_cafe_outlined, KitchenScreen(api: api, station: 'DRINKS')),
       if (api.can('items_edit')) ('الأصناف', Icons.inventory_2, ItemsScreen(api: api)),
