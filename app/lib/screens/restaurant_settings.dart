@@ -1,0 +1,183 @@
+import 'package:flutter/material.dart';
+import '../api.dart';
+import '../theme.dart';
+import 'ui.dart';
+
+
+/// إعدادات المطعم في شاشة واحدة: أوقات التجهيز لكل قسم، سماحية الهالك، الخدمة والضريبة،
+/// واي فاي المكان، وعدد الترابيزات لكل قسم.
+class RestaurantSettingsScreen extends StatefulWidget {
+  const RestaurantSettingsScreen({super.key, required this.api});
+  static const double minPageWidth = 420;
+  final Api api;
+  @override
+  State<RestaurantSettingsScreen> createState() => _RestaurantSettingsScreenState();
+}
+
+class _RestaurantSettingsScreenState extends State<RestaurantSettingsScreen> {
+  final kitchenMin = TextEditingController();
+  final drinksMin = TextEditingController();
+  final wastePct = TextEditingController();
+  final servicePct = TextEditingController();
+  final vatPct = TextEditingController();
+  final wifiSsid = TextEditingController();
+  final wifiPass = TextEditingController();
+  final Map<int, TextEditingController> tables = {};
+  List<dynamic> areas = [];
+  bool vatRegistered = false;
+  bool loading = true;
+  bool saving = false;
+  String? error;
+  String? saved;
+
+  @override
+  void initState() { super.initState(); _load(); }
+
+  @override
+  void dispose() {
+    for (final c in [kitchenMin, drinksMin, wastePct, servicePct, vatPct, wifiSsid, wifiPass, ...tables.values]) { c.dispose(); }
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    setState(() { loading = true; error = null; });
+    try {
+      final s = await widget.api.get('/settings') as Map<String, dynamic>;
+      final wifi = await widget.api.get('/dining/wifi') as Map<String, dynamic>;
+      final list = await widget.api.get('/dining/areas') as List<dynamic>;
+      if (!mounted) return;
+      setState(() {
+        kitchenMin.text = '${s['prepMinutesKitchen'] ?? 15}';
+        drinksMin.text = '${s['prepMinutesDrinks'] ?? 10}';
+        wastePct.text = '${s['wasteAllowancePct'] ?? 0}';
+        servicePct.text = '${s['servicePct'] ?? 0}';
+        vatPct.text = '${s['vatPct'] ?? 0}';
+        vatRegistered = '${s['vatRegistered'] ?? '0'}' == '1';
+        wifiSsid.text = '${wifi['ssid'] ?? ''}';
+        wifiPass.text = '';
+        areas = list;
+        tables.clear();
+        for (final a in list) {
+          tables[(a as Map<String, dynamic>)['id'] as int] = TextEditingController(text: '${(a['tables'] as List? )?.length ?? a['tablesCount'] ?? 0}');
+        }
+        loading = false;
+      });
+    } on ApiError catch (e) {
+      if (mounted) setState(() { loading = false; error = e.message; });
+    }
+  }
+
+  int? _int(TextEditingController c, {int min = 0, int max = 100000}) {
+    final v = int.tryParse(c.text.trim());
+    if (v == null || v < min || v > max) return null;
+    return v;
+  }
+
+  Future<void> _save() async {
+    final k = _int(kitchenMin, min: 1, max: 240);
+    final d = _int(drinksMin, min: 1, max: 240);
+    final w = _int(wastePct, max: 50);
+    final sv = _int(servicePct, max: 100);
+    final vt = _int(vatPct, max: 100);
+    if (k == null || d == null || w == null || sv == null || vt == null) {
+      setState(() => error = 'فيه رقم غير صحيح: وقت التجهيز من ١ لـ٢٤٠ دقيقة، سماحية الهالك لحد ٥٠٪، الخدمة والضريبة لحد ١٠٠٪.');
+      return;
+    }
+    setState(() { saving = true; error = null; saved = null; });
+    try {
+      await widget.api.put('/settings', {
+        'prepMinutesKitchen': '$k', 'prepMinutesDrinks': '$d', 'wasteAllowancePct': '$w',
+        'servicePct': '$sv', 'vatRegistered': vatRegistered ? '1' : '0', 'vatPct': '$vt',
+      });
+      if (wifiSsid.text.trim().isNotEmpty) {
+        await widget.api.post('/dining/wifi', {'ssid': wifiSsid.text.trim(), 'pass': wifiPass.text, 'auth': 'WPA'});
+      }
+      for (final entry in tables.entries) {
+        final n = int.tryParse(entry.value.text.trim());
+        if (n == null || n < 0 || n > 200) continue;
+        await widget.api.post('/dining/areas/${entry.key}/tables-count', {'count': n});
+      }
+      if (!mounted) return;
+      setState(() { saving = false; saved = 'الإعدادات اتحفظت.'; });
+      await _load();
+    } on ApiError catch (e) {
+      if (mounted) setState(() { saving = false; error = e.message; });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(padding: const EdgeInsets.all(16), children: [
+      if (loading) const LinearProgressIndicator(minHeight: 3),
+      if (error != null) Container(
+        margin: const EdgeInsets.only(bottom: 12), padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(color: const Color(0xFFFDF0EF), borderRadius: BorderRadius.circular(10), border: Border.all(color: Brand.danger)),
+        child: Text(error!, style: const TextStyle(color: Brand.danger)),
+      ),
+      if (saved != null) Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(saved!, style: const TextStyle(color: Brand.ok, fontWeight: FontWeight.w800))),
+      _Card(title: 'أوقات التجهيز', children: [
+        LabeledField('المطبخ (دقائق)', TextField(key: const Key('prepKitchen'), controller: kitchenMin, keyboardType: TextInputType.number)),
+        LabeledField('المشروبات (دقائق)', TextField(key: const Key('prepDrinks'), controller: drinksMin, keyboardType: TextInputType.number)),
+        const Text('الطلب اللي يعدّي الوقت ده بيتعلّم «متأخر» ويضرب تنبيه في شاشة المطبخ.', style: TextStyle(fontSize: 12, color: Brand.textSecondary)),
+      ]),
+      const SizedBox(height: 14),
+      _Card(title: 'سماحية الهالك', children: [
+        LabeledField('النسبة الافتراضية %', TextField(key: const Key('wastePct'), controller: wastePct, keyboardType: TextInputType.number)),
+        const Text('بتتطبّق على المكوّنات اللي وصفاتها مالها سماحية مسجلة. الفرق اللي بعدها يبقى «فرق غير مفسَّر».', style: TextStyle(fontSize: 12, color: Brand.textSecondary)),
+      ]),
+      const SizedBox(height: 14),
+      _Card(title: 'الخدمة والضريبة', children: [
+        LabeledField('نسبة الخدمة %', TextField(key: const Key('servicePct'), controller: servicePct, keyboardType: TextInputType.number)),
+        Row(children: [
+          const Expanded(child: Text('المحل مسجّل في الضريبة', style: TextStyle(fontWeight: FontWeight.w700))),
+          Switch(key: const Key('vatRegistered'), value: vatRegistered, onChanged: (v) => setState(() => vatRegistered = v)),
+        ]),
+        LabeledField('نسبة الضريبة % (الأسعار شاملة)', TextField(key: const Key('vatPct'), controller: vatPct, keyboardType: TextInputType.number, enabled: vatRegistered)),
+      ]),
+      const SizedBox(height: 14),
+      _Card(title: 'واي فاي المكان', children: [
+        LabeledField('اسم الشبكة', TextField(key: const Key('wifiSsid'), controller: wifiSsid)),
+        LabeledField('الباسورد (سيبه فاضي لو مش عايز تغيّره)', TextField(key: const Key('wifiPass'), controller: wifiPass, obscureText: true)),
+      ]),
+      const SizedBox(height: 14),
+      _Card(title: 'عدد الترابيزات لكل قسم', children: [
+        for (final a in areas) Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Row(children: [
+            Expanded(child: Text('${(a as Map<String, dynamic>)['name']}', style: const TextStyle(fontWeight: FontWeight.w700))),
+            SizedBox(width: 110, child: TextField(
+              key: Key('tables-${a['id']}'),
+              controller: tables[a['id'] as int],
+              keyboardType: TextInputType.number,
+              textAlign: TextAlign.center,
+            )),
+          ]),
+        ),
+        const Text('التقليل بيوقف الترابيزات من الأعلى، ومايقفلش ترابيزة عليها حساب مفتوح.', style: TextStyle(fontSize: 12, color: Brand.textSecondary)),
+      ]),
+      const SizedBox(height: 18),
+      FilledButton.icon(
+        key: const Key('saveRestaurantSettings'),
+        onPressed: saving ? null : _save,
+        icon: const Icon(Icons.save), label: Text(saving ? 'بيحفظ...' : 'حفظ الإعدادات'),
+        style: FilledButton.styleFrom(minimumSize: const Size(0, 52)),
+      ),
+    ]);
+  }
+}
+
+class _Card extends StatelessWidget {
+  const _Card({required this.title, required this.children});
+  final String title;
+  final List<Widget> children;
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0xFFD5DAE3))),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: Brand.navy)),
+          const SizedBox(height: 10),
+          ...children,
+        ]),
+      );
+}
