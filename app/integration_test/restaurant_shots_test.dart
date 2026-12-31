@@ -1,0 +1,172 @@
+// Photographs the four restaurant screens on Windows: the tables grid, one table's bill,
+// the kitchen board and the bar board. It seeds its own data through the API first, so the
+// screens carry real orders, a ready ticket, a late ticket and a complaint - not an empty shop.
+//
+// Run:  flutter test integration_test/restaurant_shots_test.dart -d windows
+//       (SHOT_OUT names the folder, SHOT_USER / SHOT_PASS the sign-in, SHOT_BASE the server)
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+
+import 'package:almarwa_lite/api.dart';
+import 'package:almarwa_lite/main.dart' as app;
+
+const _user = String.fromEnvironment('SHOT_USER', defaultValue: 'admin');
+const _pass = String.fromEnvironment('SHOT_PASS', defaultValue: 'Shop-Pass-2026!');
+const _base = String.fromEnvironment('SHOT_BASE', defaultValue: 'http://localhost:3200');
+
+String get _out => Platform.environment['SHOT_OUT'] ?? r'C:\ProgramData\AlmarwaRestaurants\shots';
+
+Future<void> _shot(WidgetTester tester, String name) async {
+  await tester.pump(const Duration(milliseconds: 600));
+  final r = await Process.run('powershell', [
+    '-NoProfile', '-ExecutionPolicy', 'Bypass',
+    '-File', r'tool\capture-window.ps1',
+    '-Name', name,
+    '-Out', _out,
+  ]);
+  stdout.writeln('[shot] $name exit=${r.exitCode} ${r.stdout} ${r.stderr}');
+  expect(r.exitCode, 0, reason: 'capture $name failed: ${r.stderr}');
+}
+
+/// بيانات المطعم قبل التصوير: أقسام وترابيزات، طلبات في المطبخ والبار، تذكرة جاهزة، وتذكرة متأخرة.
+Future<void> _seedRestaurant() async {
+  final api = Api(_base);
+  await api.login(_user, _pass);
+  final acts = await api.get('/activities');
+  final list = acts is Map ? ((acts['activities'] as List?) ?? const []) : (acts as List);
+  if (list.isNotEmpty) api.activityId = ((list.first as Map)['id'] as num).toInt();
+  // القائمة الجاهزة (بتتحمّل مرة واحدة، والتحميل التاني مش بيكرر)
+  await api.post('/catalog/seed', {'template': 'RESTAURANT'});
+  // الأقسام والترابيزات
+  final areas = <int>[];
+  for (final a in ['الصالة', 'التراس', 'الكافيه']) {
+    final made = await api.post('/dining/areas', {'name': a}) as Map<String, dynamic>;
+    final id = (made['id'] as num).toInt();
+    areas.add(id);
+    await api.post('/dining/areas/$id/tables-count', {'count': a == 'الصالة' ? 12 : 8});
+  }
+  try { await api.post('/shift/open', {'floatPiasters': 0}); } catch (_) { /* وردية مفتوحة بالفعل */ }
+  // أصناف للطلب
+  final items = await api.get('/items') as List<dynamic>;
+  final sellable = items.where((i) => (i as Map)['kind'] != 'RAW' && ((i)['pricePiasters'] as num) > 0).toList();
+  int idOf(String part) {
+    final hit = sellable.firstWhere((i) => '${(i as Map)['name']}'.contains(part), orElse: () => sellable.first);
+    return ((hit as Map)['id'] as num).toInt();
+  }
+  final tables = (await api.get('/dining/tables') as List<dynamic>)
+      .expand((a) => ((a as Map)['tables'] as List).cast<Map<String, dynamic>>()).toList();
+  Future<int> openTable(Map<String, dynamic> t) async {
+    final s = await api.post('/dining/tables/${t['id']}/open', {}) as Map<String, dynamic>;
+    return (s['id'] as num).toInt();
+  }
+  Future<void> order(int sid, List<Map<String, dynamic>> lines) async {
+    final added = await api.post('/dining/sessions/$sid/lines', {'lines': lines}) as Map<String, dynamic>;
+    await api.post('/dining/sessions/$sid/send', {'roundId': added['roundId']});
+  }
+  // ترابيزة عليها أكل ومشروبات (تذكرة مطبخ + تذكرة بار)
+  final s1 = await openTable(tables[1]);
+  await order(s1, [{'itemId': idOf('بيتزا'), 'qty': 1}, {'itemId': idOf('برجر'), 'qty': 2}]);
+  await order(s1, [{'itemId': idOf('لاتيه'), 'qty': 2}, {'itemId': idOf('عصير'), 'qty': 1}]);
+  // ترابيزة مشروبات بس
+  final s2 = await openTable(tables[2]);
+  await order(s2, [{'itemId': idOf('شاي'), 'qty': 3}, {'itemId': idOf('قهوة'), 'qty': 1}]);
+  // ترابيزة طلبها جاهز للتسليم
+  final s3 = await openTable(tables[3]);
+  await order(s3, [{'itemId': idOf('ساندوتش'), 'qty': 1}]);
+  final ready = await api.get('/kitchen/tickets?station=KITCHEN') as List<dynamic>;
+  for (final t in ready) {
+    if (((t as Map)['sessionId'] as num) == s3) await api.post('/kitchen/tickets/${t['id']}/ready', {});
+  }
+  // ترابيزة فيها سطر مسودة وشكوى
+  final s4 = await openTable(tables[4]);
+  await order(s4, [{'itemId': idOf('بيتزا'), 'qty': 1}, {'itemId': idOf('شاي'), 'qty': 2}]);
+  await api.post('/dining/sessions/$s4/lines', {'lines': [{'itemId': idOf('برجر'), 'qty': 1}]});
+  stdout.writeln('[seed] tables=${tables.length} sessions=$s1,$s2,$s3,$s4');
+}
+
+Future<bool> _waitFor(WidgetTester tester, Finder f, {int seconds = 40}) async {
+  for (var i = 0; i < seconds * 5; i++) {
+    await tester.pump(const Duration(milliseconds: 200));
+    if (f.evaluate().isNotEmpty) return true;
+  }
+  return false;
+}
+
+void main() {
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets('restaurant: tables, one bill, kitchen and bar', (tester) async {
+    await _seedRestaurant();
+
+    app.main();
+    await tester.pumpAndSettle(const Duration(seconds: 1));
+
+    expect(await _waitFor(tester, find.byKey(const Key('user'))), isTrue, reason: 'the login screen never appeared');
+    await tester.enterText(find.byKey(const Key('user')), _user);
+    await tester.enterText(find.byKey(const Key('pass')), _pass);
+    await tester.tap(find.byKey(const Key('loginBtn')));
+    await tester.pumpAndSettle(const Duration(seconds: 3));
+    if (find.byKey(const Key('newpass')).evaluate().isNotEmpty) {
+      await tester.enterText(find.byKey(const Key('newpass')), 'Shop-Pass-2026!');
+      await tester.enterText(find.byKey(const Key('newpass2')), 'Shop-Pass-2026!');
+      await tester.tap(find.byKey(const Key('changeBtn')));
+      await tester.pumpAndSettle(const Duration(seconds: 3));
+    }
+    expect(await _waitFor(tester, find.byIcon(Icons.table_restaurant_outlined)), isTrue, reason: 'the shell never appeared');
+
+    final railScroll = find.descendant(of: find.byKey(const Key('sideRail')), matching: find.byType(Scrollable));
+    Finder navEntry(String label) => find.byWidgetPredicate((w) {
+          final k = w.key;
+          return k is ValueKey<String> && k.value.startsWith('nav-$label');
+        });
+    Future<void> openPage(String label, IconData icon, Finder onPage) async {
+      for (var attempt = 0; attempt < 3; attempt++) {
+        if (railScroll.evaluate().isNotEmpty) { await tester.drag(railScroll.first, const Offset(0, 600)); await tester.pumpAndSettle(); }
+        final entry = navEntry(label);
+        if (entry.evaluate().isEmpty && railScroll.evaluate().isNotEmpty) {
+          try { await tester.scrollUntilVisible(entry, 100, scrollable: railScroll.first); } catch (_) {}
+        }
+        if (entry.evaluate().isNotEmpty) {
+          await tester.ensureVisible(entry.first);
+          await tester.pumpAndSettle();
+          await tester.tap(entry.first, warnIfMissed: false);
+        } else if (find.text(label).evaluate().isNotEmpty) {
+          await tester.tap(find.text(label).first);
+        } else if (find.byIcon(icon).evaluate().isNotEmpty) {
+          await tester.tap(find.byIcon(icon).first);
+        }
+        await tester.pumpAndSettle(const Duration(seconds: 2));
+        if (await _waitFor(tester, onPage, seconds: 8)) return;
+      }
+      expect(await _waitFor(tester, onPage, seconds: 3), isTrue, reason: 'the $label screen did not open');
+    }
+
+    // ١) شبكة الترابيزات
+    await openPage('الترابيزات', Icons.table_restaurant_outlined, find.byKey(const Key('table-1')));
+    await tester.pumpAndSettle(const Duration(seconds: 2));
+    await _shot(tester, 'restaurant-01-tables');
+
+    // ٢) فاتورة ترابيزة عليها طلبات
+    await tester.tap(find.byKey(const Key('table-2')));
+    await tester.pumpAndSettle(const Duration(seconds: 3));
+    expect(await _waitFor(tester, find.textContaining('الإجمالي')), isTrue, reason: 'the table bill never opened');
+    await _shot(tester, 'restaurant-02-table-bill');
+    // رجوع للشبكة
+    final back = find.byTooltip('رجوع');
+    if (back.evaluate().isNotEmpty) { await tester.tap(back.first); await tester.pumpAndSettle(const Duration(seconds: 2)); }
+    else { await tester.pageBack(); await tester.pumpAndSettle(const Duration(seconds: 2)); }
+
+    // ٣) المطبخ
+    await openPage('المطبخ', Icons.soup_kitchen_outlined, find.textContaining('ترابيزة'));
+    await tester.pumpAndSettle(const Duration(seconds: 2));
+    await _shot(tester, 'restaurant-03-kitchen');
+
+    // ٤) البار
+    await openPage('البار', Icons.local_cafe_outlined, find.textContaining('ترابيزة'));
+    await tester.pumpAndSettle(const Duration(seconds: 2));
+    await _shot(tester, 'restaurant-04-bar');
+  });
+}

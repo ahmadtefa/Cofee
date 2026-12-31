@@ -504,6 +504,14 @@ jobs:
           flutter pub get
           flutter test integration_test/visual_proof_test.dart -d windows --reporter expanded "--dart-define=SHOT_USER=$env:PROOF_USER" "--dart-define=SHOT_PASS=$env:PROOF_PASS"
           Get-ChildItem $env:SHOT_OUT -ErrorAction SilentlyContinue | Format-Table Name, Length
+      - name: Photograph the restaurant screens (tables, one bill, kitchen, bar)
+        continue-on-error: true
+        working-directory: app
+        shell: pwsh
+        run: |
+          $env:SHOT_OUT = "C:\ProgramData\AlmarwaRestaurants\shots"
+          flutter test integration_test/restaurant_shots_test.dart -d windows --reporter expanded "--dart-define=SHOT_USER=$env:PROOF_USER" "--dart-define=SHOT_PASS=$env:PROOF_PASS"
+          Get-ChildItem $env:SHOT_OUT -Filter 'restaurant-*' -ErrorAction SilentlyContinue | Format-Table Name, Length
       - uses: actions/upload-artifact@v4
         if: always()
         with:
