@@ -184,7 +184,7 @@ jobs:
           $ok = $false
           for ($i = 0; $i -lt 90 -and -not $ok; $i++) {
             Start-Sleep 2
-            try { $r = Invoke-RestMethod http://localhost:3200/ping -TimeoutSec 2; if ($r.app -eq 'almarwa') { $ok = $true } } catch {}
+            try { $r = Invoke-RestMethod http://localhost:3200/ping -TimeoutSec 2; if ($r.app -eq 'almrest') { $ok = $true } } catch {}
             if ($p.HasExited) { break }
           }
           if ($ok) {
@@ -212,10 +212,10 @@ jobs:
           const orig = fsp.chmod.bind(fsp);
           fsp.chmod = async (...a) => { try { return await orig(...a); } catch (e) { if (e.code === 'EPERM' || e.code === 'EACCES') return; throw e; } };
           const [mode, dir, port] = process.argv.slice(2);
-          const client = async (db) => { const c = new pgm.Client({ host: 'localhost', port: +port, user: 'almarwa', password: 'almarwa-local', database: db }); await c.connect(); return c; };
+          const client = async (db) => { const c = new pgm.Client({ host: 'localhost', port: +port, user: 'almrest', password: 'almarwa-local', database: db }); await c.connect(); return c; };
           if (mode === 'query') {
-            const c = await client('almarwa');
-            const enc = (await c.query("select pg_encoding_to_char(encoding) e from pg_database where datname='almarwa'")).rows[0].e;
+            const c = await client('almrest');
+            const enc = (await c.query("select pg_encoding_to_char(encoding) e from pg_database where datname='almrest'")).rows[0].e;
             await c.query('create temp table t(x text)');
             const word = 'مروه قليل ق ض ظ';
             await c.query('insert into t values ($1)', [word]);
@@ -224,12 +224,12 @@ jobs:
             console.log('encoding=' + enc + ' roundtrip=' + (back === word));
             process.exit(enc === 'UTF8' && back === word ? 0 : 3);
           }
-          const pg = new EmbeddedPostgres({ databaseDir: dir, user: 'almarwa', password: 'almarwa-local', port: +port, persistent: true, initdbFlags: ['--encoding=WIN1252', '--locale=C'] });
+          const pg = new EmbeddedPostgres({ databaseDir: dir, user: 'almrest', password: 'almarwa-local', port: +port, persistent: true, initdbFlags: ['--encoding=WIN1252', '--locale=C'] });
           if (mode === 'make-empty' || mode === 'make-data') {
-            await pg.initialise(); await pg.start(); await pg.createDatabase('almarwa');
-            if (mode === 'make-data') { const c = await client('almarwa'); await c.query('create table "Item"(id int)'); await c.query('insert into "Item" values (1)'); await c.end(); }
+            await pg.initialise(); await pg.start(); await pg.createDatabase('almrest');
+            if (mode === 'make-data') { const c = await client('almrest'); await c.query('create table "Item"(id int)'); await c.query('insert into "Item" values (1)'); await c.end(); }
           } else { await pg.start(); }
-          if (mode === 'count') { const c = await client('almarwa'); const r = await c.query('select count(*)::int n from "Item"'); const e = (await c.query("select pg_encoding_to_char(encoding) e from pg_database where datname='almarwa'")).rows[0].e; console.log('items=' + r.rows[0].n + ' encoding=' + e); await c.end(); }
+          if (mode === 'count') { const c = await client('almrest'); const r = await c.query('select count(*)::int n from "Item"'); const e = (await c.query("select pg_encoding_to_char(encoding) e from pg_database where datname='almrest'")).rows[0].e; console.log('items=' + r.rows[0].n + ' encoding=' + e); await c.end(); }
           await pg.stop();
           process.exit(0);
           '@ | Set-Content -Encoding utf8 "$be\legacy.mjs"
@@ -253,7 +253,7 @@ jobs:
           }
           function Logs($d) { Get-Content "$d\o*.log","$d\e*.log" -ErrorAction SilentlyContinue | Select-Object -Last 40 }
           function KillAll { param($d) if ($d) { StopPg $d }; Get-Process almrest-node,postgres -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep 3 }
-          function WaitPing { for ($i = 0; $i -lt 90; $i++) { Start-Sleep 2; try { $r = Invoke-RestMethod http://localhost:3200/ping -TimeoutSec 2; if ($r.app -eq 'almarwa') { return $true } } catch {} }; return $false }
+          function WaitPing { for ($i = 0; $i -lt 90; $i++) { Start-Sleep 2; try { $r = Invoke-RestMethod http://localhost:3200/ping -TimeoutSec 2; if ($r.app -eq 'almrest') { return $true } } catch {} }; return $false }
           $fail = @()
 
           # case 1: empty old-encoding cluster must be rebuilt as UTF8 and store Arabic
@@ -325,7 +325,7 @@ jobs:
           function Wait-Ping { param([int]$tries)
             for ($i = 0; $i -lt $tries; $i++) {
               Start-Sleep 2
-              try { $r = Invoke-RestMethod http://localhost:3200/ping -TimeoutSec 2; if ($r.app -eq 'almarwa') { return $true } } catch {}
+              try { $r = Invoke-RestMethod http://localhost:3200/ping -TimeoutSec 2; if ($r.app -eq 'almrest') { return $true } } catch {}
             }
             return $false
           }
@@ -591,7 +591,7 @@ jobs:
           function Wait-Ping { param([int]$tries)
             for ($i = 0; $i -lt $tries; $i++) {
               Start-Sleep 2
-              try { $r = Invoke-RestMethod http://localhost:3200/ping -TimeoutSec 2; if ($r.app -eq 'almarwa') { return $true } } catch {}
+              try { $r = Invoke-RestMethod http://localhost:3200/ping -TimeoutSec 2; if ($r.app -eq 'almrest') { return $true } } catch {}
             }
             return $false
           }
