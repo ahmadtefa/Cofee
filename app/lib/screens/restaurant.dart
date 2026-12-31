@@ -1,0 +1,418 @@
+import 'dart:async';
+import 'package:flutter/material.dart';
+import '../api.dart';
+import '../money.dart';
+import '../theme.dart';
+
+/// شاشة الترابيزات: أقسام فوق، شبكة ترابيزات كبيرة بألوان الحالة، والإجمالي على كل ترابيزة.
+/// الضغط على ترابيزة بيفتح فاتورتها. الألوان: أبيض فاضي، نبيتي مشغول، أخضر جاهز، برتقالي متأخر.
+class TablesScreen extends StatefulWidget {
+  const TablesScreen({super.key, required this.api});
+  final Api api;
+  @override
+  State<TablesScreen> createState() => _TablesScreenState();
+}
+
+class _TablesScreenState extends State<TablesScreen> {
+  List<dynamic> areas = [];
+  int areaId = 0;
+  bool loading = true;
+  String? error;
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+    _timer = Timer.periodic(const Duration(seconds: 15), (_) => _load(quiet: true));
+  }
+
+  @override
+  void dispose() { _timer?.cancel(); super.dispose(); }
+
+  Future<void> _load({bool quiet = false}) async {
+    if (!quiet) setState(() { loading = true; error = null; });
+    try {
+      final rows = await widget.api.get('/dining/tables') as List<dynamic>;
+      if (!mounted) return;
+      setState(() {
+        areas = rows;
+        loading = false;
+        if (areas.isNotEmpty && !areas.any((a) => a['id'] == areaId)) areaId = areas.first['id'] as int;
+      });
+    } on ApiError catch (e) {
+      if (mounted) setState(() { loading = false; error = e.message; });
+    }
+  }
+
+  Future<void> _open(Map<String, dynamic> table) async {
+    final id = table['sessionId'] as int?;
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => TableBillScreen(api: widget.api, tableId: table['id'] as int, sessionId: id)));
+    _load(quiet: true);
+  }
+
+  Color _fill(Map<String, dynamic> t) {
+    if (t['busy'] != true) return Colors.white;
+    if ((t['late'] as num? ?? 0) > 0) return const Color(0xFFFFF4E5);
+    if ((t['ready'] as num? ?? 0) > 0) return const Color(0xFFF1FBF4);
+    return const Color(0xFFFFF7F7);
+  }
+
+  Color _edge(Map<String, dynamic> t) {
+    if (t['busy'] != true) return const Color(0xFFCFD6E0);
+    if ((t['late'] as num? ?? 0) > 0) return const Color(0xFFC97A10);
+    if ((t['ready'] as num? ?? 0) > 0) return Brand.ok;
+    return const Color(0xFF7B1F2B);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final area = areas.firstWhere((a) => a['id'] == areaId, orElse: () => null);
+    final tables = (area?['tables'] as List<dynamic>? ?? const []);
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        if (loading) const LinearProgressIndicator(minHeight: 3),
+        if (error != null) Padding(padding: const EdgeInsets.only(bottom: 12), child: _ErrorLine(text: error!)),
+        SizedBox(height: 44, child: ListView(scrollDirection: Axis.horizontal, children: [
+          for (final a in areas)
+            Padding(padding: const EdgeInsets.only(left: 8), child: ChoiceChip(
+              label: Text('${a['name']} (${(a['tables'] as List).length})'),
+              selected: a['id'] == areaId,
+              onSelected: (_) => setState(() => areaId = a['id'] as int),
+            )),
+        ])),
+        const SizedBox(height: 12),
+        Expanded(child: LayoutBuilder(builder: (context, box) {
+          final cols = (box.maxWidth / 190).floor().clamp(2, 8);
+          return GridView.builder(
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: cols, mainAxisExtent: 132, crossAxisSpacing: 12, mainAxisSpacing: 12),
+            itemCount: tables.length,
+            itemBuilder: (context, k) {
+              final t = tables[k] as Map<String, dynamic>;
+              final busy = t['busy'] == true;
+              final late = (t['late'] as num? ?? 0) > 0;
+              final ready = (t['ready'] as num? ?? 0) > 0;
+              return InkWell(
+                key: Key('table-${t['number']}'),
+                onTap: () => _open(t),
+                borderRadius: BorderRadius.circular(16),
+                child: Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(color: _fill(t), borderRadius: BorderRadius.circular(16), border: Border.all(color: _edge(t), width: 2)),
+                  child: Stack(children: [
+                    Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text('${t['number']}', style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w900, color: Brand.navy)),
+                      const Spacer(),
+                      Text(busy ? (ready ? 'جاهز للتسليم' : ((t['inKitchen'] as num? ?? 0) > 0 ? 'في المطبخ ${t['inKitchen']} · ${t['items']} صنف' : '${t['items']} صنف · على الترابيزة')) : 'فاضية',
+                        style: const TextStyle(fontSize: 13, color: Brand.textSecondary)),
+                      if (busy) Text(fmtMoney(t['totalPiasters'] as int? ?? 0), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Color(0xFF7B1F2B))),
+                    ]),
+                    if (late || ready) Positioned(top: 0, left: 0, child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                      decoration: BoxDecoration(color: late ? const Color(0xFFC97A10) : Brand.ok, borderRadius: BorderRadius.circular(999)),
+                      child: Text(late ? 'متأخر ${t['late']}' : 'جاهز ${t['ready']}', style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)),
+                    )),
+                  ]),
+                ),
+              );
+            },
+          );
+        })),
+      ]),
+    );
+  }
+}
+
+/// فاتورة الترابيزة: السطور، إضافة طلب، إرسال للمطبخ، والتحصيل.
+class TableBillScreen extends StatefulWidget {
+  const TableBillScreen({super.key, required this.api, required this.tableId, this.sessionId});
+  final Api api;
+  final int tableId;
+  final int? sessionId;
+  @override
+  State<TableBillScreen> createState() => _TableBillScreenState();
+}
+
+class _TableBillScreenState extends State<TableBillScreen> {
+  Map<String, dynamic>? bill;
+  int? sessionId;
+  bool loading = true;
+  String? error;
+
+  @override
+  void initState() {
+    super.initState();
+    sessionId = widget.sessionId;
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() { loading = true; error = null; });
+    try {
+      if (sessionId == null) {
+        final s = await widget.api.post('/dining/tables/${widget.tableId}/open', {}) as Map<String, dynamic>;
+        sessionId = s['id'] as int;
+      }
+      final b = await widget.api.get('/dining/sessions/$sessionId') as Map<String, dynamic>;
+      if (mounted) setState(() { bill = b; loading = false; });
+    } on ApiError catch (e) {
+      if (mounted) setState(() { loading = false; error = e.message; });
+    }
+  }
+
+  Future<void> _send() async {
+    try {
+      await widget.api.post('/dining/sessions/$sessionId/send', {});
+      await _load();
+    } on ApiError catch (e) {
+      if (mounted) setState(() => error = e.message);
+    }
+  }
+
+  Future<void> _settle() async {
+    final total = bill?['totalPiasters'] as int? ?? 0;
+    try {
+      final r = await widget.api.post('/dining/sessions/$sessionId/settle', {'cashPiasters': total}) as Map<String, dynamic>;
+      if (!mounted) return;
+      Navigator.of(context).pop();
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('تم التحصيل — فاتورة ${r['saleNumber'] ?? ''}')));
+    } on ApiError catch (e) {
+      if (mounted) setState(() => error = e.message);
+    }
+  }
+
+  Future<void> _addItems() async {
+    final picked = await showModalBottomSheet<List<Map<String, dynamic>>>(
+      context: context, isScrollControlled: true,
+      builder: (_) => _ItemPicker(api: widget.api),
+    );
+    if (picked == null || picked.isEmpty) return;
+    try {
+      await widget.api.post('/dining/sessions/$sessionId/lines', {'lines': picked});
+      await _load();
+    } on ApiError catch (e) {
+      if (mounted) setState(() => error = e.message);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final b = bill;
+    final lines = (b?['lines'] as List<dynamic>? ?? const []);
+    return Scaffold(
+      appBar: AppBar(title: Text(b == null ? 'ترابيزة' : 'ترابيزة ${b['tableNumber']} — ${b['area']}')),
+      body: loading && b == null
+          ? const Center(child: CircularProgressIndicator())
+          : ListView(padding: const EdgeInsets.all(16), children: [
+              if (error != null) Padding(padding: const EdgeInsets.only(bottom: 12), child: _ErrorLine(text: error!)),
+              for (final l in lines) ListTile(
+                dense: true,
+                title: Text('${l['qty']} × ${l['name']}${(l['optionsText'] ?? '') == '' ? '' : ' (${l['optionsText']})'}'),
+                subtitle: l['status'] == 'DRAFT' ? const Text('مسودة — لسه ما اتبعتش', style: TextStyle(color: Brand.warn)) : null,
+                trailing: Text(fmtMoney((l['unitPricePiasters'] as int) * (l['qty'] as int))),
+              ),
+              if (lines.isEmpty) const Padding(padding: EdgeInsets.symmetric(vertical: 24), child: Text('مفيش أصناف على الحساب لسه.', style: TextStyle(color: Brand.textSecondary))),
+              const Divider(height: 28),
+              Row(children: [
+                Text('الإجمالي: ${fmtMoney(b?['totalPiasters'] as int? ?? 0)}', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: Color(0xFF7B1F2B))),
+                const Spacer(),
+                if ((b?['unsent'] as int? ?? 0) > 0) Text('${b!['unsent']} سطر لسه ما اتبعتش', style: const TextStyle(color: Brand.warn)),
+              ]),
+              const SizedBox(height: 16),
+              Wrap(spacing: 10, runSpacing: 10, children: [
+                FilledButton.icon(onPressed: _addItems, icon: const Icon(Icons.add), label: const Text('+ طلب')),
+                FilledButton.tonalIcon(onPressed: (b?['unsent'] as int? ?? 0) > 0 ? _send : null, icon: const Icon(Icons.send), label: Text('إرسال للمطبخ${(b?['unsent'] as int? ?? 0) > 0 ? ' (${b!['unsent']})' : ''}')),
+                FilledButton.icon(onPressed: (b?['totalPiasters'] as int? ?? 0) > 0 ? _settle : null, icon: const Icon(Icons.payments), label: const Text('تحصيل')),
+              ]),
+            ]),
+    );
+  }
+}
+
+/// اختيار الأصناف: قايمة قابلة للبحث، والكمية بتتجمع فوق.
+class _ItemPicker extends StatefulWidget {
+  const _ItemPicker({required this.api});
+  final Api api;
+  @override
+  State<_ItemPicker> createState() => _ItemPickerState();
+}
+
+class _ItemPickerState extends State<_ItemPicker> {
+  List<dynamic> items = [];
+  final Map<int, Map<String, dynamic>> cart = {};
+  String q = '';
+
+  @override
+  void initState() { super.initState(); _search(''); }
+
+  Future<void> _search(String text) async {
+    try {
+      final rows = await widget.api.get('/items${text.isEmpty ? '' : '?q=${Uri.encodeQueryComponent(text)}'}') as List<dynamic>;
+      if (mounted) setState(() => items = rows.where((i) => i['kind'] != 'RAW').toList());
+    } on ApiError {
+      // الشاشة بتفضل فاضية والقايمة بتترجع بالبحث التالي
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: MediaQuery.of(context).size.height * 0.8,
+      child: Padding(padding: const EdgeInsets.all(16), child: Column(children: [
+        TextField(decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'دوّر على صنف…'), onChanged: (v) { q = v; _search(v); }),
+        const SizedBox(height: 8),
+        if (cart.isNotEmpty) Wrap(spacing: 8, runSpacing: 8, children: [
+          for (final e in cart.values) Chip(label: Text('${e['name']} × ${e['qty']}'), onDeleted: () => setState(() => cart.remove(e['itemId']))),
+        ]),
+        const SizedBox(height: 8),
+        Expanded(child: GridView.builder(
+          gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 220, mainAxisExtent: 64, crossAxisSpacing: 8, mainAxisSpacing: 8),
+          itemCount: items.length,
+          itemBuilder: (context, k) {
+            final it = items[k] as Map<String, dynamic>;
+            return OutlinedButton(
+              onPressed: () => setState(() {
+                final id = it['id'] as int;
+                cart.putIfAbsent(id, () => {'itemId': id, 'name': it['name'], 'qty': 0})['qty'] = (cart[id]!['qty'] as int) + 1;
+              }),
+              child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('${it['name']}', maxLines: 1, overflow: TextOverflow.ellipsis),
+                Text(fmtMoney(it['pricePiasters'] as int? ?? 0), style: const TextStyle(color: Brand.money, fontSize: 12)),
+              ]),
+            );
+          },
+        )),
+        const SizedBox(height: 8),
+        Row(children: [
+          Expanded(child: OutlinedButton(onPressed: () => Navigator.pop(context), child: const Text('رجوع'))),
+          const SizedBox(width: 10),
+          Expanded(child: FilledButton(
+            onPressed: cart.isEmpty ? null : () => Navigator.pop(context, [for (final e in cart.values) {'itemId': e['itemId'], 'qty': e['qty']}]),
+            child: const Text('إضافة للحساب'),
+          )),
+        ]),
+      ])),
+    );
+  }
+}
+
+/// شاشة المطبخ أو البار: تذاكر بالأصناف والوقت المنقضي، وزرار واحد «جاهز».
+class KitchenScreen extends StatefulWidget {
+  const KitchenScreen({super.key, required this.api, required this.station});
+  final Api api;
+  final String station; // KITCHEN أو DRINKS
+  @override
+  State<KitchenScreen> createState() => _KitchenScreenState();
+}
+
+class _KitchenScreenState extends State<KitchenScreen> {
+  List<dynamic> tickets = [];
+  bool loading = true;
+  String? error;
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+    _timer = Timer.periodic(const Duration(seconds: 10), (_) => _load(quiet: true));
+  }
+
+  @override
+  void dispose() { _timer?.cancel(); super.dispose(); }
+
+  Future<void> _load({bool quiet = false}) async {
+    if (!quiet) setState(() { loading = true; error = null; });
+    try {
+      final rows = await widget.api.get('/kitchen/tickets?station=${widget.station}') as List<dynamic>;
+      if (mounted) setState(() { tickets = rows; loading = false; });
+    } on ApiError catch (e) {
+      if (mounted) setState(() { loading = false; error = e.message; });
+    }
+  }
+
+  Future<void> _act(int id, String action) async {
+    try {
+      await widget.api.post('/kitchen/tickets/$id/$action', {});
+      await _load(quiet: true);
+    } on ApiError catch (e) {
+      if (mounted) setState(() => error = e.message);
+    }
+  }
+
+  int _minutes(Map<String, dynamic> t) {
+    final started = DateTime.tryParse('${t['startedAt'] ?? t['at'] ?? ''}')?.toLocal();
+    if (started == null) return 0;
+    final m = DateTime.now().difference(started).inMinutes;
+    return m < 0 ? 0 : m;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final limit = widget.station == 'DRINKS' ? 10 : 15;
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        if (loading) const LinearProgressIndicator(minHeight: 3),
+        if (error != null) Padding(padding: const EdgeInsets.only(bottom: 12), child: _ErrorLine(text: error!)),
+        Expanded(child: LayoutBuilder(builder: (context, box) {
+          final cols = (box.maxWidth / 320).floor().clamp(1, 4);
+          return GridView.builder(
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: cols, mainAxisExtent: 210, crossAxisSpacing: 12, mainAxisSpacing: 12),
+            itemCount: tickets.length,
+            itemBuilder: (context, k) {
+              final t = tickets[k] as Map<String, dynamic>;
+              final mins = _minutes(t);
+              final late = t['status'] != 'READY' && mins >= limit;
+              final ready = t['status'] == 'READY';
+              final lines = (t['lines'] as List<dynamic>? ?? const []);
+              return Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: ready ? const Color(0xFFF1FBF4) : (late ? const Color(0xFFFDF0EF) : Colors.white),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: ready ? Brand.ok : (late ? Brand.danger : (t['status'] == 'NEW' ? Brand.warn : const Color(0xFFD5DAE3))), width: 2),
+                ),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Row(children: [
+                    Text('ترابيزة ${t['tableNumber']}', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: Brand.navy)),
+                    const Spacer(),
+                    Text('$mins د${late ? ' — متأخر' : ''}', style: TextStyle(fontWeight: FontWeight.w700, color: late ? Brand.danger : Brand.textSecondary)),
+                  ]),
+                  Text('${t['area']} · ${t['status'] == 'NEW' ? 'جديد' : (t['status'] == 'PREPARING' ? 'قيد التحضير' : 'جاهز')}', style: const TextStyle(fontSize: 12, color: Brand.textSecondary)),
+                  const SizedBox(height: 6),
+                  Expanded(child: ListView(children: [
+                    for (final l in lines) Text('${l['qty']} × ${l['name']}${(l['options'] ?? '') == '' ? '' : ' (${l['options']})'}', style: const TextStyle(fontSize: 14)),
+                  ])),
+                  Row(children: [
+                    if (!ready) FilledButton(onPressed: () => _act(t['id'] as int, 'ready'), child: const Text('جاهز')),
+                    if (ready) ...[
+                      FilledButton(onPressed: () => _act(t['id'] as int, 'served'), child: const Text('تم التسليم')),
+                      const SizedBox(width: 8),
+                      OutlinedButton(onPressed: () => _act(t['id'] as int, 'back'), child: const Text('رجوع')),
+                    ],
+                  ]),
+                ]),
+              );
+            },
+          );
+        })),
+      ]),
+    );
+  }
+}
+
+
+/// سطر خطأ موحّد في الشاشة (أحمر فاتح، والنص مقروء).
+class _ErrorLine extends StatelessWidget {
+  const _ErrorLine({required this.text});
+  final String text;
+  @override
+  Widget build(BuildContext context) => Container(
+    width: double.infinity,
+    padding: const EdgeInsets.all(12),
+    decoration: BoxDecoration(color: const Color(0xFFFDECEC), borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFFF3B4B4))),
+    child: Text(text, style: const TextStyle(color: Color(0xFF8A1C1C), fontWeight: FontWeight.w600)),
+  );
+}
