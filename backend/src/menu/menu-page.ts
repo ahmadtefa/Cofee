@@ -57,6 +57,10 @@ const JS = `(function(){
 var m=location.pathname.match(/^\\/m\\/([A-Za-z0-9]{6,64})/); if(!m) return; var token=m[1];
 var cart=[], menu=null, pending=null;
 function q(id){return document.getElementById(id);}
+// الطلب من غير نت: السلة والطلب المستني بيتخزنوا على الموبايل، ومفتاح الإرسال بيفضل نفسه فمفيش تكرار
+function store(k,v){try{localStorage.setItem('almr-'+token+'-'+k,JSON.stringify(v));}catch(e){}}
+function fetchStored(k){try{var s=localStorage.getItem('almr-'+token+'-'+k);return s?JSON.parse(s):null;}catch(e){return null;}}
+function drop(k){try{localStorage.removeItem('almr-'+token+'-'+k);}catch(e){}}
 function money(p){return (p/100).toFixed(2);}
 function toast(t){var n=q('note');n.textContent=t;n.hidden=false;clearTimeout(n._t);n._t=setTimeout(function(){n.hidden=true;},2600);}
 function find(id){var out=null;(menu.groups||[]).forEach(function(g){g.items.forEach(function(i){if(i.id===id)out=i;});});return out;}
@@ -87,6 +91,7 @@ function sync(){
   var n=0,total=0;
   cart.forEach(function(c){n+=c.qty;var it=find(c.itemId);if(it)total+=(c.base+delta(it,c.options))*c.qty;});
   q('cartBar').hidden=n===0; q('cartSum').textContent=n?(n+' صنف — '+money(total)):'';
+  store('cart',cart);
 }
 function openSheet(it){
   pending={item:it,sel:{}};
@@ -128,14 +133,21 @@ function send(){
   if(!cart.length) return;
   var lines=cart.map(function(c){return {itemId:c.itemId,qty:c.qty,options:c.options};});
   var key=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random());
+  // بنحفظ الطلب بمفتاحه قبل المحاولة: لو النت قطع، نفس الطلب بيتصرف بنفس المفتاح فمايتكررش
+  store('pending',{lines:lines,clientKey:key,at:Date.now()});
+  flush();
+}
+function flush(){
+  var p=fetchStored('pending'); if(!p) return;
   q('send').disabled=true;
-  fetch('/menu/'+token+'/order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lines:lines,clientKey:key})})
+  fetch('/menu/'+token+'/order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lines:p.lines,clientKey:p.clientKey})})
     .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j};});})
     .then(function(x){
       q('send').disabled=false;
-      if(!x.ok){toast(x.j.message||'مش قادر أبعت الطلب');return;}
-      cart=[];sync();toast('وصل طلبك للمطبخ.');q('status').hidden=false;poll();
-    }).catch(function(){q('send').disabled=false;q('offline').hidden=false;});
+      if(x.j&&x.j.duplicate){drop('pending');cart=[];sync();toast('طلبك وصل خلاص.');q('status').hidden=false;poll();return;}
+      if(!x.ok){drop('pending');toast(x.j.message||'مش قادر أبعت الطلب');return;}
+      drop('pending');cart=[];sync();toast('وصل طلبك للمطبخ.');q('status').hidden=false;poll();
+    }).catch(function(){q('send').disabled=false;q('offline').hidden=false;toast('الطلب محفوظ على الموبايل، هيتصرف أول ما النت يرجع.');});
 }
 function poll(){
   fetch('/menu/'+token+'/status').then(function(r){return r.json();}).then(function(s){
@@ -150,10 +162,17 @@ function load(){
     if(!x.ok){q('offline').hidden=false;return;}
     menu=x.j; q('shop').textContent=menu.shopName||'المنيو';
     q('table').textContent='ترابيزة '+(menu.tableNumber||'')+(menu.area?(' — '+menu.area):'');
-    q('offline').hidden=true; render(); sync(); if(menu.sessionOpen){q('status').hidden=false;poll();}
+    q('offline').hidden=true;
+    var saved=fetchStored('cart'); if(saved&&saved.length){cart=saved;}
+    render(); sync();
+    if(fetchStored('pending')) flush();
+    if(menu.sessionOpen){q('status').hidden=false;poll();}
   }).catch(function(){q('offline').hidden=false;});
 }
 q('send').onclick=send;
+// أول ما النت يرجع، أو كل ربع دقيقة، بنحاول نصرف الطلب المستني
+window.addEventListener('online',function(){flush();});
+setInterval(function(){ if(fetchStored('pending')) flush(); },15000);
 q('complain').onclick=function(){
   fetch('/menu/'+token+'/complaint',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({reason:'الطلب اتأخر'})})
     .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j};});})
@@ -165,15 +184,17 @@ load(); setInterval(poll,5000);
 
 @Controller('m')
 export class MenuPageController {
-  /** صفحة المنيو نفسها. */
-  @Public() @Get(':token') @Header('Content-Security-Policy', CSP) @Header('Content-Type', 'text/html; charset=utf-8')
-  page(@Param('token') _t: string) { return PAGE; }
-
+  // ملفات الصفحة بتتسجل قبل :token، وإلا «app.js» و«app.css» كانوا بيتفسّروا كأنهم كود ترابيزة
+  // والصفحة كانت بتستلم HTML مكان السكربت والستايل، فالمنيو مايشتغلش على الموبايل.
   @Public() @Get('app.js') @Header('Content-Type', 'application/javascript; charset=utf-8')
   js() { return JS; }
 
   @Public() @Get('app.css') @Header('Content-Type', 'text/css; charset=utf-8')
   css() { return CSS; }
+
+  /** صفحة المنيو نفسها. */
+  @Public() @Get(':token') @Header('Content-Security-Policy', CSP) @Header('Content-Type', 'text/html; charset=utf-8')
+  page(@Param('token') _t: string) { return PAGE; }
 }
 
 /** مكتبة رسم الـQR (MIT، qrcode-generator) بتتقدم من نفس السيرفر عشان الصفحة تفضل بلا أي مصدر خارجي. */
