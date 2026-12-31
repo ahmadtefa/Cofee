@@ -86,6 +86,12 @@ Future<void> _seedRestaurant() async {
   for (final t in ready) {
     if (((t as Map)['sessionId'] as num) == s3) await api.post('/kitchen/tickets/${t['id']}/ready', {});
   }
+  // ترابيزة اتحصّلت خلاص: عشان شاشة المدير تورّي مبيعات وربح حقيقيين مش أصفار
+  final sPaid = await openTable(tables[5]);
+  await order(sPaid, [{'itemId': idOf('بيتزا'), 'qty': 1}, {'itemId': idOf('قهوة'), 'qty': 2}]);
+  final bill = await api.get('/dining/sessions/$sPaid') as Map<String, dynamic>;
+  final total = (bill['totalPiasters'] as num).toInt();
+  if (total > 0) await api.post('/dining/sessions/$sPaid/settle', {'cashPiasters': total});
   // ترابيزة فيها سطر مسودة وشكوى
   final s4 = await openTable(tables[4]);
   await order(s4, [{'itemId': idOf('بيتزا'), 'qty': 1}, {'itemId': idOf('شاي'), 'qty': 2}]);
