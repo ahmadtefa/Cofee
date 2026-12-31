@@ -102,7 +102,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: almarwa-lite-fast-setup
-          path: dist/Almarwa-Lite-Setup.exe
+          path: dist/Almarwa-Restaurants-Setup.exe
           retention-days: 7
 
       - name: Publish the prerelease
@@ -121,4 +121,4 @@ jobs:
               --title "Almarwa Restaurants v0.1.0 setup ${GITHUB_SHA::7}" \
               --notes "Fast build of ${GITHUB_REF_NAME} at ${GITHUB_SHA::7}. Run ${GITHUB_RUN_ID}. Not the proven Setup: the full CI run is what proves install, upgrade and uninstall."
           fi
-          gh release upload "$tag" dist/Almarwa-Lite-Setup.exe --clobber
+          gh release upload "$tag" dist/Almarwa-Restaurants-Setup.exe --clobber
