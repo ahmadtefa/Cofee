@@ -124,7 +124,7 @@ jobs:
           Pop-Location
           $s = "installer/stage/server"
           New-Item -ItemType Directory -Force "$s/backend" | Out-Null
-          Copy-Item (Get-Command node).Source "$s/almrest-node.exe"
+          Copy-Item (Get-Command node).Source "$s/almrestro-node.exe"
           Copy-Item installer/server/* $s
           # VC++ runtime bundled with the app: a clean Windows without the redistributable must still start node and PostgreSQL
           $crt = @('vcruntime140.dll','vcruntime140_1.dll','msvcp140.dll')
@@ -152,7 +152,7 @@ jobs:
         shell: pwsh
         run: |
           $s = "installer/stage/server"
-          $need = @("almrest-node.exe","start-server.cmd","start-server.vbs","backend/dist/main.js","web/index.html","backend/prisma/schema.prisma","backend/package.json","backend/node_modules/.prisma/client","backend/node_modules/@embedded-postgres/windows-x64",
+          $need = @("almrestro-node.exe","start-server.cmd","start-server.vbs","backend/dist/main.js","web/index.html","backend/prisma/schema.prisma","backend/package.json","backend/node_modules/.prisma/client","backend/node_modules/@embedded-postgres/windows-x64",
                     "vcruntime140.dll","vcruntime140_1.dll","msvcp140.dll")
           foreach ($n in $need) { if (-not (Test-Path "$s/$n")) { throw "missing in Setup server bundle: $n" } else { Write-Host "ok  $n" } }
           if (Test-Path "$s/backend/public-key.pem") { Write-Host "ok  public-key.pem (activation enabled)" } else { Write-Warning "public-key.pem missing: trial only" }
@@ -179,7 +179,7 @@ jobs:
           $stage = $app
           icacls $data /grant "Users:(OI)(CI)M" /T /C | Out-Null
           $cred = New-Object System.Management.Automation.PSCredential('.\almsmoke', $pw)
-          $cmd = "set ALMREST_DATA=$data&& set TEMP=$data\tmp&& set TMP=$data\tmp&& set WORKERS=1&& `"$stage\server\almrest-node.exe`" dist/main.js"
+          $cmd = "set ALMREST_DATA=$data&& set TEMP=$data\tmp&& set TMP=$data\tmp&& set WORKERS=1&& `"$stage\server\almrestro-node.exe`" dist/main.js"
           $p = Start-Process -FilePath cmd.exe -ArgumentList "/c $cmd" -WorkingDirectory "$stage\server\backend" -Credential $cred -PassThru -RedirectStandardOutput "$data\out.log" -RedirectStandardError "$data\err.log" -ErrorAction Stop
           $ok = $false
           for ($i = 0; $i -lt 90 -and -not $ok; $i++) {
@@ -193,7 +193,7 @@ jobs:
           } else { Write-Host "server did not answer (exited: $($p.HasExited))" }
           Get-Content "$data\out.log","$data\err.log" -ErrorAction SilentlyContinue | Select-Object -Last 80
           Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
-          Get-Process almrest-node,postgres -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+          Get-Process almrestro-node,postgres -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
           if (-not $ok) { throw "smoke test failed" }
       - name: Old-encoding (WIN1252) data folder is rebuilt, or protected when it has data
         timeout-minutes: 8
@@ -203,7 +203,7 @@ jobs:
           $pw = ConvertTo-SecureString 'Sm0ke-Test-Pw-9271!' -AsPlainText -Force
           $cred = New-Object System.Management.Automation.PSCredential('.\almsmoke', $pw)
           $app = "C:\Program Files\AlmarwaRestaurants"
-          $node = "$app\server\almrest-node.exe"
+          $node = "$app\server\almrestro-node.exe"
           $be = "$app\server\backend"
           @'
           import EmbeddedPostgres from 'embedded-postgres';
@@ -252,7 +252,7 @@ jobs:
             [void]$q.WaitForExit(60000)
           }
           function Logs($d) { Get-Content "$d\o*.log","$d\e*.log" -ErrorAction SilentlyContinue | Select-Object -Last 40 }
-          function KillAll { param($d) if ($d) { StopPg $d }; Get-Process almrest-node,postgres -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep 3 }
+          function KillAll { param($d) if ($d) { StopPg $d }; Get-Process almrestro-node,postgres -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep 3 }
           function WaitPing { for ($i = 0; $i -lt 90; $i++) { Start-Sleep 2; try { $r = Invoke-RestMethod http://localhost:3200/ping -TimeoutSec 2; if ($r.app -eq 'almrest') { return $true } } catch {} }; return $false }
           $fail = @()
 
@@ -303,7 +303,7 @@ jobs:
             # -Wait also waits for a child process (the server) that still holds the inherited handles, and hangs
             if (-not $p.WaitForExit(600000)) { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; throw "the process did not finish in 10 minutes" }
             if ($p.ExitCode -ne 0) { throw "Setup round $round exit code $($p.ExitCode)" }
-            taskkill /F /T /IM almrest-node.exe 2>$null | Out-Null
+            taskkill /F /T /IM almrestro-node.exe 2>$null | Out-Null
             if (-not (Test-Path $dest)) { throw "round ${round}: installed public-key.pem missing" }
             $got = (Get-FileHash $dest -Algorithm SHA256).Hash
             if ($got -ne $want) { throw "round ${round}: installed public-key.pem differs from distribution/public-key.pem" }
@@ -688,7 +688,7 @@ jobs:
           # The picture is the installed program itself on that fresh machine, before anybody has
           # typed anything into it.
           Add-Type -AssemblyName System.Windows.Forms,System.Drawing
-          $ui = Start-Process -FilePath (Join-Path $app 'almarwa_lite.exe') -PassThru
+          $ui = Start-Process -FilePath (Join-Path $app 'almarwa_restaurants.exe') -PassThru
           Start-Sleep -Seconds 25
           $bounds = [Windows.Forms.SystemInformation]::VirtualScreen
           $bmp = New-Object Drawing.Bitmap($bounds.Width, $bounds.Height)
@@ -725,3 +725,29 @@ jobs:
               --notes "Prerelease build of ${GITHUB_REF_NAME} at ${GITHUB_SHA::7}. CI run ${GITHUB_RUN_ID}, all jobs green."
           fi
           gh release upload "$tag" dist/Almarwa-Restaurants-Setup.exe --clobber
+
+  windows-coexist:
+    # جهاز المحل ممكن يكون عليه «المروه لايت» أصلاً. البرنامجين لازم يعيشوا على نفس الجهاز من غير ما واحد يمسح
+    # التاني: الوظيفة دي بتثبّت سيتاب اللايت المنشور الأول، وبعدين سيتاب المطعم على نفس الجهاز، وتشغّل الاتنين
+    # في نفس الوقت، وتشيل واحد وتسيب التاني شغال ببياناته، وتتأكد إن رسالة "DeleteFile failed; code 5" اللي
+    # ظهرت على جهاز أحمد (31 ديسمبر) بقت رسالة عربية مفهومة. كل الخطوات في installer/coexist-proof.ps1.
+    runs-on: windows-latest
+    needs: [windows-setup]
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: almarwa-lite-setup
+          path: dist
+      - name: Install both programs and prove they live side by side
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: pwsh -NoProfile -ExecutionPolicy Bypass -File installer/coexist-proof.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coexist-proof
+          path: C:\ProgramData\coexist
+          if-no-files-found: warn

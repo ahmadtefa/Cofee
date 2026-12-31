@@ -7,8 +7,8 @@ Add-Type -AssemblyName System.Drawing
 $serverDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $appDir = Split-Path -Parent $serverDir
 $iconPath = Join-Path $appDir 'app_icon.ico'
-$exe = Join-Path $appDir 'almarwa_lite.exe'
-$node = Join-Path $serverDir 'almrest-node.exe'
+$exe = Join-Path $appDir 'almarwa_restaurants.exe'
+$node = Join-Path $serverDir 'almrestro-node.exe'
 $resetMjs = Join-Path $serverDir 'reset-owner.mjs'
 
 $ni = New-Object System.Windows.Forms.NotifyIcon

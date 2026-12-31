@@ -22,7 +22,7 @@ String serverLogHint({String? logPath}) {
   try {
     final path = logPath ?? '${Platform.environment['ProgramData'] ?? r'C:\ProgramData'}\\AlmarwaRestaurants\\server.log';
     final f = File(path);
-    if (!f.existsSync()) return '\n\nملف السجل مش موجود ($path): يعني السيرفر ما بدأش خالص. شغّل «Almarwa Server» من قائمة Start.';
+    if (!f.existsSync()) return '\n\nملف السجل مش موجود ($path): يعني السيرفر ما بدأش خالص. شغّل «Almarwa Restaurants Server» من قائمة Start.';
     final lines = const LineSplitter().convert(utf8.decode(f.readAsBytesSync(), allowMalformed: true)).map(cleanLogLine).where((l) => l.isNotEmpty).toList();
     final tail = lines.length > 8 ? lines.sublist(lines.length - 8) : lines;
     final log = tail.join('\n');
@@ -56,7 +56,7 @@ Future<String?> startLocalServer({String? exePath, bool Function(String)? exists
     await (run ?? (a, b) => Process.start(a, b, mode: ProcessStartMode.detached))('wscript.exe', [path]);
     return null;
   } catch (_) {
-    return 'مش قادر أشغّل السيرفر من البرنامج. جرّب من قائمة Start: «Almarwa Server».';
+    return 'مش قادر أشغّل السيرفر من البرنامج. جرّب من قائمة Start: «Almarwa Restaurants Server».';
   }
 }
 

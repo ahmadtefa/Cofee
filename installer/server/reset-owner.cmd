@@ -7,6 +7,6 @@ echo.
 echo   إعادة تعيين كلمة مرور صاحب المحل — المروه للمطاعم والكافيهات
 echo   بتغيّر كلمة مرور المالك بس. مفيش أي بيانات تانية بتتغير.
 echo.
-powershell -NoProfile -ExecutionPolicy Bypass -Command "$s = Read-Host -AsSecureString 'اكتب كلمة المرور الجديدة (6 حروف أو أكتر)'; $b = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($s); $plain = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($b); $plain | & '%HERE%almrest-node.exe' '%HERE%server\reset-owner.mjs' --reset-owner-password"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$s = Read-Host -AsSecureString 'اكتب كلمة المرور الجديدة (6 حروف أو أكتر)'; $b = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($s); $plain = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($b); $plain | & '%HERE%almrestro-node.exe' '%HERE%server\reset-owner.mjs' --reset-owner-password"
 echo.
 pause

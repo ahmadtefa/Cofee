@@ -40,7 +40,7 @@ function run(args: string[], env: NodeJS.ProcessEnv, cwd?: string) {
 export function applySchema(env: NodeJS.ProcessEnv = process.env, cwd: string = process.cwd()): void {
   const first = run(['db', 'push', '--skip-generate'], env, cwd);
   if (first.ok) return;
-  if (first.timedOut) throw new Error('تجهيز جداول البرنامج أخد أكتر من 5 دقايق. قفل برنامج الحماية مؤقتًا أو أضف C:\\ProgramData\\AlmarwaRestaurants للاستثناءات، وبعدين شغّل «Almarwa Server» تاني.');
+  if (first.timedOut) throw new Error('تجهيز جداول البرنامج أخد أكتر من 5 دقايق. قفل برنامج الحماية مؤقتًا أو أضف C:\\ProgramData\\AlmarwaRestaurants للاستثناءات، وبعدين شغّل «Almarwa Restaurants Server» تاني.');
   if (/accept-data-loss/.test(first.out)) {
     const diff = run(['migrate', 'diff', '--from-url', env.DATABASE_URL ?? '', '--to-schema-datamodel', join(cwd, 'prisma', 'schema.prisma'), '--script'], env, cwd);
     if (diff.ok && isSafeSchemaSql(diff.out).safe) {
@@ -50,5 +50,5 @@ export function applySchema(env: NodeJS.ProcessEnv = process.env, cwd: string = 
       throw new Error('نسخة البيانات القديمة محتاجة تغيير ممكن يمسح بيانات، فالبرنامج وقف علشان ما يضيّعش حاجة. اعمل نسخة احتياطية من C:\\ProgramData\\AlmarwaRestaurants وكلّم الدعم الفني قبل ما تكمل.');
     }
   }
-  throw new Error('فشل تجهيز جداول البرنامج. شوف آخر سطور السجل C:\\ProgramData\\AlmarwaRestaurants\\server.log. جرّب تقفل برنامج الحماية مؤقتًا، وبعدين شغّل «Almarwa Server» تاني، ولو فضل نفس الخطأ كلّم الدعم الفني.');
+  throw new Error('فشل تجهيز جداول البرنامج. شوف آخر سطور السجل C:\\ProgramData\\AlmarwaRestaurants\\server.log. جرّب تقفل برنامج الحماية مؤقتًا، وبعدين شغّل «Almarwa Restaurants Server» تاني، ولو فضل نفس الخطأ كلّم الدعم الفني.');
 }

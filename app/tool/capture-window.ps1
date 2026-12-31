@@ -4,7 +4,7 @@
 param(
   [string]$Name = 'shot',
   [string]$Out = '.',
-  [string]$Proc = 'almarwa_lite'
+  [string]$Proc = 'almarwa_restaurants'
 )
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing

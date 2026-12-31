@@ -3,7 +3,7 @@
  *
  * الاستخدام (ويندوز، والبرنامج مفتوح علشان قاعدة البيانات تكون شغالة):
  *   "C:\Program Files\AlmarwaRestaurants\reset-owner.cmd"                 ← بيسأل عن كلمة المرور وهي مستخبية
- *   echo كلمة-المرور | "...\server\almrest-node.exe" "...\server\reset-owner.mjs" --reset-owner-password
+ *   echo كلمة-المرور | "...\server\almrestro-node.exe" "...\server\reset-owner.mjs" --reset-owner-password
  *
  * بيقرأ بورت قاعدة البيانات من postmaster.pid في مجلد البيانات، وبيحدّث صف المالك بس،
  * وبيسجل سطر في سجل العمليات. مفيش أي حذف ولا تعديل على أي جدول تاني.

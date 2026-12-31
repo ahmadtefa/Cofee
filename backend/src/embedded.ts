@@ -144,7 +144,7 @@ export async function ensureDatabase(): Promise<void> {
         await new Promise(r => setTimeout(r, 1500)); // let Windows release the files
         try { rmSync(pgDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 500 }); }
         catch (e: any) {
-          throw new Error(`مقدرناش نمسح مجلد قاعدة البيانات القديم (${pgDir}): ${e?.code ?? e?.message ?? 'سبب غير معروف'}. اقفل أي نسخة شغالة من المروه (Task Manager: almrest-node.exe و postgres.exe) أو اعمل Restart للجهاز، وبعدين شغّل البرنامج تاني.`);
+          throw new Error(`مقدرناش نمسح مجلد قاعدة البيانات القديم (${pgDir}): ${e?.code ?? e?.message ?? 'سبب غير معروف'}. اقفل أي نسخة شغالة من المروه (Task Manager: almrestro-node.exe و postgres.exe) أو اعمل Restart للجهاز، وبعدين شغّل البرنامج تاني.`);
         }
         pg = make();
         await step('تجهيز', () => pg.initialise());

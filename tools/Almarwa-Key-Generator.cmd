@@ -17,9 +17,9 @@ if not exist "%TOOL%" (
 )
 
 set "NODE="
-if exist "%ProgramFiles%\AlmarwaRestaurants\server\almrest-node.exe" set "NODE=%ProgramFiles%\AlmarwaRestaurants\server\almrest-node.exe"
-if not defined NODE if exist "%ProgramFiles(x86)%\AlmarwaRestaurants\server\almrest-node.exe" set "NODE=%ProgramFiles(x86)%\AlmarwaRestaurants\server\almrest-node.exe"
-if not defined NODE if exist "%LOCALAPPDATA%\Programs\AlmarwaRestaurants\server\almrest-node.exe" set "NODE=%LOCALAPPDATA%\Programs\AlmarwaRestaurants\server\almrest-node.exe"
+if exist "%ProgramFiles%\AlmarwaRestaurants\server\almrestro-node.exe" set "NODE=%ProgramFiles%\AlmarwaRestaurants\server\almrestro-node.exe"
+if not defined NODE if exist "%ProgramFiles(x86)%\AlmarwaRestaurants\server\almrestro-node.exe" set "NODE=%ProgramFiles(x86)%\AlmarwaRestaurants\server\almrestro-node.exe"
+if not defined NODE if exist "%LOCALAPPDATA%\Programs\AlmarwaRestaurants\server\almrestro-node.exe" set "NODE=%LOCALAPPDATA%\Programs\AlmarwaRestaurants\server\almrestro-node.exe"
 if not defined NODE (
   where node >nul 2>nul
   if not errorlevel 1 set "NODE=node"
