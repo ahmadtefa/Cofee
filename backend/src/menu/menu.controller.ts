@@ -78,8 +78,13 @@ export class MenuController {
   /** حالة الطلب للعميل: اتسجل / بيتجهز / جاهز، والوقت المتوقع لكل قسم. */
   @Public() @Get('menu/:token/status') async status(@Param('token') token: string) {
     const table = await this.table(token);
-    const session = await this.db.tableSession.findFirst({ where: { tableId: table.id, status: 'OPEN' }, orderBy: { id: 'desc' } });
-    if (!session) return { tableNumber: table.number, sessionOpen: false, stages: null };
+    // آخر حساب على الترابيزة (مفتوح أو مقفول): المقفول بيفتح شاشة التقييم بعد ما العميل يخلص
+    const session = await this.db.tableSession.findFirst({ where: { tableId: table.id }, orderBy: { id: 'desc' } });
+    if (!session) return { tableNumber: table.number, sessionOpen: false, stages: null, settled: false, rated: false };
+    if (session.status !== 'OPEN') {
+      const rated0 = !!(await this.db.tableRating.findUnique({ where: { activityId_sessionId: { activityId: act(), sessionId: session.id } }, select: { id: true } }));
+      return { tableNumber: table.number, sessionOpen: false, stages: null, settled: session.status === 'SETTLED', rated: rated0 };
+    }
     const tickets = await this.db.kitchenTicket.findMany({ where: { sessionId: session.id, status: { not: 'CANCELLED' } } });
     const setting = async (k: string, d: number) => { const v = Number((await this.db.setting.findUnique({ where: { key: k } }))?.value ?? d); return Number.isFinite(v) && v > 0 ? v : d; };
     const limits = { KITCHEN: await setting('prepMinutesKitchen', 15), DRINKS: await setting('prepMinutesDrinks', 10) };
@@ -89,12 +94,47 @@ export class MenuController {
       minutes: elapsed(t.readyAt ?? t.startedAt ?? t.createdAt), expected: limits[t.station as 'KITCHEN' | 'DRINKS'] ?? limits.KITCHEN }));
     const expectedMinutes = lines.length ? Math.max(...lines.map(l => l.expected)) : 0;
     const done = lines.length > 0 && lines.every(l => l.status === 'READY' || l.status === 'SERVED');
+    const rated = !!(await this.db.tableRating.findUnique({ where: { activityId_sessionId: { activityId: act(), sessionId: session.id } }, select: { id: true } }));
     return {
-      tableNumber: table.number, sessionOpen: true,
+      tableNumber: table.number, sessionOpen: true, settled: false, rated,
       stages: { registered: lines.length > 0, preparing: lines.some(l => l.status === 'PREPARING' || l.status === 'READY' || l.status === 'SERVED'),
         ready: done, served: lines.length > 0 && lines.every(l => l.status === 'SERVED') },
       expectedMinutes, waitedMinutes: lines.length ? Math.max(...lines.map(l => l.minutes)) : 0, lines,
     };
+  }
+
+  /**
+   * «شوف حسابي»: إجمالي حساب الترابيزة للعميل هو بس، في أي وقت، من غير موافقة الكاشيير
+   * ومن غير ما يغيّر أي حاجة. بيورجّع السطور والإجمالي، ولو الحساب اتقفل بيرجّع آخر حساب.
+   */
+  @Public() @Get('menu/:token/bill') async bill(@Param('token') token: string) {
+    const table = await this.table(token);
+    const session = await this.db.tableSession.findFirst({
+      where: { tableId: table.id }, orderBy: { id: 'desc' },
+      include: { rounds: { include: { lines: { orderBy: { id: 'asc' } } } } },
+    });
+    if (!session) return { tableNumber: table.number, sessionOpen: false, lines: [], totalPiasters: 0 };
+    const lines = session.rounds.flatMap(r => r.lines)
+      .filter(l => l.status !== 'CANCELLED')
+      .map(l => ({ name: l.name, qty: l.qty, unitPricePiasters: l.unitPricePiasters, options: l.optionsText ?? '' }));
+    const totalPiasters = lines.reduce((n, l) => n + l.unitPricePiasters * l.qty, 0);
+    return { tableNumber: table.number, sessionOpen: session.status === 'OPEN', lines, totalPiasters };
+  }
+
+  /** تقييم العميل بعد ما يتحصّل حسابه: نجمة من ٥ وملاحظة اختيارية، مرة واحدة لكل حساب. */
+  @Public() @Post('menu/:token/rating') async rate(@Param('token') token: string, @Body() b: any) {
+    const table = await this.table(token);
+    const stars = Number(b?.stars);
+    if (!Number.isInteger(stars) || stars < 1 || stars > 5) fail('اختار تقييم من ١ لـ٥.', 'دوس على النجوم واضغط «إرسال التقييم».');
+    const note = typeof b?.note === 'string' ? b.note.trim().slice(0, 300) : null;
+    const session = await this.db.tableSession.findFirst({ where: { tableId: table.id }, orderBy: { id: 'desc' } });
+    if (!session) fail('مفيش حساب على الترابيزة دي.', 'لو لسه هتطلب، اطلب الأول وبعد الحساب قيّم.');
+    if (session.status !== 'SETTLED') fail('الحساب لسه مفتوح.', 'التقييم بعد ما الحساب يتحصّل.');
+    const exists = await this.db.tableRating.findUnique({ where: { activityId_sessionId: { activityId: act(), sessionId: session.id } } });
+    if (exists) fail('التقييم اتسجل خلاص.', 'شكرًا لك، تقييمك وصل.');
+    const r = await this.db.tableRating.create({ data: { activityId: act(), sessionId: session.id, tableNumber: table.number,
+      saleNumber: session.saleNumber ?? null, stars, note } });
+    return { ok: true, stars: r.stars };
   }
 
   /** شكوى العميل: زرار «طلبي اتأخر» — بتظهر للكاشيير فورًا، واحدة كل دقيقتين. */

@@ -6,6 +6,7 @@ import { PrismaService } from '../prisma.service';
 import { Need, NeedAny } from '../auth/guard';
 import { fail } from '../common/errors';
 import { audit } from '../common/audit';
+import { activityId as act } from '../common/activity-context';
 
 @Controller()
 export class DiningController {
@@ -51,6 +52,15 @@ export class DiningController {
   }
 
   /** فروق الجرد: الفقد المتوقع (سماحية الهالك) منفصل عن الفرق غير المفسَّر. */
+  /** تقييمات العملاء بعد الحساب: بتتعرض للمدير مع المتوسط. */
+  @Need('reports') @Get('dining/ratings') async ratings(@Query('from') from?: string, @Query('to') to?: string) {
+    const start = from ? new Date(`${from}T00:00:00`) : new Date(new Date().setHours(0, 0, 0, 0));
+    const end = to ? new Date(new Date(`${to}T00:00:00`).getTime() + 86400000) : new Date(start.getTime() + 86400000);
+    const rows = await this.db.tableRating.findMany({ where: { activityId: act(), at: { gte: start, lt: end } }, orderBy: { at: 'desc' } });
+    const average = rows.length ? Math.round((rows.reduce((n, r) => n + r.stars, 0) / rows.length) * 10) / 10 : 0;
+    return { from: start, to: end, count: rows.length, average, rows };
+  }
+
   /** فحص سريع بعد الجرد أو الإعدام: أي صنف مكوّناته خلصت يتقفل من المنيو. */
   @NeedAny('items_edit', 'stock_manage') @Post('dining/sold-out/refresh') soldOut() { return this.d.refreshSoldOut(); }
   @Need('reports') @Get('dining/variance') variance(@Query('from') from?: string, @Query('to') to?: string) {

@@ -15,6 +15,8 @@ const PAGE = `<!doctype html>
 <title>المنيو</title><link rel="stylesheet" href="/m/app.css"></head>
 <body>
 <header><div id="shop">المنيو</div><div id="table" class="sub"></div></header>
+<button id="billBtn" class="ghost" style="margin:0 12px 8px">شوف حسابي</button>
+<section id="bill" class="card" hidden><div class="row"><b>حسابك</b><span id="billTable"></span></div><div id="billLines"></div><div id="billTotal" style="font-weight:900;margin-top:8px"></div></section>
 <div id="offline" class="card warn" hidden>مش قادر أوصل للمطعم. اتأكد إنك على واي فاي المكان، وبعدها حدّث الصفحة.
 <div id="wifi" class="wifi"></div></div>
 <main id="menu"></main>
@@ -24,6 +26,14 @@ const PAGE = `<!doctype html>
   <div id="expected" class="sub"></div>
   <button id="complain" class="ghost">طلبي اتأخر</button>
   <div id="complained" class="sub" hidden>وصلت شكوتك، الكاشيير جاي حالًا.</div>
+</section>
+<section id="rate" class="card" hidden>
+  <div class="row"><b>قيّم تجربتك</b><span class="sub">نجمة من ٥</span></div>
+  <div id="stars" style="display:flex;gap:8px;margin-top:10px">
+    <button class="ghost star" data-v="1">★</button><button class="ghost star" data-v="2">★</button><button class="ghost star" data-v="3">★</button><button class="ghost star" data-v="4">★</button><button class="ghost star" data-v="5">★</button>
+  </div>
+  <button id="rateSend" class="ghost" hidden>إرسال التقييم</button>
+  <div id="rated" class="sub" hidden>شكرًا لك، تقييمك وصل.</div>
 </section>
 <div id="sheet" class="sheet" hidden></div>
 <div id="note" class="toast" hidden></div>
@@ -167,8 +177,40 @@ function load(){
     render(); sync();
     if(fetchStored('pending')) flush();
     if(menu.sessionOpen){q('status').hidden=false;poll();}
+    checkRated();
   }).catch(function(){q('offline').hidden=false;});
 }
+// «شوف حسابي»: الإجمالي للعميل هو بس، في أي وقت، من غير أي موافقة من الكاشيير
+q('billBtn').onclick=function(){
+  fetch('/menu/'+token+'/bill').then(function(r){return r.json();}).then(function(b){
+    var box=q('billLines'); box.innerHTML='';
+    (b.lines||[]).forEach(function(l){
+      var d=document.createElement('div'); d.className='row';
+      var n=document.createElement('span'); n.textContent=l.qty+' × '+l.name+(l.options?(' ('+l.options+')'):'');
+      var p=document.createElement('span'); p.textContent=money(l.unitPricePiasters*l.qty);
+      d.appendChild(n); d.appendChild(p); box.appendChild(d);
+    });
+    q('billTotal').textContent='الإجمالي: '+money(b.totalPiasters);
+    q('bill').hidden=false;
+  }).catch(function(){ toast('مش قادر أجيب الحساب، جرّب تاني.'); });
+};
+var myStars=0;
+Array.prototype.forEach.call(document.querySelectorAll('.star'),function(btn){
+  btn.onclick=function(){
+    myStars=Number(btn.getAttribute('data-v'));
+    Array.prototype.forEach.call(document.querySelectorAll('.star'),function(b2){
+      b2.style.color=Number(b2.getAttribute('data-v'))<=myStars?'#E0A100':'';
+    });
+    q('rateSend').hidden=false;
+  };
+});
+q('rateSend').onclick=function(){
+  if(!myStars) return;
+  fetch('/menu/'+token+'/rating',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({stars:myStars})})
+    .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j};});})
+    .then(function(x){ if(x.ok){q('rate').hidden=true;q('rated').hidden=false;} else toast(x.j.message||'مش قادر أسجل التقييم'); })
+    .catch(function(){ toast('مش قادر أسجل التقييم، جرّب لما النت يرجع.'); });
+};
 q('send').onclick=send;
 // أول ما النت يرجع، أو كل ربع دقيقة، بنحاول نصرف الطلب المستني
 window.addEventListener('online',function(){flush();});
@@ -179,6 +221,11 @@ q('complain').onclick=function(){
     .then(function(x){ if(x.ok){q('complain').hidden=true;q('complained').hidden=false;} else toast(x.j.message||''); })
     .catch(function(){q('offline').hidden=false;});
 };
+function checkRated(){
+  fetch('/menu/'+token+'/status').then(function(r){return r.json();}).then(function(s){
+    if(s.settled && !s.rated) q('rate').hidden=false;
+  }).catch(function(){});
+}
 load(); setInterval(poll,5000);
 })();`;
 

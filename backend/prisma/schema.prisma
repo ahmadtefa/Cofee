@@ -60,6 +60,7 @@ model Activity {
   orderLines          OrderLine[]
   kitchenTickets      KitchenTicket[]
   orderComplaints     OrderComplaint[]
+  tableRatings        TableRating[]
   itemOptionGroups    ItemOptionGroup[]
   itemOptions         ItemOption[]
   orderLineOptions    OrderLineOption[]
@@ -1132,6 +1133,22 @@ model OrderComplaint {
   @@index([activityId, resolvedAt])
 }
 
+
+/// تقييم العميل بعد ما يتحصّل حسابه: نجمة من ٥ وملاحظة اختيارية، وتقييم واحد لكل حساب.
+model TableRating {
+  id          Int      @id @default(autoincrement())
+  activityId  Int
+  activity    Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  sessionId   Int
+  tableNumber Int
+  saleNumber  Int?
+  stars       Int
+  note        String?
+  at          DateTime @default(now())
+
+  @@unique([activityId, sessionId])
+  @@index([activityId, at])
+}
 
 /// خيارات الصنف: السكر، الحليب، الحجم، إضافات. كل مجموعة ليها اختيار إجباري أو اختياري، وقيمة افتراضية.
 model ItemOptionGroup {
