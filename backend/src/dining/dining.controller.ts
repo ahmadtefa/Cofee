@@ -51,6 +51,8 @@ export class DiningController {
   }
 
   /** فروق الجرد: الفقد المتوقع (سماحية الهالك) منفصل عن الفرق غير المفسَّر. */
+  /** فحص سريع بعد الجرد أو الإعدام: أي صنف مكوّناته خلصت يتقفل من المنيو. */
+  @NeedAny('items_edit', 'stock_manage') @Post('dining/sold-out/refresh') soldOut() { return this.d.refreshSoldOut(); }
   @Need('reports') @Get('dining/variance') variance(@Query('from') from?: string, @Query('to') to?: string) {
     const ok = (v?: string) => !v || /^\d{4}-\d{2}-\d{2}$/.test(v);
     if (!ok(from) || !ok(to)) fail('التاريخ غير صحيح.', 'اختار التاريخ من التقويم (سنة-شهر-يوم).');

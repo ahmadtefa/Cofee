@@ -287,11 +287,35 @@ export class DiningService {
   }
 
   /**
+   * الأصناف اللي مكوّن من مكوّناتها خلص: بتتقفل من المنيو ومن الكاشير لوحدها، وبتتحفظ علامة
+   * `soldOutAt` عشان تبان في شاشة الأصناف كـ«خلص من المخزون» وتتفتح بإيد صاحب المحل بعد الاستلام.
+   * الإقفال مش بيرجع لوحده: رجوع المكوّن مش معناه إن الصنف جاهز يتباع تاني قبل ما حد يراجعه.
+   */
+  async refreshSoldOut() {
+    const items = await this.db.item.findMany({
+      where: { activityId: act(), kind: { in: ['SOLD', 'PLAY_TICKET'] }, active: true },
+      select: { id: true, name: true, recipeOf: { select: { componentId: true } } },
+    });
+    const withRecipe = items.filter(i => i.recipeOf.length > 0);
+    if (!withRecipe.length) return { closed: [] as { id: number; name: string }[] };
+    const compIds = [...new Set(withRecipe.flatMap(i => i.recipeOf.map(r => r.componentId)))];
+    const comps = await this.db.item.findMany({ where: { id: { in: compIds } }, select: { id: true, stock: true, name: true } });
+    const stock = new Map(comps.map(c => [c.id, c.stock]));
+    const name = new Map(comps.map(c => [c.id, c.name]));
+    const out = withRecipe
+      .map(i => ({ id: i.id, name: i.name, missing: i.recipeOf.map(r => r.componentId).filter(c => (stock.get(c) ?? 0) <= 0).map(c => name.get(c) ?? '') }))
+      .filter(i => i.missing.length > 0);
+    if (!out.length) return { closed: [] as { id: number; name: string }[] };
+    await this.db.item.updateMany({ where: { id: { in: out.map(i => i.id) } }, data: { active: false, soldOutAt: new Date() } });
+    return { closed: out.map(i => ({ id: i.id, name: i.name, missing: i.missing })) };
+  }
+
+  /**
    * إرسال الطلب للمطبخ/المشروبات: هنا بيتخصم المخزون (مواد الوصفة، أو الصنف نفسه لو ملهاش وصفة)،
    * وبتتفتح تذكرة لكل محطة في الدورة.
    */
   async send(userId: number, sessionId: number, roundId?: number) {
-    return this.tx(async (tx: any) => {
+    const sent = await this.tx(async (tx: any) => {
       const session = await tx.tableSession.findFirst({ where: { id: sessionId, status: 'OPEN' }, include: { table: true } });
       if (!session) fail('الحساب ده مقفول أو مش موجود.', 'افتح حساب جديد على الترابيزة.');
       const drafts = await tx.orderLine.findMany({ where: { status: 'DRAFT', ...(roundId ? { roundId } : {}), round: { sessionId } }, orderBy: { id: 'asc' } });
@@ -329,6 +353,10 @@ export class DiningService {
       }
       return { tickets: tickets.size, lines: drafts.length };
     });
+    // بعد خصم مكوّنات الوصفة: أي صنف مكوّناته خلصت بيتقفل من المنيو لوحده
+    let closed: { id: number; name: string }[] = [];
+    if (sent.lines) { try { closed = (await this.refreshSoldOut()).closed; } catch { closed = []; } }
+    return { ...sent, soldOut: closed };
   }
 
   /** إلغاء سطر: مسموح طول ما المطبخ ما بدأش. المواد اللي اتخصمت بترجع للمخزن. */

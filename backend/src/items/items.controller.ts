@@ -331,6 +331,13 @@ export class ItemsController {
     }
     fail('مقدرناش نجهّز باركود للملصق.', 'جرّب تطبع الملصق تاني، أو اكتب باركود للصنف بإيدك من كارت الصنف.');
   }
+  /** إعادة فتح صنف اتقفل لوحده لأن مكوّناته خلصت، بعد ما البضاعة تتستلم. */
+  @Need('items_edit') @Post(':id/reopen') async reopen(@Param('id', ParseIntPipe) id: number) {
+    const it = await this.db.item.findFirst({ where: { id } });
+    if (!it) fail('الصنف مش موجود.', 'اختار صنف من القايمة.', 404);
+    return this.db.item.update({ where: { id }, data: { active: true, soldOutAt: null }, select: { id: true, name: true, active: true } });
+  }
+
   @Need('items_edit') @Put(':id') async update(@Param('id', ParseIntPipe) id: number, @Body() b: any, @Req() r: any) {
     await this.locked('priceEdit');
     this.check(b);

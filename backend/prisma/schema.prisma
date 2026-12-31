@@ -168,6 +168,8 @@ model Item {
   hasExpiry              Boolean           @default(false) // «له تاريخ صلاحية»: الاستلام لازم له تاريخ، والبيع FEFO
   stock                  Int               @default(0)
   active                 Boolean           @default(true)
+  /// المطعم: الصنف اتقفل لوحده لأن مكوّن من مكوّناته خلص. null = مفتوح عادي أو مقفول بإيد صاحب المحل.
+  soldOutAt              DateTime?
   batches                StockBatch[]
   stocktakeLines         StocktakeLine[]
   shelf                  String? // مكان الصنف في المحل (رف / درج) للجرد

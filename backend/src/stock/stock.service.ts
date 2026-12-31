@@ -23,8 +23,10 @@ export class StockService {
       const short = (it?.stock ?? 0) + qty < 0;
       await tx.item.update({ where: { id: itemId }, data: { stock: { increment: qty } } });
       await tx.stockMove.create({ data: { activityId: act(), itemId, type, qty, note: short ? `${note ? note + ' — ' : ''}استهلاك بدون رصيد` : note, refSaleId, refOrderLineId, userId } });
-      if (short && it?.active) {
-        // تنبيه واحد للمدير والكاشيير لحد ما البضاعة تتستلم (مش تنبيه لكل طلب)
+      // تنبيه واحد للمدير والكاشيير لحد ما البضاعة تتستلم (مش تنبيه لكل طلب):
+      // بيطلع لما الرصيد يوصل الحد الأدنى أو يخلص، مش بس لما ينزل تحت الصفر
+      const atMin = (it?.minStock ?? 0) > 0 && (it!.stock + qty) <= it!.minStock;
+      if (it?.active && (short || atMin)) {
         const open = await tx.stockAlert.findFirst({ where: { itemId, resolvedAt: null }, select: { id: true } });
         if (!open) await tx.stockAlert.create({ data: { activityId: act(), itemId } });
       }
