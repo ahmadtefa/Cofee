@@ -153,7 +153,8 @@ export async function ensureDatabase(): Promise<void> {
       }
     }
     stamp('قاعدة البيانات شغالة.');
-    process.env.DATABASE_URL = `postgresql://almarwa:${password}@localhost:${port}/almarwa`;
+    // نفس المستخدم وقاعدة البيانات اللي initdb بيعملهم فوق (almrest). أي اسم تاني هنا معناه البرنامج مش هيعرف يدخل قاعدة بياناته.
+    process.env.DATABASE_URL = `postgresql://almrest:${password}@localhost:${port}/almrest`;
     process.env.ALMREST_DATA = dataDir;
     if (!reuse) {
       // only a database we started is ours to stop; one left by the previous install keeps running for the next start

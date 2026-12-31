@@ -292,7 +292,7 @@ jobs:
         shell: pwsh
         env: { APP_VERSION: '0.1.${{ github.run_number }}' }
         run: |
-          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer\almarwa.iss
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer\almarwa-restaurants.iss
       - name: Silent install and upgrade keep the vendor public key
         shell: pwsh
         run: |
