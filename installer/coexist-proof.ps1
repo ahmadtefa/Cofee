@@ -86,14 +86,24 @@ function Start-ProgramServer([string]$appDir, [string]$dataDir, [int]$port, [str
   return (Wait-Ping $port $app 45)
 }
 
+# البرنامج بيطلب تغيير كلمة مرور المالك أول دخول، فبعد أول مرة الباسورد بيبقى الجديد.
+# الاختبار بيدخل بأول واحد بيشتغل من الاتنين.
 function Login([string]$base) {
-  $pass = 'admin1234'
-  $l = Invoke-RestMethod -Method Post -Uri "$base/auth/login" -ContentType 'application/json' -Body (@{ username = 'admin'; password = $pass } | ConvertTo-Json -Compress)
+  $l = $null
+  $pass = $null
+  foreach ($candidate in @('admin1234', 'Shop-Pass-2026!')) {
+    try {
+      $l = Invoke-RestMethod -Method Post -Uri "$base/auth/login" -ContentType 'application/json' -Body (@{ username = 'admin'; password = $candidate } | ConvertTo-Json -Compress)
+      $pass = $candidate
+      break
+    } catch { }
+  }
+  if (-not $l) { throw "مش قادر أدخل على $base بكلمات المرور المعروفة" }
   if ($l.mustChangePassword -eq $true) {
     $h0 = @{ Authorization = "Bearer $($l.token)" }
-    $pass = 'Shop-Pass-2026!'
-    Invoke-RestMethod -Method Post -Uri "$base/auth/change-password" -Headers $h0 -ContentType 'application/json' -Body (@{ oldPassword = 'admin1234'; newPassword = $pass } | ConvertTo-Json -Compress) | Out-Null
-    $l = Invoke-RestMethod -Method Post -Uri "$base/auth/login" -ContentType 'application/json' -Body (@{ username = 'admin'; password = $pass } | ConvertTo-Json -Compress)
+    $newPass = 'Shop-Pass-2026!'
+    Invoke-RestMethod -Method Post -Uri "$base/auth/change-password" -Headers $h0 -ContentType 'application/json' -Body (@{ oldPassword = $pass; newPassword = $newPass } | ConvertTo-Json -Compress) | Out-Null
+    $l = Invoke-RestMethod -Method Post -Uri "$base/auth/login" -ContentType 'application/json' -Body (@{ username = 'admin'; password = $newPass } | ConvertTo-Json -Compress)
   }
   if (-not $l.token) { throw "مش قادر أدخل على $base" }
   $h = @{ Authorization = "Bearer $($l.token)" }
@@ -163,12 +173,12 @@ function Get-StartupShortcuts {
   return @(Get-ChildItem $dir -Filter *.lnk -ErrorAction SilentlyContinue | ForEach-Object { $_.Name })
 }
 
-function Install-Setup([string]$exe, [string]$extra = '/TASKS=server', [string]$log = '') {
+function Install-Setup([string]$exe, [string]$extra = '/TASKS=server', [string]$log = '', [int]$TimeoutMin = 15) {
   $a = "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART $extra"
   if ($log) { $a = "$a /LOG=`"$log`"" }
   $p = Start-Process -FilePath $exe -ArgumentList $a -PassThru
   # -Wait بيستنى كمان عملية ابن (السيرفر) لسه ماسكة الـhandles، فبيعلّق
-  if (-not $p.WaitForExit(900000)) { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; throw 'السيتاب ماخلصش في 15 دقيقة' }
+  if (-not $p.WaitForExit($TimeoutMin * 60000)) { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; throw "السيتاب ماخلصش في $TimeoutMin دقيقة" }
   return $p.ExitCode
 }
 
@@ -319,7 +329,8 @@ try {
   $exe = Join-Path $OursApp 'almarwa_restaurants.exe'
   $lock = [System.IO.File]::Open($exe, [System.IO.FileMode]::Open, [System.IO.FileAccess]::ReadWrite, [System.IO.FileShare]::None)
   try {
-    $code9 = Install-Setup $OurSetup '/TASKS=server' $log9
+    # التثبيت ده المفروض يقف بسرعة (الملف مقفول)، فمش مستنيينه 15 دقيقة
+    $code9 = Install-Setup $OurSetup '/TASKS=server' $log9 5
   } finally {
     $lock.Dispose()
   }
