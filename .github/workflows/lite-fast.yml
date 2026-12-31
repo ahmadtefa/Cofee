@@ -97,7 +97,7 @@ jobs:
         shell: pwsh
         env: { APP_VERSION: '0.1.${{ github.run_number }}' }
         run: |
-          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer\almarwa.iss
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer\almarwa-restaurants.iss
 
       - uses: actions/upload-artifact@v4
         with:
