@@ -56,8 +56,8 @@ class _ManagerScreenState extends State<ManagerScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final days = (day?['days'] as List<dynamic>? ?? const []);
-    final today = days.isEmpty ? <String, dynamic>{} : days.first as Map<String, dynamic>;
+    // /reports/by-day بيرجّع {rows, totals} — الأرقام الكبيرة من totals عشان تبقى مجموع الفترة كلها
+    final today = (day?['totals'] as Map<String, dynamic>? ?? const <String, dynamic>{});
     final totals = (variance?['totals'] as Map<String, dynamic>? ?? const {});
     final shortStock = (totals['shortStock'] as Map<String, dynamic>? ?? const {});
     final top = (items?['topSelling'] as List<dynamic>? ?? const []);

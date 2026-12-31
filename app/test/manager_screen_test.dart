@@ -11,7 +11,11 @@ class _FakeApi extends Api {
   Future<dynamic> get(String p, {Duration? timeout}) async {
     asked.add(p);
     if (p.startsWith('/reports/by-day')) {
-      return {'days': [{'day': '2026-12-31', 'count': 12, 'netPiasters': 125000, 'profitPiasters': 45000, 'expensesPiasters': 8000}]};
+      // نفس شكل السيرفر: rows يوم بيوم، وtotals مجموع الفترة
+      return {
+        'rows': [{'day': '2026-12-31', 'count': 12, 'netPiasters': 125000, 'profitPiasters': 45000, 'expensesPiasters': 8000}],
+        'totals': {'count': 12, 'netPiasters': 125000, 'profitPiasters': 45000, 'expensesPiasters': 8000},
+      };
     }
     if (p.startsWith('/reports/items-summary')) {
       return {
