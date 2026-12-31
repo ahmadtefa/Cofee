@@ -117,12 +117,29 @@ function Item-Names([string]$base, $h) {
   return @($list | ForEach-Object { $_.name })
 }
 
+# العمليات اللي شغالة من مجلد برنامج معيّن. البحث بالمسار مش بالاسم، عشان ما نعتمدش على أسماء
+# داخلية ممكن تتغير: اللايت المنشور بيشغّل node باسم almarwa-node، واحنا بنشغّل almrestro-node.
+function Get-ProcessPath($p) {
+  try { return $p.Path } catch { return '' }
+}
+function Get-ProgramProcesses([string]$dir) {
+  $out = @()
+  foreach ($p in @(Get-Process -ErrorAction SilentlyContinue)) {
+    $exe = Get-ProcessPath $p
+    if ($exe -and $exe.StartsWith($dir, [StringComparison]::OrdinalIgnoreCase)) { $out += $p }
+  }
+  return $out
+}
+function Get-ProgramServer([string]$dir) {
+  return @(Get-ProgramProcesses $dir | Where-Object { $_.ProcessName -like '*node*' })
+}
+
 # بصمة البرنامج: الملفات اللي ممنوع البرنامج التاني يستبدلها + عدد الملفات وحجمها.
 function Get-Fingerprint([string]$dir) {
   if (-not (Test-Path $dir)) { return $null }
   # ملفات السجل بتتكتب وهي شغالة، فمش جزء من «ملفات البرنامج» اللي ممنوع تتغير
   $files = @(Get-ChildItem $dir -Recurse -File -ErrorAction SilentlyContinue | Where-Object { $_.Extension -ne '.log' -and $_.Name -notlike '*.log.*' })
-  $watch = @('almarwa_lite.exe', 'almarwa_restaurants.exe', 'server\almrest-node.exe', 'server\almrestro-node.exe', 'server\backend\dist\main.js', 'server\backend\package.json')
+  $watch = @('almarwa_lite.exe', 'almarwa_restaurants.exe', 'server\almrest-node.exe', 'server\almarwa-node.exe', 'server\almrestro-node.exe', 'server\backend\dist\main.js', 'server\backend\package.json')
   $hashes = [ordered]@{}
   foreach ($w in $watch) {
     $p = Join-Path $dir $w
@@ -203,8 +220,9 @@ try {
   # ---- 3) بصمة اللايت قبل تثبيت المطعم ------------------------------------------------------------
   Phase '3) بصمة «المروه لايت» قبل أي حاجة'
   $liteBefore = Get-Fingerprint $LiteApp
-  $litePid = (Get-Process -Name almrest-node -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty Id)
-  Check 'عملية سيرفر اللايت شغالة' ($null -ne $litePid) "pid $litePid"
+  $liteProc = @(Get-ProgramServer $LiteApp)
+  Check 'سيرفر اللايت شغال من مجلده' ($liteProc.Count -ge 1) (($liteProc | ForEach-Object { "$($_.ProcessName)#$($_.Id)" }) -join ', ')
+  $litePid = ($liteProc | Select-Object -First 1).Id
   $liteKeysBefore = @(Get-UninstallEntries | ForEach-Object { $_.key })
   $liteShortcutsBefore = @(Get-StartupShortcuts)
   Check 'اللايت عنده شورت كت بداية' ($liteShortcutsBefore -contains 'Almarwa Server.lnk') ($liteShortcutsBefore -join ', ')
@@ -237,12 +255,13 @@ try {
   Check 'المطعم بيرجّع الصنف بتاعه' ((Item-Names "http://localhost:$OursPort" $oursH) -contains 'صنف المطعم')
   Check 'اللايت لسه بيجاوب على 3100' (Wait-Ping $LitePort 'almarwa' 10)
   Check 'اللايت لسه بيرجّع بياناته' ((Item-Names "http://localhost:$LitePort" $liteH) -contains 'صنف اللايت')
-  $liteNode = @(Get-Process -Name almrest-node -ErrorAction SilentlyContinue)
-  $oursNode = @(Get-Process -Name almrestro-node -ErrorAction SilentlyContinue)
-  Check 'سيرفر اللايت شغال باسمه' ($liteNode.Count -ge 1) "almrest-node: $($liteNode.Count)"
-  Check 'سيرفر المطعم شغال باسمه' ($oursNode.Count -ge 1) "almrestro-node: $($oursNode.Count)"
-  Check 'اسم العملية مختلف' ($liteNode[0].Id -ne $oursNode[0].Id)
-  $pgPaths = @(Get-Process -Name postgres -ErrorAction SilentlyContinue | ForEach-Object { $_.Path })
+  $liteNode = @(Get-ProgramServer $LiteApp)
+  $oursNode = @(Get-ProgramServer $OursApp)
+  Check 'سيرفر اللايت شغال من مجلده' ($liteNode.Count -ge 1) (($liteNode | ForEach-Object { "$($_.ProcessName)#$($_.Id)" }) -join ', ')
+  Check 'سيرفر المطعم شغال من مجلده' ($oursNode.Count -ge 1) (($oursNode | ForEach-Object { "$($_.ProcessName)#$($_.Id)" }) -join ', ')
+  Check 'اسم العملية مختلف' ($liteNode[0].ProcessName -ne $oursNode[0].ProcessName) "$($liteNode[0].ProcessName) / $($oursNode[0].ProcessName)"
+  Check 'العملية مختلفة' ($liteNode[0].Id -ne $oursNode[0].Id)
+  $pgPaths = @(Get-Process -Name postgres -ErrorAction SilentlyContinue | ForEach-Object { Get-ProcessPath $_ })
   Check 'قاعدة بيانات اللايت شغالة من مجلده' (@($pgPaths | Where-Object { $_ -like "$LiteApp*" }).Count -ge 1)
   Check 'قاعدة بيانات المطعم شغالة من مجلده' (@($pgPaths | Where-Object { $_ -like "$OursApp*" }).Count -ge 1)
 
@@ -267,7 +286,7 @@ try {
   Check 'سيرفر المطعم قام تاني' (Start-ProgramServer $OursApp $OursData $OursPort 'almrest')
   $oursH = Login "http://localhost:$OursPort"
   Check 'بيانات المطعم فضلت بعد إعادة التثبيت' ((Item-Names "http://localhost:$OursPort" $oursH) -contains 'صنف المطعم')
-  $oursPid2 = (Get-Process -Name almrestro-node -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty Id)
+  $oursPid2 = (@(Get-ProgramServer $OursApp) | Select-Object -First 1).Id
   Check 'إزالة تثبيت اللايت نجحت' ((Uninstall-Product $LiteApp) -eq 0)
   Start-Sleep 3
   Check 'مجلد اللايت اتشال' (-not (Test-Path $LiteApp))
@@ -275,12 +294,12 @@ try {
   Check 'المطعم لسه بيجاوب على 3200' (Wait-Ping $OursPort 'almrest' 10)
   Check 'بيانات المطعم زي ما هي' ((Item-Names "http://localhost:$OursPort" $oursH) -contains 'صنف المطعم')
   Check 'مجلد بيانات المطعم موجود' (Test-Path $OursData)
-  Check 'سيرفر المطعم لسه شغال باسمه' (@(Get-Process -Name almrestro-node -ErrorAction SilentlyContinue).Count -ge 1)
+  Check 'سيرفر المطعم لسه شغال من مجلده' (@(Get-ProgramServer $OursApp).Count -ge 1)
 
   # ---- 8) التثبيت على نسخة شغالة (الحالة اللي كانت بتطلع code 5) ---------------------------------
   Phase '8) تثبيت المطعم وهو شغال — من غير "DeleteFile failed; code 5"'
   $log8 = Join-Path $StateDir 'install-over-running.log'
-  Check 'المطعم شغال قبل التثبيت' (@(Get-Process -Name almrestro-node -ErrorAction SilentlyContinue).Count -ge 1)
+  Check 'المطعم شغال قبل التثبيت' (@(Get-ProgramServer $OursApp).Count -ge 1)
   $code8 = Install-Setup $OurSetup '/TASKS=server' $log8
   Check 'التثبيت على نسخة شغالة نجح' ($code8 -eq 0) "exit $code8"
   $log8text = ''
@@ -294,7 +313,7 @@ try {
   Phase '9) ملف مفتوح في البرنامج — السيتاب بيقول بالعربي «اقفل البرنامج الأول»'
   $log9 = Join-Path $StateDir 'install-locked.log'
   # البرنامج بيتقفل الأول: الاختبار ده عن الملف المقفول، مش عن قفل البرنامج (اللي اتجرب في المرحلة 8)
-  Get-Process -Name almrestro-node -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+  @(Get-ProgramServer $OursApp) | ForEach-Object { Stop-Process -Id $_.Id -Force -ErrorAction SilentlyContinue }
   Start-Sleep 2
   Check 'البرنامج مقفول قبل اختبار الملف المقفول' (-not (Wait-Ping $OursPort 'almrest' 2))
   $exe = Join-Path $OursApp 'almarwa_restaurants.exe'

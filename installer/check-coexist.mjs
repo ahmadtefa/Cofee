@@ -25,7 +25,8 @@ const LITE = {
   dir: 'AlmarwaLite',
   dataDir: 'AlmarwaLite',
   appExe: 'almarwa_lite.exe',
-  nodeExe: 'almrest-node.exe',
+  // المستودع بيسمّي سيرفر اللايت almrest-node.exe، والنسخة المنشورة (v0.1.433) بتشتغل باسم almarwa-node.
+  nodeExes: ['almrest-node.exe', 'almarwa-node.exe'],
   startup: ['Almarwa Server', 'Almarwa Server Tray'],
   firewall: 'Almarwa Lite',
   ports: '3100-3109',
@@ -84,7 +85,7 @@ for (const [f, t] of all) {
 }
 need(issCode.includes(OURS.nodeExe), `${issFile}: خطوة قفل السيرفر لازم تستهدف ${OURS.nodeExe} بس`);
 need(issCode.includes(OURS.appExe), `${issFile}: شورت كتات البرنامج لازم تفتح ${OURS.appExe}`);
-need(!new RegExp(`\\b${LITE.nodeExe}`).test(issCode), `${issFile}: لسه فيه ${LITE.nodeExe} (اسم سيرفر اللايت)`);
+for (const liteNode of LITE.nodeExes) need(!issCode.includes(liteNode), `${issFile}: لسه فيه ${liteNode} (اسم سيرفر اللايت)`);
 
 // ---- 5) قاعدة الفايروول: اسم مختلف، وبورتات مختلفة عن اللايت
 need(issCode.includes(`name=""${OURS.firewall}""`), `${issFile}: قاعدة الفايروول لازم تكون «${OURS.firewall}»`);

@@ -7,9 +7,18 @@ on:
         description: 'Publish the built Setup as a prerelease (off unless asked for)'
         type: boolean
         default: false
+      coexist_only:
+        description: 'Run only the coexistence proof, against a Setup that is already built (no rebuild)'
+        type: boolean
+        default: false
+      setup_run_id:
+        description: 'CI run id that holds the almarwa-lite-setup artifact to test (with coexist_only)'
+        type: string
+        required: false
 jobs:
   backend:
     runs-on: ubuntu-latest
+    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.coexist_only) }}
     services:
       postgres:
         image: postgres:16
@@ -37,6 +46,7 @@ jobs:
       - name: Activities - isolation, fail-closed, migration (a named step so nobody can narrow it away)
         run: npx jest --runInBand test/activities.spec.ts test/activities-migration.spec.ts
   schema-upgrade:
+    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.coexist_only) }}
     # An installed shop keeps its database across updates: the Setup applies the new schema with
     # `prisma db push` (no data-loss flag). Prove that an older database, with a sale in it,
     # upgrades to the current schema and keeps its data.
@@ -85,6 +95,7 @@ jobs:
           [ "$out" = "12345|0|t|1" ] || { echo "upgrade changed or lost the sale"; exit 1; }
           psql -h localhost -U postgres -d almarwa_upgrade -v ON_ERROR_STOP=1 -At -c 'SELECT count(*) FROM "Party"; SELECT count(*) FROM "PartyEntry"'
   flutter:
+    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.coexist_only) }}
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: app } }
     steps:
@@ -97,6 +108,7 @@ jobs:
       - run: flutter build web --release
   windows-setup:
     runs-on: windows-latest
+    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.coexist_only) }}
     needs: [flutter]
     permissions:
       contents: write
@@ -734,12 +746,17 @@ jobs:
     runs-on: windows-latest
     needs: [windows-setup]
     timeout-minutes: 60
+    # عادي: بعد ما windows-setup يبني السيتاب. أو لوحده (coexist_only) على سيتاب مبني بالفعل —
+    # كده نصلّح الاختبار من غير ما نعيد بناء السيتاب (نص ساعة) كل مرة.
+    if: ${{ always() && (needs.windows-setup.result == 'success' || (github.event_name == 'workflow_dispatch' && inputs.coexist_only)) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           name: almarwa-lite-setup
           path: dist
+          run-id: ${{ inputs.setup_run_id || github.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
       - name: Install both programs and prove they live side by side
         shell: pwsh
         env:
