@@ -62,6 +62,11 @@ void main() {
     final api = Api('http://x', client: MockClient(_handle))..token = 't'..role = 'OWNER';
     await _pump(t, api, const Size(1280, 900));
     expect(find.byKey(const Key('menuBtn')), findsNothing);
+    // شاشات المطعم الجديدة (المدير/إعدادات المطعم/الكابتن) بقت في نفس الشريط، فالشريط بقى بيتزحلق.
+    // المهم إن كل شاشة توصل: بنزحلق لحد «الأصناف» ونلاقيها.
+    expect(find.byKey(const Key('topMenu')), findsOneWidget);
+    await t.drag(find.byKey(const Key('topMenu')), const Offset(300, 0));
+    await t.pumpAndSettle();
     expect(find.byKey(const Key('nav-الأصناف')), findsOneWidget);
     expect(find.byKey(const Key('logout')), findsOneWidget);
   });
