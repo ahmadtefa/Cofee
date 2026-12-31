@@ -77,6 +77,15 @@ Future<void> printReceipt(ReceiptData r, {PrintPrefs? prefs, bool silent = false
   await sendPdf('${r.isReturn ? 'return' : 'receipt'}-${r.number}', await buildReceiptPdf(data), pp, silent: silent);
 }
 
+/// فاتورة الترابيزة قبل التحصيل: بتتطبع على نفس إعدادات الطابعة (رول أو ورقة).
+Future<void> printTableBill({required String shop, required int tableNumber, required String area,
+    required List<BillLine> lines, required int totalPiasters, String footer = '', Uint8List? logo, PrintPrefs? prefs, bool silent = false}) async {
+  final pp = prefs ?? await PrintPrefs.load();
+  final pdf = await buildTableBillPdf(shop: shop, tableNumber: tableNumber, area: area, lines: lines,
+      totalPiasters: totalPiasters, footer: footer, logo: logo, paperMm: pp.paperMm, paperKind: pp.paperKind);
+  await sendPdf('table-$tableNumber', pdf, pp, silent: silent);
+}
+
 Future<void> printLabels(List<LabelItem> items, {PrintPrefs? prefs}) async {
   final pp = prefs ?? await PrintPrefs.load();
   final pdf = await buildLabelsPdf(items, wmm: pp.labelWmm.toDouble(), hmm: pp.labelHmm.toDouble());

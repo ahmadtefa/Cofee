@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import '../api.dart';
 import '../money.dart';
 import '../theme.dart';
+import '../receipts.dart';
+import '../print_actions.dart';
+import '../printing_pdf.dart';
 
 /// شاشة الترابيزات: أقسام فوق، شبكة ترابيزات كبيرة بألوان الحالة، والإجمالي على كل ترابيزة.
 /// الضغط على ترابيزة بيفتح فاتورتها. الألوان: أبيض فاضي، نبيتي مشغول، أخضر جاهز، برتقالي متأخر.
@@ -172,6 +175,38 @@ class _TableBillScreenState extends State<TableBillScreen> {
     }
   }
 
+  /// بيانات المحل للطباعة (الاسم واللوجو والفوتر) — بتتقري وقت الطباعة عشان تاخد آخر تعديل.
+  Future<ShopInfo> _shop() async {
+    try {
+      final st = await widget.api.get('/settings') as Map<String, dynamic>;
+      String? logo;
+      try { logo = (await widget.api.get('/settings/logo') as Map<String, dynamic>)['data'] as String?; } catch (_) {}
+      return ShopInfo.fromSettings(st, logo);
+    } catch (_) { return ShopInfo(); }
+  }
+
+  /// فاتورة الترابيزة قبل التحصيل — العميل بيشوف حسابه على ورق.
+  Future<void> _printBill() async {
+    final b = bill;
+    if (b == null) return;
+    try {
+      final shop = await _shop();
+      final lines = (b['lines'] as List<dynamic>? ?? const []).map((l) {
+        final m = l as Map<String, dynamic>;
+        final qty = (m['qty'] as num? ?? 0).toInt();
+        final price = (m['unitPricePiasters'] as num? ?? 0).toInt();
+        return BillLine('${m['name']}', qty, price, price * qty,
+            note: '${m['optionsText'] ?? ''}', sent: m['status'] != 'DRAFT');
+      }).toList();
+      await printTableBill(shop: shop.name.isEmpty ? 'المطعم' : shop.name,
+        tableNumber: (b['tableNumber'] as num? ?? 0).toInt(), area: '${b['area'] ?? ''}',
+        lines: lines, totalPiasters: (b['totalPiasters'] as num? ?? 0).toInt(),
+        footer: shop.footer, logo: decodeLogo(shop.logoB64));
+    } catch (_) {
+      if (mounted) setState(() => error = 'مقدرتش أطبع الفاتورة. اتأكد إن فيه طابعة متظبطة في شاشة الطباعة.');
+    }
+  }
+
   Future<void> _settle() async {
     final total = bill?['totalPiasters'] as int? ?? 0;
     try {
@@ -179,9 +214,19 @@ class _TableBillScreenState extends State<TableBillScreen> {
       if (!mounted) return;
       Navigator.of(context).pop();
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('تم التحصيل — فاتورة ${r['saleNumber'] ?? ''}')));
+      // إيصال العميل بيتطبع بعد التحصيل على نفس إعدادات الطابعة، وفشل الطباعة ما يلغيش التحصيل
+      unawaited(_printReceipt(r['saleNumber']));
     } on ApiError catch (e) {
       if (mounted) setState(() => error = e.message);
     }
+  }
+
+  Future<void> _printReceipt(dynamic saleNumber) async {
+    if (saleNumber == null) return;
+    try {
+      final d = await widget.api.get('/sales/$saleNumber') as Map<String, dynamic>;
+      await printReceipt(receiptFromSale(d, await _shop()), silent: true);
+    } catch (_) { /* التحصيل تم؛ الإيصال ممكن يتطبع من شاشة الفواتير */ }
   }
 
   Future<void> _addItems() async {
@@ -228,6 +273,8 @@ class _TableBillScreenState extends State<TableBillScreen> {
                   FilledButton.icon(onPressed: _addItems, icon: const Icon(Icons.add), label: const Text('+ طلب')),
                 if (widget.api.can('dining_order') || widget.api.can('sell'))
                   FilledButton.tonalIcon(onPressed: (b?['unsent'] as int? ?? 0) > 0 ? _send : null, icon: const Icon(Icons.send), label: Text('إرسال للمطبخ${(b?['unsent'] as int? ?? 0) > 0 ? ' (${b!['unsent']})' : ''}')),
+                if (lines.isNotEmpty)
+                  OutlinedButton.icon(onPressed: _printBill, icon: const Icon(Icons.print), label: const Text('طباعة الفاتورة')),
                 if (widget.api.can('sell'))
                   FilledButton.icon(onPressed: (b?['totalPiasters'] as int? ?? 0) > 0 ? _settle : null, icon: const Icon(Icons.payments), label: const Text('تحصيل')),
               ]),

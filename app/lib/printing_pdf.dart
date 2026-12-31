@@ -97,6 +97,58 @@ Future<Uint8List> buildReceiptPdf(ReceiptData r) async {
   return doc.save();
 }
 
+/// سطر في فاتورة الترابيزة (قبل التحصيل): الصنف والكمية وسعره والإجمالي.
+class BillLine {
+  BillLine(this.name, this.qty, this.unitPrice, this.total, {this.note = '', this.sent = true});
+  final String name, note;
+  final int qty, unitPrice, total;
+  final bool sent;
+}
+
+/// فاتورة الترابيزة: الورقة اللي بتتطبع للعميل قبل ما يدفع — بتوري الأصناف والإجمالي،
+/// ومكتوب عليها إنها مش فاتورة ضريبية، عشان ما تتلخبطش مع إيصال البيع اللي بيتطبع بعد التحصيل.
+Future<Uint8List> buildTableBillPdf({
+  required String shop, required int tableNumber, required String area,
+  required List<BillLine> lines, required int totalPiasters,
+  String footer = '', Uint8List? logo, int paperMm = 80, String paperKind = 'ROLL', DateTime? at,
+}) async {
+  final th = await _theme();
+  final sheet = paperKind == 'A4' || paperKind == 'A5';
+  final narrow = !sheet && paperMm <= 58;
+  final doc = pw.Document(theme: th);
+  final mm = PdfPageFormat.mm;
+  final base = paperKind == 'A4' ? PdfPageFormat.a4 : paperKind == 'A5' ? PdfPageFormat.a5 : narrow ? PdfPageFormat.roll57 : PdfPageFormat.roll80;
+  final fs = sheet ? (paperKind == 'A4' ? 12.0 : 10.5) : narrow ? 8.0 : 10.0;
+  pw.MemoryImage? img;
+  if (logo != null) { try { img = pw.MemoryImage(logo); } catch (_) {} }
+  final when = at ?? DateTime.now();
+  doc.addPage(pw.Page(
+    pageFormat: base.copyWith(marginLeft: (sheet ? 12 : narrow ? 2 : 3) * mm, marginRight: (sheet ? 12 : narrow ? 2 : 3) * mm, marginTop: (sheet ? 10 : 3) * mm, marginBottom: (sheet ? 12 : 8) * mm),
+    textDirection: pw.TextDirection.rtl,
+    theme: th.copyWith(defaultTextStyle: th.defaultTextStyle.copyWith(fontSize: fs)),
+    build: (_) => pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.stretch, children: [
+      if (img != null) pw.Center(child: pw.Image(img, height: narrow ? 40 : 56)),
+      pw.Center(child: pw.Text(shop, style: pw.TextStyle(fontSize: fs + 5, fontWeight: pw.FontWeight.bold), textDirection: pw.TextDirection.rtl)),
+      pw.Center(child: pw.Text('فاتورة ترابيزة $tableNumber${area.isEmpty ? '' : ' — $area'}', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: fs + 1), textDirection: pw.TextDirection.rtl)),
+      pw.Center(child: pw.Text('مش فاتورة ضريبية — بتتحصّل على الكاشيير', style: pw.TextStyle(fontSize: fs - 2, color: PdfColors.grey700), textDirection: pw.TextDirection.rtl)),
+      _row('التاريخ', '${when.year}-${_two(when.month)}-${_two(when.day)} ${_two(when.hour)}:${_two(when.minute)}'),
+      pw.Divider(),
+      for (final l in lines) ...[
+        pw.Text(l.name, textDirection: pw.TextDirection.rtl),
+        if (l.note.isNotEmpty) pw.Text(l.note, textDirection: pw.TextDirection.rtl, style: pw.TextStyle(fontSize: fs - 2, color: PdfColors.grey700)),
+        _row('${l.qty} × ${fmtMoney(l.unitPrice)}', fmtMoney(l.total), aLtr: true),
+        // علامة «لسه ما اتبعتش» في سطر لوحدها بالعربي: حشرها جوه سطر الأرقام بيلخبط شكل الحروف
+        if (!l.sent) pw.Text('لسه ما اتبعتش للمطبخ', textDirection: pw.TextDirection.rtl, style: pw.TextStyle(fontSize: fs - 2, color: PdfColors.orange800)),
+      ],
+      pw.Divider(),
+      _row('الإجمالي', fmtMoney(totalPiasters), bold: true),
+      pw.SizedBox(height: 6),
+      if (footer.isNotEmpty) pw.Center(child: pw.Text(footer, textDirection: pw.TextDirection.rtl, textAlign: pw.TextAlign.center)),
+    ]),
+  ));
+  return doc.save();
+}
+
 class LabelItem {
   LabelItem(this.name, this.barcode, this.pricePiasters, [this.copies = 1]);
   final String name, barcode;

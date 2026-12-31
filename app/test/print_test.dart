@@ -17,6 +17,19 @@ void main() {
     File('/tmp/labels.pdf').writeAsBytesSync(l);
   });
 
+  test('فاتورة الترابيزة بتتبني على الرول وعلى A4', () async {
+    final bill = await buildTableBillPdf(shop: 'المروه للمطاعم والكافيهات', tableNumber: 2, area: 'الصالة',
+      lines: [BillLine('بيتزا باللحمة المفرومة (وسط)', 1, 15000, 15000, note: 'وسط'),
+              BillLine('ساندوتش برجر فراخ', 2, 8000, 16000, sent: false)],
+      totalPiasters: 31000, footer: 'شكراً لزيارتكم');
+    expect(String.fromCharCodes(bill.take(4)), '%PDF');
+    File('/tmp/table-bill.pdf').writeAsBytesSync(bill);
+    final a4 = await buildTableBillPdf(shop: 'المروه للمطاعم والكافيهات', tableNumber: 5, area: 'التراس',
+      lines: [BillLine('شاي', 2, 1500, 3000)], totalPiasters: 3000, paperKind: 'A4');
+    expect(String.fromCharCodes(a4.take(4)), '%PDF');
+    File('/tmp/table-bill-a4.pdf').writeAsBytesSync(a4);
+  });
+
   test('a VAT receipt builds; the split row is added only when the rate is set', () async {
     final withVat = await buildReceiptPdf(ReceiptData(
       shopName: 'ماركت السلام', footer: '', number: 3, at: DateTime(2026, 12, 2, 10, 0),

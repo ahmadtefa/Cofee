@@ -27,7 +27,8 @@ const CSS = `@page{size:A4;margin:8mm}
 const PAGE = (cards: { number: number; area: string; orderUrl: string; wifi: string | null; ssid: string | null }[], shop: string) => `<!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>كروت الترابيزات</title>
 <link rel="stylesheet" href="/cards/app.css"></head><body>
-<div class="grid" id="grid" data-cards='${JSON.stringify(cards).replace(/'/g, '&#39;')}' data-shop="${shop.replace(/"/g, '&quot;')}"></div>
+<div class="noprint" style="padding:4mm 4mm 0"><button onclick="window.print()" style="font:700 16px system-ui;padding:10px 18px;border:0;border-radius:8px;background:#203B60;color:#fff">اطبع الكروت</button><span style="margin-inline-start:10px;color:#5b6b80;font-size:13px">A4 — كروت الترابيزات وواي فاي المكان</span></div>
+<div class="grid" id="grid" data-cards='${JSON.stringify(cards).replace(/'/g, '&#39;')}' data-shop="${shop.replace(/"/g, '&quot;')}'></div>
 <script src="/cards/qr.js"></script><script src="/cards/app.js"></script>
 </body></html>`;
 
