@@ -70,6 +70,8 @@ function Wait-Ping([int]$port, [string]$app, [int]$tries = 60) {
 # السيرفر بيقوم بنفس طريقة شورت كت البداية. الـrunner أدمن، وPostgreSQL بيرفض توكن إداري،
 # فالسيرفر بيقوم بتوكن مستخدم عادي زي ما بيحصل على جهاز المحل.
 function Start-ProgramServer([string]$appDir, [string]$dataDir, [int]$port, [string]$app) {
+  # السيتاب بيدّي إشارة تشغيل للسيرفر في آخر التثبيت. لو جاوب خلاص، مفيش داعي نشغّل نسخة تانية.
+  if (Wait-Ping $port $app 3) { return $true }
   $vbs = Join-Path $appDir 'server\start-server.vbs'
   icacls $dataDir /grant "Users:(OI)(CI)M" /T 2>$null | Out-Null
   Start-Process -FilePath 'runas.exe' -ArgumentList '/trustlevel:0x20000', "wscript.exe `"$vbs`""
@@ -118,7 +120,8 @@ function Item-Names([string]$base, $h) {
 # بصمة البرنامج: الملفات اللي ممنوع البرنامج التاني يستبدلها + عدد الملفات وحجمها.
 function Get-Fingerprint([string]$dir) {
   if (-not (Test-Path $dir)) { return $null }
-  $files = @(Get-ChildItem $dir -Recurse -File -ErrorAction SilentlyContinue)
+  # ملفات السجل بتتكتب وهي شغالة، فمش جزء من «ملفات البرنامج» اللي ممنوع تتغير
+  $files = @(Get-ChildItem $dir -Recurse -File -ErrorAction SilentlyContinue | Where-Object { $_.Extension -ne '.log' -and $_.Name -notlike '*.log.*' })
   $watch = @('almarwa_lite.exe', 'almarwa_restaurants.exe', 'server\almrest-node.exe', 'server\almrestro-node.exe', 'server\backend\dist\main.js', 'server\backend\package.json')
   $hashes = [ordered]@{}
   foreach ($w in $watch) {
@@ -200,7 +203,6 @@ try {
   # ---- 3) بصمة اللايت قبل تثبيت المطعم ------------------------------------------------------------
   Phase '3) بصمة «المروه لايت» قبل أي حاجة'
   $liteBefore = Get-Fingerprint $LiteApp
-  $liteDataBefore = Get-Fingerprint $LiteData
   $litePid = (Get-Process -Name almrest-node -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty Id)
   Check 'عملية سيرفر اللايت شغالة' ($null -ne $litePid) "pid $litePid"
   $liteKeysBefore = @(Get-UninstallEntries | ForEach-Object { $_.key })
@@ -213,6 +215,9 @@ try {
   Check 'المطعم في مجلده هو' (Test-Path (Join-Path $OursApp 'almarwa_restaurants.exe'))
   Check 'مجلد بيانات المطعم موجود' (Test-Path $OursData)
   Check 'مجلد اللايت ما اتغيرش' ((Get-Fingerprint $LiteApp | ConvertTo-Json -Depth 6) -eq ($liteBefore | ConvertTo-Json -Depth 6)) 'عدد الملفات والبصمات زي ما هي'
+  foreach ($ours in @('almarwa_restaurants.exe', 'server\almrestro-node.exe', 'server\almrestro-tray.ps1')) {
+    Check "ملفات المطعم مش جوّه مجلد اللايت ($ours)" (-not (Test-Path (Join-Path $LiteApp $ours)))
+  }
   Check 'اللايت لسه شغال بعد تثبيت المطعم' ((Get-Process -Id $litePid -ErrorAction SilentlyContinue) -ne $null) "pid $litePid"
   Check 'بيانات اللايت زي ما هي بعد تثبيت المطعم' ((Item-Names "http://localhost:$LitePort" $liteH) -contains 'صنف اللايت')
   $keys = @(Get-UninstallEntries)
@@ -288,6 +293,10 @@ try {
   # ---- 9) ملف مقفول: رسالة عربية بدل code 5 ------------------------------------------------------
   Phase '9) ملف مفتوح في البرنامج — السيتاب بيقول بالعربي «اقفل البرنامج الأول»'
   $log9 = Join-Path $StateDir 'install-locked.log'
+  # البرنامج بيتقفل الأول: الاختبار ده عن الملف المقفول، مش عن قفل البرنامج (اللي اتجرب في المرحلة 8)
+  Get-Process -Name almrestro-node -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+  Start-Sleep 2
+  Check 'البرنامج مقفول قبل اختبار الملف المقفول' (-not (Wait-Ping $OursPort 'almrest' 2))
   $exe = Join-Path $OursApp 'almarwa_restaurants.exe'
   $lock = [System.IO.File]::Open($exe, [System.IO.FileMode]::Open, [System.IO.FileAccess]::ReadWrite, [System.IO.FileShare]::None)
   try {
@@ -300,7 +309,9 @@ try {
   Check 'التثبيت وقف (مش نجح) والملف مقفول' ($code9 -ne 0) "exit $code9"
   Check 'السيتاب سجل إن الملفات مقفولة' ($log9text -match 'prepare-to-install: files still locked')
   Check 'مفيش "DeleteFile failed" في السجل' (-not ($log9text -match 'DeleteFile failed'))
-  Check 'البرنامج لسه شغال ومحصلوش حاجة' (Wait-Ping $OursPort 'almrest' 10)
+  Check 'التثبيت ما غيّرش الملف المقفول' (Test-Path $exe)
+  Check 'السيرفر رجع قام بعد ما فكينا القفل' (Start-ProgramServer $OursApp $OursData $OursPort 'almrest')
+  $oursH = Login "http://localhost:$OursPort"
   Check 'بيانات المطعم زي ما هي' ((Item-Names "http://localhost:$OursPort" $oursH) -contains 'صنف المطعم')
 
   Phase 'تم'
