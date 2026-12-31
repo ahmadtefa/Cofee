@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show SystemSound, SystemSoundType;
+import '../kitchen_alerts.dart';
 import '../api.dart';
 import '../money.dart';
 import '../theme.dart';
@@ -388,6 +390,41 @@ class _CounterStrip extends StatelessWidget {
   }
 }
 
+/// شريط التنبيه فوق شاشة المطبخ/البار: قوي وباين، وفيه زرار الصوت.
+/// الشاشة نفسها بتبقى ملوّنة بلون التنبيه عشان تبان من آخر الصالة حتى لو الصوت مكتوم.
+class _AlertBar extends StatelessWidget {
+  const _AlertBar({required this.muted, required this.kind, required this.newCount, required this.lateCount,
+    required this.onSound, required this.onMute, required this.onAck});
+  final bool muted;
+  final AlertKind kind;
+  final int newCount, lateCount;
+  final VoidCallback onSound, onMute, onAck;
+
+  @override
+  Widget build(BuildContext context) {
+    final late = lateCount > 0;
+    final color = late ? Brand.danger : Brand.warn;
+    final text = late
+        ? (newCount > 0 ? 'طلبات جديدة ($newCount) وفي $lateCount طلب متأخر' : '$lateCount طلب متأخر — محتاج متابعة')
+        : (newCount > 0 ? '$newCount طلب جديد وصل' : 'في طلبات محتاجة متابعة');
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(12), border: Border.all(color: color, width: 2)),
+      child: Row(children: [
+        Icon(late ? Icons.alarm : Icons.notifications_active, color: color, size: 26),
+        const SizedBox(width: 10),
+        Expanded(child: Text(text, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: color))),
+        if (muted)
+          FilledButton.icon(onPressed: onSound, icon: const Icon(Icons.volume_up), label: const Text('تشغيل الصوت'))
+        else
+          OutlinedButton.icon(onPressed: onMute, icon: const Icon(Icons.volume_off), label: const Text('كتم')),
+        const SizedBox(width: 8),
+        TextButton(onPressed: onAck, child: const Text('تم')),
+      ]),
+    );
+  }
+}
+
 /// شاشة المطبخ أو البار: تذاكر بالأصناف والوقت المنقضي، وزرار واحد «جاهز».
 class KitchenScreen extends StatefulWidget {
   const KitchenScreen({super.key, required this.api, required this.station});
@@ -401,6 +438,10 @@ class KitchenScreen extends StatefulWidget {
 class _KitchenScreenState extends State<KitchenScreen> {
   List<dynamic> tickets = [];
   Map<String, dynamic> counter = const {};
+  final KitchenAlerts alerts = KitchenAlerts();
+  bool _firstLoad = true;
+  bool muted = false;
+  AlertKind lastAlert = AlertKind.none;
   bool loading = true;
   String? error;
   Timer? _timer;
@@ -421,14 +462,39 @@ class _KitchenScreenState extends State<KitchenScreen> {
       final rows = await widget.api.get('/kitchen/tickets?station=${widget.station}') as List<dynamic>;
       Map<String, dynamic> c = const {};
       try { c = await widget.api.get('/kitchen/counter') as Map<String, dynamic>; } catch (_) { /* الشريط مش أساسي: التذاكر تفضل شغالة */ }
-      if (mounted) setState(() { tickets = rows; counter = c; loading = false; });
+      final limit = widget.station == 'DRINKS' ? 10 : 15;
+      final ids = [for (final t in rows) (t as Map<String, dynamic>)['id'] as int];
+      final lateIds = [for (final t in rows) if ((t as Map<String, dynamic>)['status'] != 'READY' && _minutes(t) >= limit) t['id'] as int];
+      // أول ما الشاشة تفتح: التذاكر اللي موجودة مش «جديدة»، فمافيش صوت مفاجئ
+      AlertKind kind = AlertKind.none;
+      if (_firstLoad) { alerts.markSeen(ids); _firstLoad = false; }
+      else { kind = alerts.review(ids: ids, lateIds: lateIds); if (kind != AlertKind.none) _beep(kind); }
+      if (mounted) setState(() { tickets = rows; counter = c; loading = false; lastAlert = kind; });
     } on ApiError catch (e) {
       if (mounted) setState(() { loading = false; error = e.message; });
     }
   }
 
+  /// صوت التنبيه: الجديد نغمة تنبيه، والمتأخر نقرتين متتاليتين عشان يتفرقوا بالودن.
+  /// المتصفح بيمنع الصوت قبل أول تفاعل من المستخدم، فالشاشة بتعرض زرار «تشغيل الصوت».
+  void _beep(AlertKind kind) {
+    if (muted) return;
+    if (kind == AlertKind.newOrder) {
+      SystemSound.play(SystemSoundType.alert);
+    } else if (kind == AlertKind.late) {
+      SystemSound.play(SystemSoundType.click);
+      Future.delayed(const Duration(milliseconds: 180), () => SystemSound.play(SystemSoundType.click));
+    }
+  }
+
+  void _acknowledgeAll() {
+    alerts.acknowledge([for (final t in tickets) (t as Map<String, dynamic>)['id'] as int]);
+    setState(() => lastAlert = AlertKind.none);
+  }
+
   Future<void> _act(int id, String action) async {
     try {
+      alerts.acknowledge([id]);
       await widget.api.post('/kitchen/tickets/$id/$action', {});
       await _load(quiet: true);
     } on ApiError catch (e) {
@@ -452,6 +518,17 @@ class _KitchenScreenState extends State<KitchenScreen> {
         if (loading) const LinearProgressIndicator(minHeight: 3),
         if (error != null) Padding(padding: const EdgeInsets.only(bottom: 12), child: _ErrorLine(text: error!)),
         _CounterStrip(counter: counter, station: widget.station),
+        if (muted || lastAlert != AlertKind.none) ...[
+          const SizedBox(height: 10),
+          _AlertBar(
+            muted: muted, kind: lastAlert,
+            newCount: tickets.where((t) => (t as Map<String, dynamic>)['status'] == 'NEW').length,
+            lateCount: tickets.where((t) => (t as Map<String, dynamic>)['status'] != 'READY' && _minutes(t as Map<String, dynamic>) >= (widget.station == 'DRINKS' ? 10 : 15)).length,
+            onSound: () { setState(() => muted = false); _beep(AlertKind.newOrder); },
+            onMute: () => setState(() => muted = true),
+            onAck: _acknowledgeAll,
+          ),
+        ],
         const SizedBox(height: 12),
         Expanded(child: LayoutBuilder(builder: (context, box) {
           final cols = (box.maxWidth / 320).floor().clamp(1, 4);
