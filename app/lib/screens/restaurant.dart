@@ -657,8 +657,9 @@ class _AreaDialogState extends State<_AreaDialog> {
   bool saving = false;
 
   bool get isNew => widget.area == null;
-  int get busyTables => ((widget.area?['tables'] as List?) ?? const [])
-      .whereType<Map>().where((t) => t['busy'] == true).length;
+  List<Map> get _tables => ((widget.area?['tables'] as List?) ?? const []).whereType<Map>().toList();
+  int get busyTables => _tables.where((t) => t['busy'] == true).length;
+  int get tableCount => _tables.length;
 
   @override
   void dispose() { name.dispose(); count.dispose(); super.dispose(); }
@@ -688,12 +689,16 @@ class _AreaDialogState extends State<_AreaDialog> {
     final target = widget.area!;
     final ok = await showDialog<bool>(context: context, builder: (c) => AlertDialog(
       title: Text('حذف قسم «${target['name']}»؟'),
-      content: const Text('الحذف للقسم الفاضي بس. لو فيه ترابيزة عليها حساب مفتوح، السيرفر هيرفض.'),
+      content: Text(tableCount == 0
+          ? 'القسم فاضي، هيتشال خلاص.'
+          : 'هيتشال القسم و${tableCount == 1 ? 'الترابيزة اللي فيه' : '$tableCount ترابيزة اللي فيه'}. '
+            'الحسابات المفتوحة مش بتتلمس — لو فيه ترابيزة عليها حساب، الحذف بيتقفل.'),
       actions: [TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('إلغاء')),
         FilledButton(key: const Key('confirmDeleteArea'), onPressed: () => Navigator.pop(c, true), child: const Text('احذف'))],
     ));
     if (ok != true) return;
     try {
+      // السيرفر بيمسح ترابيزات القسم معاه (أو بيخفيه لو عليه تاريخ حسابات) — نداء واحد
       await widget.api.delete('/dining/areas/${target['id']}');
       if (mounted) Navigator.pop(context, true);
     } on ApiError catch (e) {
@@ -715,7 +720,8 @@ class _AreaDialogState extends State<_AreaDialog> {
         if (err != null) Padding(padding: const EdgeInsets.only(top: 10),
           child: Text(err!, key: const Key('areaError'), style: const TextStyle(color: Brand.danger))),
         if (!isNew && busyTables > 0) Padding(padding: const EdgeInsets.only(top: 10),
-          child: Text('فيه $busyTables ترابيزة عليها حساب مفتوح في القسم ده.', style: const TextStyle(fontSize: 12))),
+          child: Text('فيه $busyTables ترابيزة عليها حساب مفتوح — اقفل الحساب الأول عشان تقدر تحذف القسم.',
+            key: const Key('areaBusyHint'), style: const TextStyle(fontSize: 12))),
       ])),
       actions: [
         if (!isNew) TextButton(key: const Key('deleteArea'), onPressed: busyTables > 0 || saving ? null : _delete,

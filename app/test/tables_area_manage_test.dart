@@ -121,8 +121,9 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('confirmDeleteArea')));
     await t.pumpAndSettle();
-    final del = api.calls.firstWhere((c) => c['method'] == 'DELETE');
-    expect('${del['path']}', '/dining/areas/1');
+    final dels = api.calls.where((c) => c['method'] == 'DELETE').map((c) => '${c['path']}').toList();
+    // نداء واحد للقسم: السيرفر بيمسح ترابيزاته معاه
+    expect(dels, ['/dining/areas/1']);
   });
 
   testWidgets('قسم فيه ترابيزة عليها حساب مفتوح: زرار الحذف مقفول', (t) async {

@@ -48,6 +48,10 @@ jobs:
       # (عيب «عدد الترابيزات فاضي»). لازم يبقى بعد npm ci و npm run build: السكريبت بيشغّل dist/main.js.
       - name: Server response shapes still match the app tests
         run: node tools/capture-contract.mjs --check
+      # تمرين كامل على البرنامج: قسم جديد ← تعديله ← ترابيزة ← طلب ← مطبخ ← كابتن ← دفع ← وردية،
+      # وكل خطوة بتتنفّذ فعلًا على سيرفر حقيقي وبتتطبع في جدول. «المراجعة» تبقى استخدام مش صورة.
+      - name: Full restaurant flow (area → table → order → kitchen → settle → shift)
+        run: node tools/restaurant-flow.mjs
       - run: npx jest --runInBand
       - name: Activities - isolation, fail-closed, migration (a named step so nobody can narrow it away)
         run: npx jest --runInBand test/activities.spec.ts test/activities-migration.spec.ts

@@ -42,13 +42,22 @@ export class DiningService {
     return this.db.diningArea.create({ data: { activityId: act(), name, sortOrder: input.sortOrder ?? 0 } });
   }
 
+  /**
+   * حذف قسم: ممنوع لو فيه ترابيزة عليها حساب مفتوح (مفيش حسابات بتتلمس).
+   * غير كده القسم بيختفي من شاشة الترابيزات على طول: لو ملهوش تاريخ حسابات بيتمسح،
+   * ولو عليه حسابات قديمة بيتخفي (active=false) عشان التقارير والنسخ الاحتياطي يفضلوا سليمين.
+   */
   async deleteArea(id: number) {
     const open = await this.db.tableSession.count({ where: { status: 'OPEN', table: { areaId: id } } });
     if (open) fail('القسم فيه ترابيزات عليها حسابات مفتوحة.', 'اقفل الحسابات الأول وبعدين امسح القسم.');
-    const tables = await this.db.diningTable.count({ where: { areaId: id, active: true } });
-    if (tables) fail('القسم فيه ترابيزات.', 'امسح ترابيزات القسم الأول، أو انقلها لقسم تاني.');
+    await this.db.diningTable.updateMany({ where: { areaId: id, active: true }, data: { active: false } });
+    const history = await this.db.tableSession.count({ where: { table: { areaId: id } } });
+    if (history) {
+      await this.db.diningArea.update({ where: { id }, data: { active: false } });
+      return { ok: true, deactivated: true };
+    }
     await this.db.diningArea.delete({ where: { id } });
-    return { ok: true };
+    return { ok: true, deleted: true };
   }
 
   // ---------- الترابيزات ----------
