@@ -13,8 +13,10 @@ import { RESTAURANT_ITEMS, RESTAURANT_RAW } from '../src/catalog/catalog-data';
  * مرة واحدة بس، ومن غير ما تلمس أي صنف أدخله صاحب المحل.
  */
 describe('ready restaurant menu loads by itself on first run', () => {
-  let app: INestApplication, db: PrismaService, h: any, owner = '';
+  let app: INestApplication, db: PrismaService, h: any, owner = '', firstAct = 0;
   const A = (t: string) => ({ Authorization: `Bearer ${t}` });
+  // النشاط لازم يبقى في الهيدر: البرنامج بيفصل بيانات كل نشاط، والطلب من غير نشاط بيترفض
+  const A1 = (t: string) => ({ Authorization: `Bearer ${t}`, 'x-activity': String(firstAct) });
   const total = RESTAURANT_ITEMS.length + RESTAURANT_RAW.length;
 
   beforeAll(async () => {
@@ -28,18 +30,19 @@ describe('ready restaurant menu loads by itself on first run', () => {
     const l = await request(h).post('/auth/login').send({ username: 'admin', password: 'admin1234' }).expect(201);
     if (l.body.mustChangePassword) await request(h).post('/auth/change-password').set(A(l.body.token)).send({ oldPassword: 'admin1234', newPassword: 'admin1234x' }).expect(201);
     owner = (await request(h).post('/auth/login').send({ username: 'admin', password: l.body.mustChangePassword ? 'admin1234x' : 'admin1234' })).body.token;
+    firstAct = (await request(h).get('/activities').set(A(owner))).body.current;
   });
   afterAll(async () => { await app.close(); });
 
   it('أول قراءة للأصناف بتحمّل القائمة الجاهزة لوحدها، ومرة واحدة بس', async () => {
-    const first = await request(h).get('/items').set(A(owner)).expect(200);
+    const first = await request(h).get('/items').set(A1(owner)).expect(200);
     expect(first.body.length).toBe(total);
-    expect(await db.item.count()).toBe(total);
+    expect(await db.item.count({ where: { activityId: firstAct } })).toBe(total);
     expect(await db.recipeComponent.count()).toBeGreaterThan(0);
 
-    const second = await request(h).get('/items').set(A(owner)).expect(200);
+    const second = await request(h).get('/items').set(A1(owner)).expect(200);
     expect(second.body.length).toBe(total);
-    expect(await db.item.count()).toBe(total);
+    expect(await db.item.count({ where: { activityId: firstAct } })).toBe(total);
   });
 
   it('نشاط جديد بياخد القائمة من غير ما حد يقرا الأصناف', async () => {
@@ -49,10 +52,13 @@ describe('ready restaurant menu loads by itself on first run', () => {
   });
 
   it('لو صاحب المحل مسح كل الأصناف، القائمة ما ترجعش لوحدها تاني', async () => {
-    const acts = (await request(h).get('/activities').set(A(owner)).expect(200)).body.activities;
-    const first = acts[0].id as number;
-    await db.item.deleteMany({ where: { activityId: first } });
-    await request(h).get('/items').set(A(owner)).set('x-activity', String(first)).expect(200);
-    expect(await db.item.count({ where: { activityId: first } })).toBe(0);
+    // بنمسح الوصفات والخيارات الأول: الأصناف مربوطة بيها، والمسح المباشر بيرفضه المفتاح الأجنبي
+    await db.recipeComponent.deleteMany({ where: { activityId: firstAct } });
+    await db.itemOption.deleteMany({ where: { activityId: firstAct } });
+    await db.itemOptionGroup.deleteMany({ where: { activityId: firstAct } });
+    await db.itemUnit.deleteMany({ where: { activityId: firstAct } });
+    await db.item.deleteMany({ where: { activityId: firstAct } });
+    await request(h).get('/items').set(A1(owner)).expect(200);
+    expect(await db.item.count({ where: { activityId: firstAct } })).toBe(0);
   });
 });
