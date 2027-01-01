@@ -42,16 +42,26 @@ export class CatalogService {
    */
   async ensure(id: number) {
     const key = `catalogSeeded:${id}`;
-    if ((await this.db.setting.findUnique({ where: { key } }))?.value === '1') return { loaded: false as const, reason: 'done' };
+    const flagged = (await this.db.setting.findUnique({ where: { key } }))?.value;
     const items = await this.db.item.count({ where: { activityId: id } });
-    // العلامة بتتكتب بعد التحميل الناجح بس. لو اتكتبت قبله وفشل التحميل (أي سبب)،
-    // البرنامج كان بيفضل فاضي للأبد ومش بيحاول تاني — ده اللي حصل في الـCI.
+    // العلامة الجديدة بتحمل عدد الأصناف اللي اتحمّلت (`2:<العدد>`)، والقديمة كانت '1'.
+    // الفرقتين مهمين: علامة '1' ونشاط مفيهوش ولا صنف معناها إن التحميل فشل في نسخة قديمة
+    // كانت بتكتب العلامة قبل التحميل — والمنيو يفضل فاضي للأبد (ده اللي حصل عند أحمد).
+    // علامة بالشكل الجديد وعدد أصناف صفر معناها إن صاحب المحل مسحهم بنفسه، وده حقه، مانرجّعهمش.
+    const markedWithCount = typeof flagged === 'string' && flagged.startsWith('2:');
     if (items > 0) {
-      await this.db.setting.upsert({ where: { key }, create: { key, value: '1' }, update: { value: '1' } });
+      if (!markedWithCount) await this.db.setting.upsert({ where: { key }, create: { key, value: `2:${items}` }, update: { value: `2:${items}` } });
       return { loaded: false as const, reason: 'has-items' };
     }
+    if (markedWithCount) return { loaded: false as const, reason: 'owner-emptied' };
+    if (flagged != null) {
+      // علامة قديمة بلا أصناف: أثر النسخة اللي كانت بتعلّم قبل التحميل — بنشيلها ونحمّل
+      console.warn(`[catalog] علامة تحميل قديمة على النشاط ${id} بدون أصناف — بنعيد التحميل`);
+      await this.db.setting.delete({ where: { key } }).catch(() => undefined);
+    }
     const r = await runInActivity(id, () => this.load('RESTAURANT'));
-    await this.db.setting.upsert({ where: { key }, create: { key, value: '1' }, update: { value: '1' } });
+    const after = await this.db.item.count({ where: { activityId: id } });
+    await this.db.setting.upsert({ where: { key }, create: { key, value: `2:${after}` }, update: { value: `2:${after}` } });
     return { loaded: true as const, ...r };
   }
 
