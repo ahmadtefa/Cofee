@@ -53,6 +53,7 @@ import { MenuController } from './menu/menu.controller';
 import { MenuPageController, CardsAssetController } from './menu/menu-page';
 import { CardsController } from './dining/cards.controller';
 import { CatalogController } from './catalog/catalog.controller';
+import { CatalogService } from './catalog/catalog.service';
 import { ScreensController } from './web/screens.controller';
 
 // The install's own secret (sessions and the licence row are signed with it). Kept in its own module so the
@@ -63,6 +64,6 @@ export { jwtSecret };
 @Module({
   imports: [JwtModule.registerAsync({ global: true, useFactory: () => ({ secret: jwtSecret(), signOptions: { expiresIn: '12h' } }) })],
   controllers: [CatalogController, ScreensController, MenuPageController, CardsAssetController, CardsController, DiningController, KitchenController, MenuController, AccountsController, StocktakesController, PingController, AuthController, UsersController, ProfileController, ItemsController, CategoriesController, StockController, SalesController, ReportsController, ExpensesController, PartiesController, NetworkController, CertificateController, SettingsController, LicenseController, BackupController, PurchasesController, AlertsController, SetupController, LoyaltyController, ActivitiesController, AuditController, KayanController, DisplayController, TvController, DataVersionController],
-  providers: [DiningService, VarianceService, KitchenService, AuditLockService, AccountsService, KayanService, LoyaltyService, PrismaService, LicenseService, BackupService, AuthService, StockService, SalesService, PurchasesService, ShiftsService, DrawerService, { provide: APP_FILTER, useClass: DbErrorsFilter }, { provide: APP_GUARD, useClass: AuthGuard }, { provide: APP_INTERCEPTOR, useClass: ActivityInterceptor }, { provide: APP_INTERCEPTOR, useClass: HideCostInterceptor }],
+  providers: [CatalogService, DiningService, VarianceService, KitchenService, AuditLockService, AccountsService, KayanService, LoyaltyService, PrismaService, LicenseService, BackupService, AuthService, StockService, SalesService, PurchasesService, ShiftsService, DrawerService, { provide: APP_FILTER, useClass: DbErrorsFilter }, { provide: APP_GUARD, useClass: AuthGuard }, { provide: APP_INTERCEPTOR, useClass: ActivityInterceptor }, { provide: APP_INTERCEPTOR, useClass: HideCostInterceptor }],
 })
 export class AppModule {}

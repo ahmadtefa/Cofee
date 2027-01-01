@@ -9,6 +9,7 @@ import { HEADERS_AR, ImportRow, parseCsv, readImportRows, toCsv } from './items-
 import { audit } from '../common/audit';
 import { digitsLatin, idsByNameKey, searchKey } from '../common/search';
 import { KayanService } from '../kayan/kayan.service';
+import { CatalogService } from '../catalog/catalog.service';
 import { LABEL_CODE_LENS, labelCode } from './label-code';
 import { PRICE_DEFAULTS, costPrefixes, instalmentPrice, pctOf, priceFromCost } from '../common/pricing';
 import { marginSettings } from '../common/reprice';
@@ -24,7 +25,7 @@ const UNITS = { select: { id: true, name: true, factor: true, pricePiasters: tru
 
 @Controller('items')
 export class ItemsController {
-  constructor(private db: PrismaService, private stock: StockService, private kayan: KayanService) {}
+  constructor(private db: PrismaService, private stock: StockService, private kayan: KayanService, private catalog: CatalogService) {}
 
   /// Paired, the office owns the catalogue: every door into an item edit says
   /// so with the owner's words (scenarios 1.2, 1.3, 1.4) instead of writing a
@@ -32,6 +33,8 @@ export class ItemsController {
   private async locked(what: 'priceEdit' | 'addItem' | 'removeItem') { await this.kayan.refusePaired(what); }
 
   @Get() async list(@Query('q') q?: string, @Query('categoryId') categoryId?: string, @Query('shelf') shelf?: string, @Query('limit') limit?: string, @Query('offset') offset?: string) {
+    // أول تشغيل: النشاط الفاضي بياخد قائمة المطعم والكافيه الجاهزة لوحده (مرة واحدة بس)
+    try { await this.catalog.ensure(act()); } catch { /* التحميل عمره ما يمنع عرض الأصناف */ }
     const take = Math.min(Math.max(parseInt(limit ?? '', 10) || 500, 1), 5000);
     const skip = Math.max(parseInt(offset ?? '', 10) || 0, 0);
     // the name is matched after folding أ/إ/آ/ا, ى/ي, ة/ه, tashkeel and Arabic-Indic digits; a barcode is matched exactly (digits only folded)

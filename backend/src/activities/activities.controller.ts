@@ -1,5 +1,6 @@
 import { BadRequestException, Body, Controller, Get, Post, Req } from '@nestjs/common';
 import { PrismaService } from '../prisma.service';
+import { CatalogService } from '../catalog/catalog.service';
 
 
 /** The name a shop's first activity gets when it has none yet. */
@@ -11,7 +12,7 @@ export const DEFAULT_ACTIVITY = 'المحل الرئيسي';
  */
 @Controller('activities')
 export class ActivitiesController {
-  constructor(private db: PrismaService) {}
+  constructor(private db: PrismaService, private catalog: CatalogService) {}
 
   /** The list, and which one the caller is on. Never needs an activity of its own. */
   @Get()
@@ -35,7 +36,10 @@ export class ActivitiesController {
     if (name.length > 40) throw new BadRequestException('اسم النشاط طويل. خليه أقل من 40 حرف.');
     const dup = await this.db.activity.findFirst({ where: { name } });
     if (dup) throw new BadRequestException('فيه نشاط بنفس الاسم. اختار اسم تاني.');
-    return { ok: true, activity: await this.db.activity.create({ data: { name } }) };
+    const created = await this.db.activity.create({ data: { name } });
+    // نشاط جديد = مطعم جديد: بياخد القائمة الجاهزة لوحده، ومحدش محتاج يدوس حاجة
+    try { await this.catalog.ensure(created.id); } catch { /* النشاط اتعمل؛ التحميل مش شرط */ }
+    return { ok: true, activity: created };
   }
 
   /** Renaming is safe: the id never changes, so nothing has to be re-linked. */
