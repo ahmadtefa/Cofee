@@ -568,14 +568,15 @@ jobs:
           if (Test-Path $app) { throw "program folder survived the clean uninstall" }
           if (-not (Test-Path $data)) { throw "clean silent uninstall deleted the shop's data" }
           Write-Host "ok  clean install uninstalled cleanly, data kept"
-      - name: Prove a fresh install is empty (no items, invoices, customers, stock moves, no demo data)
+      - name: Prove a fresh install arrives with the ready menu and nothing else (no invoices, no customers, no stock moves)
         shell: pwsh
         run: |
-          # A shop's first look at the program must be an empty one. The machine is put back to the
-          # state of a new PC, the Setup under test is installed on it, and the program is asked what
-          # it holds: the wizard's own status, the lists the shop sees, and the row count of every
-          # table in the program's own backup. Every read is recorded, so a run that cannot finish
-          # still says exactly what it saw.
+          # A restaurant's first look at the program must be its own menu, ready to sell from, and
+          # nothing else: no invoices, no customers, no suppliers, no stock moves, no demo sales.
+          # The machine is put back to the state of a new PC, the Setup under test is installed on it,
+          # and the program is asked what it holds: the wizard's own status, the lists the shop sees,
+          # the ready-menu count, and the row count of every table in the program's own backup.
+          # Every read is recorded, so a run that cannot finish still says exactly what it saw.
           $app = "C:\Program Files\AlmarwaRestaurants"
           $data = Join-Path $env:ProgramData 'AlmarwaRestaurants'
           $out = "C:\ProgramData\almarwa-fresh-proof"
@@ -677,7 +678,29 @@ jobs:
             foreach ($k in 'items','parties','sales','activities','rows') { if ($null -ne $r.$k) { return @($r.$k).Count } }
             return @($r).Count
           }
-          foreach ($pair in @(@('items', $items), @('parties', $parties), @('sales', $sales))) {
+          # الأصناف مش فاضية عن قصد: المنيو الجاهز بييجي مع البرنامج (أحمد، ١ يناير).
+          # اللي لازم يفضل صفر: الفواتير والعملاء والموردين وحركات المخزون.
+          $menu = Try-Read 'readyMenu' { Invoke-RestMethod http://localhost:3200/catalog/templates -Headers $h }
+          $wantItems = 0
+          if ($menu) { $wantItems = [int](@($menu) | Where-Object { $_.id -eq 'RESTAURANT' } | Select-Object -First 1).items }
+          $itemCount = Count-Of $items
+          $proof.reads['itemsCount'] = $itemCount
+          $proof.reads['readyMenuItems'] = $wantItems
+          if ($wantItems -lt 100) { $proof.wrong += "the ready menu has only $wantItems items" }
+          if ($itemCount -ne $wantItems) { $proof.wrong += "the items list holds $itemCount, the ready menu is $wantItems" }
+          $rawCount = @($items | Where-Object { $_.kind -eq 'RAW' }).Count
+          $soldCount = @($items | Where-Object { $_.kind -eq 'SOLD' }).Count
+          $proof.reads['rawItems'] = $rawCount
+          $proof.reads['soldItems'] = $soldCount
+          if ($rawCount -lt 50) { $proof.wrong += "only $rawCount raw materials" }
+          if ($soldCount -lt 30) { $proof.wrong += "only $soldCount sellable items" }
+          $firstSold = @($items | Where-Object { $_.kind -eq 'SOLD' } | Select-Object -First 1)
+          if ($firstSold.Count) {
+            $rec = Try-Read 'firstRecipe' { Invoke-RestMethod "http://localhost:3200/items/$($firstSold[0].id)/recipe" -Headers $h }
+            $proof.reads['firstRecipeParts'] = @($rec.parts).Count
+            if (@($rec.parts).Count -lt 1) { $proof.wrong += 'the ready menu arrived without recipes' }
+          }
+          foreach ($pair in @(@('parties', $parties), @('sales', $sales))) {
             $n = Count-Of $pair[1]
             $proof.reads["$($pair[0])Count"] = $n
             if ($n -ne 0) { $proof.wrong += "the $($pair[0]) list holds $n" }
@@ -692,15 +715,21 @@ jobs:
             foreach ($t in $rows.PSObject.Properties) { if ([int]$t.Value -gt 0) { $withRows += "$($t.Name)=$($t.Value)" } }
             $proof['tablesWithRows'] = $withRows
             Write-Host ("tables with rows on a fresh install: " + ($withRows -join ', '))
-            $mustBeZero = @('Item','Category','Party','PartyEntry','Sale','SaleLine','SaleReturn','SaleReturnLine','Purchase','PurchaseLine','PurchaseReturn','PurchaseReturnLine','StockMove','StockBatch','StockAlert','Expense','ExpenseCategory','Shift','DrawerMove','ItemPriceLog','LoyaltyEvent','LoyaltyReset','KayanItem','CompanyItem','CompanyCustomer','KayanCount','KayanSale','KayanReturn','ItemImage','ItemUnit','ActivityBrand','Stocktake','StocktakeLine','InstallmentPlan','Installment','AccountTransfer','KayanOp')
+            # Item وCategory مش في القايمة دي عن قصد: المنيو الجاهز بيسكن فيهم.
+            $mustBeZero = @('Party','PartyEntry','Sale','SaleLine','SaleReturn','SaleReturnLine','Purchase','PurchaseLine','PurchaseReturn','PurchaseReturnLine','StockMove','StockBatch','StockAlert','Expense','ExpenseCategory','Shift','DrawerMove','ItemPriceLog','LoyaltyEvent','LoyaltyReset','KayanItem','CompanyItem','CompanyCustomer','KayanCount','KayanSale','KayanReturn','ItemImage','ItemUnit','ActivityBrand','Stocktake','StocktakeLine','InstallmentPlan','Installment','AccountTransfer','KayanOp')
             $proof['mustBeZero'] = $mustBeZero
             foreach ($t in $mustBeZero) { if ([int]$rows.$t -gt 0) { $proof.wrong += "$t=$($rows.$t)" } }
+            $proof.reads['itemRowsInBackup'] = [int]$rows.Item
+            $proof.reads['categoryRowsInBackup'] = [int]$rows.Category
+            if ([int]$rows.Item -ne $itemCount) { $proof.wrong += "the backup has $($rows.Item) items, the list has $itemCount" }
+            if ([int]$rows.Category -lt 5) { $proof.wrong += "the backup has only $($rows.Category) categories" }
+            if ([int]$rows.RecipeComponent -lt 50) { $proof.wrong += "the backup has only $($rows.RecipeComponent) recipe lines" }
           }
 
           Save-Proof
           if ($proof.readErrors.Count) { throw ("the fresh install could not be fully read: " + ($proof.readErrors -join '; ')) }
-          if ($proof.wrong.Count) { throw ("a fresh install is not empty: " + ($proof.wrong -join '; ')) }
-          Write-Host "ok  a fresh install holds no items, no invoices, no customers and no stock moves"
+          if ($proof.wrong.Count) { throw ("a fresh install is not what a restaurant should see: " + ($proof.wrong -join '; ')) }
+          Write-Host "ok  a fresh install arrives with the ready menu ($itemCount items, $soldCount sellable, $rawCount raw) and no invoices, no customers and no stock moves"
 
           # The picture is the installed program itself on that fresh machine, before anybody has
           # typed anything into it.
