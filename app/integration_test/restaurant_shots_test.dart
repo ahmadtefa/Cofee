@@ -134,13 +134,30 @@ void main() {
           final k = w.key;
           return k is ValueKey<String> && k.value.startsWith('nav-$label');
         });
+    /// الشريط بيبني أزراره اللي في العرض بس. لو الشاشة المطلوبة فوق أو تحت، لازم نلفّ
+    /// الشريط لحد ما تبان — بدل سحبة واحدة ونفترض إنها كفاية.
+    Future<bool> revealNav(String label) async {
+      final entry = navEntry(label);
+      for (var i = 0; i < 12; i++) {
+        if (entry.evaluate().isNotEmpty) return true;
+        if (railScroll.evaluate().isEmpty) return false;
+        await tester.drag(railScroll.first, const Offset(0, 400)); // لفوق ناحية أول القايمة
+        await tester.pumpAndSettle();
+      }
+      if (entry.evaluate().isNotEmpty) return true;
+      for (var i = 0; i < 12; i++) {
+        if (entry.evaluate().isNotEmpty) return true;
+        if (railScroll.evaluate().isEmpty) return false;
+        await tester.drag(railScroll.first, const Offset(0, -400));
+        await tester.pumpAndSettle();
+      }
+      return entry.evaluate().isNotEmpty;
+    }
+
     Future<void> openPage(String label, IconData icon, Finder onPage) async {
       for (var attempt = 0; attempt < 3; attempt++) {
-        if (railScroll.evaluate().isNotEmpty) { await tester.drag(railScroll.first, const Offset(0, 600)); await tester.pumpAndSettle(); }
+        await revealNav(label);
         final entry = navEntry(label);
-        if (entry.evaluate().isEmpty && railScroll.evaluate().isNotEmpty) {
-          try { await tester.scrollUntilVisible(entry, 100, scrollable: railScroll.first); } catch (_) {}
-        }
         if (entry.evaluate().isNotEmpty) {
           await tester.ensureVisible(entry.first);
           await tester.pumpAndSettle();
@@ -197,9 +214,11 @@ void main() {
     await _shot(tester, 'restaurant-07-settings');
 
     // ٨) إعدادات المطعم لآخرها: قسم «عدد الترابيزات لكل قسم» (العيب اللي أحمد لقاه)
+    // آخر Scrollable هو محتوى الصفحة؛ «first» كان شريط القايمة، فالسحب كان بيزحلق القايمة
+    // لآخرها ويسيب الصفحة زي ما هي (وكان ده سبب إن الشاشة اللي بعدها ما فتحتش).
     final settingsList = find.byType(Scrollable);
     if (settingsList.evaluate().isNotEmpty) {
-      await tester.drag(settingsList.first, const Offset(0, -1200));
+      await tester.drag(settingsList.last, const Offset(0, -1200));
       await tester.pumpAndSettle(const Duration(seconds: 2));
     }
     await _shot(tester, 'restaurant-08-settings-tables-per-area');
@@ -209,11 +228,8 @@ void main() {
     // وده بيبان وقت المراجعة — مش بنعدّيها.
     Future<void> shootPage(String label, String shot, {required Finder waitFor}) async {
       for (var attempt = 0; attempt < 3; attempt++) {
-        if (railScroll.evaluate().isNotEmpty) { await tester.drag(railScroll.first, const Offset(0, 600)); await tester.pumpAndSettle(); }
+        await revealNav(label);
         final entry = navEntry(label);
-        if (entry.evaluate().isEmpty && railScroll.evaluate().isNotEmpty) {
-          try { await tester.scrollUntilVisible(entry, 100, scrollable: railScroll.first); } catch (_) {}
-        }
         if (entry.evaluate().isNotEmpty) {
           await tester.ensureVisible(entry.first);
           await tester.pumpAndSettle();
