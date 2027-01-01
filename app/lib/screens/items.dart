@@ -58,6 +58,9 @@ class _ItemsScreenState extends State<ItemsScreen> {
   final q = TextEditingController();
   String shopName = '';
   String? logo;
+  /// زر تحميل المنيو الجاهز: بيظهر لما الشاشة تبقى فاضية، عشان مايفضلش المحل واقف
+  /// على قائمة فاضية بسبب علامة تحميل قديمة أو مسح بالغلط.
+  bool loadingMenu = false;
 
   @override
   void initState() {
@@ -91,6 +94,19 @@ class _ItemsScreenState extends State<ItemsScreen> {
       if (c != null) cats = c as List;
       if (filterCat != null && !cats.any((x) => x['id'] == filterCat)) filterCat = null;
     });
+  }
+
+  /// المنيو الجاهز من الشاشة نفسها (مش من السيرفر بس): صاحب المحل بيدوس ويشوف الأصناف.
+  Future<void> _loadReadyMenu() async {
+    setState(() => loadingMenu = true);
+    try {
+      final r = await guard(context, () => widget.api.post('/catalog/seed', {'template': 'RESTAURANT'}));
+      if (r == null) return;
+      await _load();
+      if (mounted) toast(context, 'المنيو اتحمّل — ${items.length} صنف في الشاشة');
+    } finally {
+      if (mounted) setState(() => loadingMenu = false);
+    }
   }
 
   Future<void> _cats() async {
@@ -693,6 +709,21 @@ class _ItemsScreenState extends State<ItemsScreen> {
           return Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [ConstrainedBox(constraints: const BoxConstraints(minWidth: 220, maxWidth: 360), child: search), ...tools]);
         }),
         if (paired) Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: Text('الأصناف والأسعار بتيجي من المروه، والتعديل هنا مقفول.', key: const Key('itemsPairedNote'), style: const TextStyle(fontSize: 12))),
+        // شاشة فاضية مش نهاية الطريق: بنقول السبب المحتمل وبنحط الزرار اللي بيحمّل المنيو
+        if (items.isEmpty && !paired) Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Row(children: [
+            const Expanded(child: Text('مفيش أصناف في الشاشة. لو دي أول مرة، حمّل منيو المطعم والكافيه الجاهز (أصناف وأسعار ووصفات) وتقدر تعدّله بعد كده.',
+              key: Key('itemsEmptyNote'), style: TextStyle(fontSize: 12))),
+            const SizedBox(width: 8),
+            FilledButton.icon(
+              key: const Key('loadReadyMenu'),
+              onPressed: loadingMenu ? null : _loadReadyMenu,
+              icon: const Icon(Icons.download_for_offline_outlined),
+              label: Text(loadingMenu ? 'بيحمّل...' : 'حمّل المنيو الجاهز'),
+            ),
+          ]),
+        ),
         Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: Text('عدد الأصناف المعروضة: ${items.length}', key: const Key('itemsCount'), style: const TextStyle(fontSize: 12))),
         Expanded(child: LayoutBuilder(builder: (context, box) {
           final narrow = box.maxWidth < 600;
