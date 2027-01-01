@@ -1,0 +1,62 @@
+name: License generator (Windows)
+
+# يبني مولّد مفاتيح المطعم لنسخة ويندوز ويجرّبه فعلًا: يفك الـzip في مسار فيه مسافات،
+# يشغّل الـexe، يتأكد إن صفحة المولّد بترد، ويتأكد إن مافيش زوج مفاتيح جديد اتعمل.
+# مفيش تسليم لأحمد من غير ما الجوب ده يبقى أخضر.
+
+on:
+  push:
+    branches: [instinct/cofee-base]
+    paths:
+      - 'tools/license-generator/**'
+      - '.github/workflows/license-generator.yml'
+  workflow_dispatch:
+
+jobs:
+  package:
+    name: Package and open it on Windows
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Build the package (launcher exe + node.exe + the generator)
+        shell: pwsh
+        run: |
+          $node = (Get-Command node).Source
+          Write-Host "node: $node"
+          pwsh -File tools/license-generator/build-zip.ps1 -NodeExe $node -OutDir dist -Version "${{ github.sha }}"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Open it from a folder with spaces and fail on any error
+        shell: pwsh
+        env:
+          COFEE_LAUNCHER_NO_UI: '1'
+        run: |
+          pwsh -File tools/license-generator/test-package.ps1 -Zip dist/Almarwa-Restaurants-License-Generator.zip
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Show the launcher log in the job summary
+        if: always()
+        shell: pwsh
+        run: |
+          $log = Join-Path $env:TEMP 'cofee-license-launcher.log'
+          if (Test-Path $log) {
+            "### Launcher log" | Out-File -Append -Encoding utf8 $env:GITHUB_STEP_SUMMARY
+            '```' | Out-File -Append -Encoding utf8 $env:GITHUB_STEP_SUMMARY
+            Get-Content $log | Out-File -Append -Encoding utf8 $env:GITHUB_STEP_SUMMARY
+            '```' | Out-File -Append -Encoding utf8 $env:GITHUB_STEP_SUMMARY
+          } else {
+            "no launcher log was written" | Out-File -Append -Encoding utf8 $env:GITHUB_STEP_SUMMARY
+          }
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: license-generator-windows
+          path: dist/Almarwa-Restaurants-License-Generator.zip
+          if-no-files-found: warn
