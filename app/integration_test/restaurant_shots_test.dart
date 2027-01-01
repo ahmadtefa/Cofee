@@ -218,7 +218,9 @@ void main() {
     // لآخرها ويسيب الصفحة زي ما هي (وكان ده سبب إن الشاشة اللي بعدها ما فتحتش).
     final settingsList = find.byType(Scrollable);
     if (settingsList.evaluate().isNotEmpty) {
-      await tester.drag(settingsList.last, const Offset(0, -1200));
+      await tester.drag(settingsList.last, const Offset(0, -600));
+      await tester.pumpAndSettle();
+      await tester.drag(settingsList.last, const Offset(0, -900));
       await tester.pumpAndSettle(const Duration(seconds: 2));
     }
     await _shot(tester, 'restaurant-08-settings-tables-per-area');
@@ -226,6 +228,7 @@ void main() {
     // ---- باقي شاشات البرنامج: كل شاشة بتتفتح من القايمة وتتصور ----
     // بنفتح الشاشة وبنستنى، وبعدين بنصور. لو شاشة ما فتحتش، الصورة هتورّي الشاشة اللي قبلها
     // وده بيبان وقت المراجعة — مش بنعدّيها.
+    final failed = <String>[];
     Future<void> shootPage(String label, String shot, {required Finder waitFor}) async {
       for (var attempt = 0; attempt < 3; attempt++) {
         await revealNav(label);
@@ -241,13 +244,14 @@ void main() {
         if (await _waitFor(tester, waitFor, seconds: 8)) break;
       }
       await tester.pumpAndSettle(const Duration(seconds: 1));
-      // لو الشاشة ما فتحتش، الصورة هتطلع نسخة من اللي قبلها — وده حصل فعلًا (٨ و٩ و١٠ نفس الصورة).
-      // فبنفشل بصوت عالي وبنجيب أسماء أزرار القايمة اللي كانت موجودة، عشان نعرف الشاشة اللي وقفت.
-      {
+      // لو شاشة ما فتحتش: بنسجّلها، وبنصوّرها برضه (عشان الصورة تورّي الحالة الحقيقية)،
+      // وبنكمّل لباقي الشاشات — وفي آخر التست بيفشل بقايمة الشاشات اللي ما فتحتش.
+      final opened = await _waitFor(tester, waitFor, seconds: 4);
+      if (!opened) {
         final navs = find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key as ValueKey<String>).value.startsWith('nav-'))
             .evaluate().map((e) => (e.widget.key as ValueKey<String>).value).join(', ');
-        expect(await _waitFor(tester, waitFor, seconds: 3), isTrue,
-            reason: 'شاشة «$label» ما فتحتش — أزرار القايمة اللي كانت موجودة: $navs');
+        failed.add('$label (أزرار القايمة وقتها: $navs)');
+        stdout.writeln('[shot-failed] $label');
       }
       await _shot(tester, shot);
     }
@@ -308,5 +312,10 @@ void main() {
     await shootPage('الطباعة', 'restaurant-27-printing', waitFor: find.textContaining('طباعة'));
     // ٢٨) الإعدادات
     await shootPage('الإعدادات', 'restaurant-28-settings', waitFor: find.textContaining('الإعدادات'));
+
+    // كل الشاشات اتصورت؛ لو فيه شاشة ما فتحتش بنفشل هنا بقايمتها عشان تتصلّح
+    if (failed.isNotEmpty) {
+      expect(failed, isEmpty, reason: 'شاشات ما فتحتش وقت التصوير: ${failed.join(' | ')}');
+    }
   });
 }
