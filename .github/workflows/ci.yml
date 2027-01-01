@@ -753,6 +753,18 @@ jobs:
           name: almarwa-fresh-install-proof
           path: C:\ProgramData\almarwa-fresh-proof
           if-no-files-found: warn
+      - name: Run the whole restaurant flow against the installed program
+        # المراجعة استخدام مش صورة: نفس الـ٢٤ خطوة اللي بتشتغل على السورس بتشتغل هنا على
+        # البرنامج المثبَّت نفسه (السيتاب)، بعد إثبات المنيو الجاهز على أول تشغيل.
+        # أي خطوة تقع = الجوب أحمر ومفيش سيتاب بيتسلّم.
+        shell: pwsh
+        run: |
+          $env:FLOW_BASE = 'http://localhost:3200'
+          $env:FLOW_USER = 'admin'
+          $env:FLOW_PASS = 'Shop-Pass-2026!'
+          node tools/restaurant-flow.mjs
+          if ($LASTEXITCODE -ne 0) { throw "the restaurant flow failed on the installed program" }
+
       - uses: actions/upload-artifact@v4
         with:
           name: almarwa-lite-setup

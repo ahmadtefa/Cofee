@@ -18,7 +18,13 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 const backendDir = join(here, '..');
 const PORT = Number(process.env.FLOW_PORT ?? 3262);
-const BASE = `http://localhost:${PORT}`;
+// تمرين على برنامج مثبَّت (السيتاب) مش على السورس: FLOW_BASE يحدد العنوان،
+// وساعتها مابنشغّلش سيرفر ومابنلمسش قاعدة بيانات — بنجرّب اللي قدامنا بالحرف.
+const EXTERNAL_BASE = (process.env.FLOW_BASE ?? '').replace(/\/$/, '');
+const BASE = EXTERNAL_BASE || `http://localhost:${PORT}`;
+// حساب البرنامج المثبَّت: أول تشغيل بيغير كلمة المرور، فالتمرين بيدخل بالجديدة.
+const LOGIN_USER = process.env.FLOW_USER ?? 'admin';
+const LOGIN_PASS = process.env.FLOW_PASS ?? 'admin1234';
 const dataDir = mkdtempSync(join(tmpdir(), 'almrest-flow-'));
 let server;
 const rows = [];
@@ -84,29 +90,36 @@ async function openSomeTable(token) {
 }
 
 async function main() {
-  // لو فيه سيرفر قديم على نفس المنفذ، الاختبار هيشتغل على قاعدة بيانات تانية ومش هيبان.
-  // بنفشل بصوت عالي بدل ما نصدّق نتيجة مش من السيرفر اللي إحنا شغلناه.
-  try {
-    const ping = await fetch(`${BASE}/ping`);
-    if (ping.ok) throw new Error(`المنفذ ${PORT} مشغول بسيرفر شغال — اقفله الأول (التمرين محتاج سيرفر نضيف)`);
-  } catch (e) {
-    if (String(e.message).includes('مشغول')) throw e;
+  // تمرين على برنامج مثبَّت: مافيش سيرفر بنشغّله، ومافيش منفذ بنحرسه.
+  if (EXTERNAL_BASE) {
+    const alive = await fetch(`${BASE}/ping`).then((r) => r.ok).catch(() => false);
+    must(alive, `البرنامج المثبَّت مش بيرد على ${BASE}/ping`);
+    console.log(`التمرين على برنامج مثبَّت: ${BASE}\n`);
+  } else {
+    // لو فيه سيرفر قديم على نفس المنفذ، الاختبار هيشتغل على قاعدة بيانات تانية ومش هيبان.
+    // بنفشل بصوت عالي بدل ما نصدّق نتيجة مش من السيرفر اللي إحنا شغلناه.
+    try {
+      const ping = await fetch(`${BASE}/ping`);
+      if (ping.ok) throw new Error(`المنفذ ${PORT} مشغول بسيرفر شغال — اقفله الأول (التمرين محتاج سيرفر نضيف)`);
+    } catch (e) {
+      if (String(e.message).includes('مشغول')) throw e;
+    }
+    const env = { ...process.env, ALMREST_DATA: dataDir, PORT: String(PORT), WORKERS: '1', ALMREST_PG_PORT: String(PORT + 12) };
+    delete env.DATABASE_URL;
+    const log = openSync(join(dataDir, 'server.log'), 'w');
+    server = spawn(process.execPath, [join(backendDir, 'dist', 'main.js')], { cwd: backendDir, env, stdio: ['ignore', log, log] });
+    must(await waitPing(), 'السيرفر ماقامش');
   }
-  const env = { ...process.env, ALMREST_DATA: dataDir, PORT: String(PORT), WORKERS: '1', ALMREST_PG_PORT: String(PORT + 12) };
-  delete env.DATABASE_URL;
-  const log = openSync(join(dataDir, 'server.log'), 'w');
-  server = spawn(process.execPath, [join(backendDir, 'dist', 'main.js')], { cwd: backendDir, env, stdio: ['ignore', log, log] });
-  must(await waitPing(), 'السيرفر ماقامش');
 
   let token = '';
   await step('دخول أول مرة وتغيير كلمة المرور', async () => {
-    const l = await req('POST', '/auth/login', { body: { username: 'admin', password: 'admin1234' } });
+    const l = await req('POST', '/auth/login', { body: { username: LOGIN_USER, password: LOGIN_PASS } });
     token = l.token;
     if (l.mustChangePassword) {
-      await req('POST', '/auth/change-password', { token, body: { oldPassword: 'admin1234', newPassword: 'Flow-Pass-2026!' } });
-      token = (await req('POST', '/auth/login', { body: { username: 'admin', password: 'Flow-Pass-2026!' } })).token;
+      await req('POST', '/auth/change-password', { token, body: { oldPassword: LOGIN_PASS, newPassword: 'Flow-Pass-2026!' } });
+      token = (await req('POST', '/auth/login', { body: { username: LOGIN_USER, password: 'Flow-Pass-2026!' } })).token;
     }
-    must(token, 'مفيش توكن');
+    must(token, `مفيش توكن — الدخول بـ${LOGIN_USER} فشل`);
     const acts = await req('GET', '/activities', { token });
     activityId = acts.current ?? acts.activities?.[0]?.id;
     must(activityId, 'مفيش نشاط');

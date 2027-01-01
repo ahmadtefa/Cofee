@@ -709,20 +709,24 @@ class _ItemsScreenState extends State<ItemsScreen> {
           return Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [ConstrainedBox(constraints: const BoxConstraints(minWidth: 220, maxWidth: 360), child: search), ...tools]);
         }),
         if (paired) Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: Text('الأصناف والأسعار بتيجي من المروه، والتعديل هنا مقفول.', key: const Key('itemsPairedNote'), style: const TextStyle(fontSize: 12))),
-        // شاشة فاضية مش نهاية الطريق: بنقول السبب المحتمل وبنحط الزرار اللي بيحمّل المنيو
+        // شاشة فاضية مش نهاية الطريق: بنقول السبب المحتمل وبنحط الزرار اللي بيحمّل المنيو.
+        // على الموبايل الزرار بينزل تحت النص بعرض الشاشة: الصف الأفقي كان بيعمل overflow في ٣٦٠.
         if (items.isEmpty && !paired) Padding(
           padding: const EdgeInsets.symmetric(vertical: 6),
-          child: Row(children: [
-            const Expanded(child: Text('مفيش أصناف في الشاشة. لو دي أول مرة، حمّل منيو المطعم والكافيه الجاهز (أصناف وأسعار ووصفات) وتقدر تعدّله بعد كده.',
-              key: Key('itemsEmptyNote'), style: TextStyle(fontSize: 12))),
-            const SizedBox(width: 8),
-            FilledButton.icon(
+          child: LayoutBuilder(builder: (context, box) {
+            final note = const Text('مفيش أصناف في الشاشة. حمّل منيو المطعم والكافيه الجاهز وتقدر تعدّله بعد كده.',
+              key: Key('itemsEmptyNote'), style: TextStyle(fontSize: 12));
+            final button = FilledButton.icon(
               key: const Key('loadReadyMenu'),
               onPressed: loadingMenu ? null : _loadReadyMenu,
               icon: const Icon(Icons.download_for_offline_outlined),
               label: Text(loadingMenu ? 'بيحمّل...' : 'حمّل المنيو الجاهز'),
-            ),
-          ]),
+            );
+            if (box.maxWidth < 600) {
+              return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [note, const SizedBox(height: 6), button]);
+            }
+            return Row(children: [Expanded(child: note), const SizedBox(width: 8), button]);
+          }),
         ),
         Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: Text('عدد الأصناف المعروضة: ${items.length}', key: const Key('itemsCount'), style: const TextStyle(fontSize: 12))),
         Expanded(child: LayoutBuilder(builder: (context, box) {
