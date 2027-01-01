@@ -35,6 +35,11 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm, cache-dependency-path: backend/package-lock.json }
       - run: node ../installer/check-coexist.mjs
+      # شكل ردود السيرفر اللي الشاشات بتقرا منها: السكريبت ده بيشغّل السيرفر الحقيقي، بيزرع محل مطعم،
+      # وبيقرا نفس المسارات اللي الشاشة بتقرا منها، ويقارنها بالملفات اللي تستات الواجهة بتشتغل عليها.
+      # أي اختلاف بينجح كفشل — عشان ما نكتبش تاني تست على شكل رد مخترع (عيب «عدد الترابيزات فاضي»).
+      - name: Server response shapes still match the app tests
+        run: node tools/capture-contract.mjs --check
       # قارئ الباركود بالجافاسكريبت (ZXing) اللي شاشة الكاميرا بتستخدمه: بيتفحص هنا على
       # باركود حقيقي مولّد، في النص وفوق وتحت وصغير ومعكوس — مش على صورة مثالية بس.
       - name: Camera barcode decoder (ZXing) on a real generated barcode

@@ -1,0 +1,22 @@
+{
+  "from": "2027-01-01",
+  "to": "2027-01-01",
+  "rows": [],
+  "totals": {
+    "count": 0,
+    "grossPiasters": 0,
+    "cashPiasters": 0,
+    "cardPiasters": 0,
+    "discountPiasters": 0,
+    "returnsPiasters": 0,
+    "retailPiasters": 0,
+    "wholesalePiasters": 0,
+    "vatPiasters": 0,
+    "netPiasters": 0,
+    "profitPiasters": 0,
+    "expensesPiasters": 0,
+    "profitAfterExpensesPiasters": 0,
+    "collectCashPiasters": 0,
+    "collectCardPiasters": 0
+  }
+}

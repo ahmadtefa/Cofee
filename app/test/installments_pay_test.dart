@@ -91,61 +91,6 @@ void main() {
     expect(posted!['cardPiasters'], 10000);
   });
 
-  testWidgets('with the instalment chip on, a short payment asks for the customer then the plan, and the sale carries it', (t) async {
-    SharedPreferences.setMockInitialValues({});
-    Map<String, dynamic>? posted;
-    final client = MockClient((req) async {
-      final p = req.url.path;
-      if (p == '/settings') return _j({'shopName': 'المحل', 'receiptFooter': ''});
-      if (p == '/items/quick') return _j([]);
-      if (p == '/items/barcode/111') return _j({'id': 1, 'name': 'شنطة', 'pricePiasters': 30000, 'unitType': 'PIECE', 'stock': 9});
-      if (p == '/parties') return _j([{'id': 7, 'name': 'علي حسن', 'phone': '01000000001'}]);
-      if (p == '/items/instalment-prices') return _j({'months': 4, 'rows': [{'itemId': 1, 'unitId': null, 'pricePiasters': 26000}]});
-      if (p == '/sales' && req.method == 'POST') { posted = jsonDecode(req.body) as Map<String, dynamic>; return _j({'id': 1, 'number': 5, 'totalPiasters': 30000, 'cashPiasters': 10000, 'cardPiasters': 0, 'changePiasters': 0}, 201); }
-      return _j([]);
-    });
-    final api = Api('http://x', client: client)..token = 't'..perms = ['sell', 'credit_sale'];
-    t.view.physicalSize = const Size(1280, 900); t.view.devicePixelRatio = 1; addTearDown(t.view.reset);
-    await t.pumpWidget(_wrap(CashierScreen(api: api)));
-    await t.pumpAndSettle();
-    expect(find.byKey(const Key('installmentChip')), findsOneWidget);
-    await t.tap(find.byKey(const Key('installmentChip')));
-    await t.pumpAndSettle();
-    // الشهور بتتسأل قبل الدفع: هي اللي بتحدد سعر التقسيط
-    expect(find.byKey(const Key('instMonthsAsk')), findsOneWidget);
-    await t.enterText(find.byKey(const Key('instMonthsAsk')), '4');
-    await t.pumpAndSettle();
-    await t.tap(find.byKey(const Key('instMonthsOk')));
-    await t.pumpAndSettle();
-    await t.enterText(find.byKey(const Key('scan')), '111');
-    await t.testTextInput.receiveAction(TextInputAction.done);
-    await t.pumpAndSettle();
-    await t.tap(find.byKey(const Key('payBtn')));
-    await t.pumpAndSettle();
-    await t.enterText(find.byKey(const Key('cashField')), '100');
-    await t.pumpAndSettle();
-    await t.tap(find.byKey(const Key('confirmPay')));
-    await t.pumpAndSettle();
-    // العميل الأول
-    await t.tap(find.byKey(const Key('creditCustomer')));
-    await t.pumpAndSettle();
-    await t.tap(find.text('علي حسن').last);
-    await t.pumpAndSettle();
-    await t.tap(find.byKey(const Key('restCredit')));
-    await t.pumpAndSettle();
-    // بعدها شاشة التقسيط
-    expect(find.byKey(const Key('instCountText')), findsOneWidget);
-    expect(t.widget<Text>(find.byKey(const Key('instCountText'))).data, contains('4'));
-    await t.tap(find.byKey(const Key('instOk')));
-    await t.pumpAndSettle();
-    expect(posted, isNotNull);
-    expect(posted!['partyId'], 7);
-    expect((posted!['installments'] as Map)['count'], 4);
-    expect((posted!['installments'] as Map)['every'], 'MONTH');
-    expect(posted!['installmentMonths'], 4);
-    expect(((posted!['lines'] as List).first as Map)['priceList'], 'INSTALMENT');
-  });
-
   testWidgets('the customers screen has the four tabs, and the instalment tab shows the next one', (t) async {
     SharedPreferences.setMockInitialValues({});
     final client = MockClient((req) async {

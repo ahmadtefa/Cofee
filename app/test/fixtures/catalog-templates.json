@@ -1,0 +1,27 @@
+[
+  {
+    "id": "RESTAURANT",
+    "label": "مطعم وكافيه (بوصفات)",
+    "items": 168,
+    "recipes": 62,
+    "options": 49
+  },
+  {
+    "id": "GROCERY",
+    "label": "بقالة",
+    "items": 10,
+    "recipes": 0
+  },
+  {
+    "id": "CLOTHES",
+    "label": "ملابس",
+    "items": 6,
+    "recipes": 0
+  },
+  {
+    "id": "SPARE_PARTS",
+    "label": "قطع غيار",
+    "items": 5,
+    "recipes": 0
+  }
+]

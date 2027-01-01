@@ -1,0 +1,12 @@
+[
+  {
+    "id": 1,
+    "name": "أحمد عبد الرحمن",
+    "phone": "01001234567",
+    "kind": "CUSTOMER",
+    "discountPct": 0,
+    "code": "C-1042",
+    "address": null,
+    "purchasesPiasters": 0
+  }
+]

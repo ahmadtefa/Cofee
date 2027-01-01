@@ -1,0 +1,26 @@
+[
+  {
+    "id": 1,
+    "activityId": 1,
+    "name": "الصالة",
+    "sortOrder": 0,
+    "active": true,
+    "tables": 12
+  },
+  {
+    "id": 2,
+    "activityId": 1,
+    "name": "التراس",
+    "sortOrder": 0,
+    "active": true,
+    "tables": 8
+  },
+  {
+    "id": 3,
+    "activityId": 1,
+    "name": "الكافيه",
+    "sortOrder": 0,
+    "active": true,
+    "tables": 8
+  }
+]

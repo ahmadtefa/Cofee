@@ -1,0 +1,156 @@
+#!/usr/bin/env node
+/**
+ * بيسجّل شكل ردود السيرفر الحقيقية اللي الشاشات بتقرا منها، ويحفظها في app/test/fixtures/.
+ *
+ * ليه؟ لأن أكتر من عيب طلع في البرنامج كان سببه تست بيخترع شكل رد مش موجود: الشاشة بتتكتب على
+ * شكل من دماغ حد، والسيرفر بيرجّع شكل تاني، والشاشة بتطلع فاضية أو بتقع. الملف ده بيقفل الباب ده:
+ * التستات بتقرا من نفس الملفات دي، والـCI بيشغّل السكريبت ده ويقارن — أي اختلاف في شكل الرد
+ * بينجح كفشل، فمستحيل الشاشة تفضل متأكد عليها بشكل مش حقيقي.
+ *
+ * التشغيل:
+ *   node tools/capture-contract.mjs           # يحدّث الملفات من السيرفر الحقيقي
+ *   node tools/capture-contract.mjs --check    # يقارن ويطلع بكود 1 لو فيه اختلاف (اللي بيعمله الـCI)
+ *
+ * بيشغّل السيرفر بنفسه (قاعدة بيانات خاصة في مجلد مؤقت)، بيزرع محل مطعم كامل من القائمة الجاهزة،
+ * وبعدين بيقرا الردود. مفيش أي اعتماد على بيانات جهاز حد.
+ */
+import { spawn } from 'node:child_process';
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, existsSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const backendDir = join(here, '..');
+const fixturesDir = join(backendDir, '..', 'app', 'test', 'fixtures');
+const check = process.argv.includes('--check');
+const PORT = Number(process.env.CONTRACT_PORT ?? 3261);
+const BASE = `http://localhost:${PORT}`;
+
+// الردود اللي الشاشات بتقرا منها. المفتاح = اسم الملف، والقيمة = المسار.
+const ENDPOINTS = {
+  'settings': '/settings',
+  'dining-areas': '/dining/areas',
+  'dining-tables': '/dining/tables',
+  'dining-wifi': '/dining/wifi',
+  'items': '/items',
+  'item-recipe': '/items/1/recipe',
+  'parties': '/parties?kind=CUSTOMER',
+  'kitchen-tickets': '/kitchen/tickets?station=KITCHEN',
+  'kitchen-counter': '/kitchen/counter',
+  'alerts': '/alerts',
+  'reports-by-day': '/reports/by-day',
+  'shifts-current': '/shifts/current',
+  'catalog-templates': '/catalog/templates',
+  'activities': '/activities',
+};
+
+const dataDir = mkdtempSync(join(tmpdir(), 'almrest-contract-'));
+let server;
+
+async function waitPing(tries = 90) {
+  for (let i = 0; i < tries; i++) {
+    try {
+      const r = await fetch(`${BASE}/ping`);
+      if (r.ok && (await r.json()).app === 'almrest') return true;
+    } catch { }
+    await new Promise((r) => setTimeout(r, 1000));
+  }
+  return false;
+}
+
+async function call(method, path, { token, activity, body } = {}) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  if (activity) headers['x-activity'] = String(activity);
+  const r = await fetch(`${BASE}${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+  const text = await r.text();
+  let data = null;
+  try { data = text ? JSON.parse(text) : null; } catch { data = text; }
+  if (!r.ok) throw new Error(`${method} ${path} -> ${r.status}: ${typeof data === 'string' ? data : JSON.stringify(data)}`);
+  return data;
+}
+
+/** التواريخ بتتغير كل تشغيل؛ بنثبّتها عشان المقارنة تبقى عن الشكل مش عن الساعة. */
+function normalize(value) {
+  if (Array.isArray(value)) return value.map(normalize);
+  if (value && typeof value === 'object') {
+    const out = {};
+    for (const [k, v] of Object.entries(value)) out[k] = /(At|Date|date|time)$/i.test(k) && typeof v === 'string' ? '<date>' : normalize(v);
+    return out;
+  }
+  if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(value)) return '<date>';
+  return value;
+}
+
+async function seed() {
+  const login = await call('POST', '/auth/login', { body: { username: 'admin', password: 'admin1234' } });
+  let token = login.token;
+  if (login.mustChangePassword) {
+    await call('POST', '/auth/change-password', { token, body: { oldPassword: 'admin1234', newPassword: 'Contract-Pass-2026!' } });
+    token = (await call('POST', '/auth/login', { body: { username: 'admin', password: 'Contract-Pass-2026!' } })).token;
+  }
+  const acts = await call('GET', '/activities', { token });
+  const activity = acts.activities?.[0]?.id;
+  if (!activity) throw new Error('مفيش نشاط بعد أول دخول');
+  // القائمة الجاهزة: نفس اللي البرنامج بيحمّلها، فالتستات بتشتغل على بيانات حقيقية
+  await call('POST', '/catalog/seed', { token, activity, body: { template: 'RESTAURANT' } });
+  // أقسام وترابيزات زي محل مطعم
+  for (const [name, count] of [['الصالة', 12], ['التراس', 8], ['الكافيه', 8]]) {
+    const a = await call('POST', '/dining/areas', { token, activity, body: { name } });
+    const areaId = a?.id ?? a?.area?.id;
+    if (areaId) await call('POST', `/dining/areas/${areaId}/tables-count`, { token, activity, body: { count } });
+  }
+  // عميل ووردية عشان الشاشات اللي بتقرا منهم
+  await call('POST', '/parties', { token, activity, body: { name: 'أحمد عبد الرحمن', phone: '01001234567', kind: 'CUSTOMER', code: 'C-1042' } });
+  try { await call('POST', '/shifts/open', { token, activity, body: { openingFloat: 50000 } }); } catch { }
+  return { token, activity };
+}
+
+async function main() {
+  server = spawn(process.execPath, [join(backendDir, 'dist', 'main.js')], {
+    cwd: backendDir,
+    env: { ...process.env, ALMREST_DATA: dataDir, PORT: String(PORT), WORKERS: '1', ALMREST_PG_PORT: '55471' },
+    stdio: 'ignore',
+  });
+  if (!(await waitPing())) throw new Error('السيرفر ماقامش');
+  const { token, activity } = await seed();
+
+  mkdirSync(fixturesDir, { recursive: true });
+  const drift = [];
+  for (const [name, path] of Object.entries(ENDPOINTS)) {
+    const file = join(fixturesDir, `${name}.json`);
+    let sample;
+    try {
+      sample = normalize(await call('GET', path, { token, activity }));
+    } catch (e) {
+      sample = { __error: String(e.message).slice(0, 200) };
+    }
+    const text = `${JSON.stringify(sample, null, 2)}\n`;
+    if (check) {
+      if (!existsSync(file)) drift.push(`${name}: الملف مش موجود (${path})`);
+      else if (readFileSync(file, 'utf8') !== text) drift.push(`${name}: شكل الرد اتغير (${path})`);
+    } else {
+      writeFileSync(file, text);
+      console.log(`captured ${name} <- ${path}`);
+    }
+  }
+
+  if (check) {
+    if (drift.length) {
+      console.error('ردود السيرفر اتغيرت والتستات لسه على الشكل القديم:\n- ' + drift.join('\n- '));
+      console.error('شغّل: node backend/tools/capture-contract.mjs  وبعدين راجع التستات اللي بتقرا الملفات دي.');
+      process.exitCode = 1;
+    } else {
+      console.log('شكل ردود السيرفر مطابق للملفات اللي التستات بتقرا منها');
+    }
+  }
+}
+
+try {
+  await main();
+} finally {
+  if (server) server.kill('SIGTERM');
+  await new Promise((r) => setTimeout(r, 500));
+  try { rmSync(dataDir, { recursive: true, force: true }); } catch { }
+}

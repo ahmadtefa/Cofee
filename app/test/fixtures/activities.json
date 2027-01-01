@@ -1,0 +1,11 @@
+{
+  "activities": [
+    {
+      "id": 1,
+      "name": "النشاط الأساسي",
+      "createdAt": "<date>"
+    }
+  ],
+  "current": 1,
+  "multiple": false
+}

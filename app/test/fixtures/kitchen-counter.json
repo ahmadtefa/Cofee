@@ -1,0 +1,13 @@
+{
+  "late": 0,
+  "lateTickets": [],
+  "complaints": 0,
+  "complaintList": [],
+  "total": 0,
+  "kitchen": 0,
+  "drinks": 0,
+  "ready": 0,
+  "oldestMinutes": 0,
+  "readyList": [],
+  "waitingList": []
+}

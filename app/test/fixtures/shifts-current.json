@@ -1,0 +1,3 @@
+{
+  "__error": "GET /shifts/current -> 404: {\"message\":\"Cannot GET /shifts/current\",\"error\":\"Not Found\",\"statusCode\":404}"
+}

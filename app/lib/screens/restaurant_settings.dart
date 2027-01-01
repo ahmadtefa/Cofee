@@ -39,12 +39,30 @@ class _RestaurantSettingsScreenState extends State<RestaurantSettingsScreen> {
     super.dispose();
   }
 
+  /// أقسام المكان كما بيرجّعها السيرفر فعلًا: قايمة، كل قسم فيها {id, name, tables} و«tables» رقم.
+  /// بنقبل كمان الشكل اللي ملفوف في مفتاح (areas/items/rows) عشان أي تغيير في الرد ما يخليش القسم يطلع فاضي.
+  static List<Map<String, dynamic>> areasOf(dynamic raw) {
+    dynamic list = raw;
+    if (raw is Map) list = raw['areas'] ?? raw['items'] ?? raw['rows'] ?? const [];
+    if (list is! List) return const [];
+    return [for (final a in list) if (a is Map) Map<String, dynamic>.from(a)];
+  }
+
+  /// عدد ترابيزات القسم من الرد: «tables» رقم في /dining/areas، وقايمة في /dining/tables.
+  static int countOf(Map<String, dynamic> area) {
+    final t = area['tables'];
+    if (t is List) return t.length;
+    if (t is num) return t.toInt();
+    final c = area['tablesCount'];
+    return c is num ? c.toInt() : 0;
+  }
+
   Future<void> _load() async {
     setState(() { loading = true; error = null; });
     try {
       final s = await widget.api.get('/settings') as Map<String, dynamic>;
       final wifi = await widget.api.get('/dining/wifi') as Map<String, dynamic>;
-      final list = await widget.api.get('/dining/areas') as List<dynamic>;
+      final list = areasOf(await widget.api.get('/dining/areas'));
       if (!mounted) return;
       setState(() {
         kitchenMin.text = '${s['prepMinutesKitchen'] ?? 15}';
@@ -56,13 +74,12 @@ class _RestaurantSettingsScreenState extends State<RestaurantSettingsScreen> {
         wifiSsid.text = '${wifi['ssid'] ?? ''}';
         wifiPass.text = '';
         areas = list;
+        for (final c in tables.values) { c.dispose(); }
         tables.clear();
-        for (final a in list) {
-          final m = a as Map<String, dynamic>;
-          // /dining/areas بيرجّع «tables» عدد، وشاشة تانية ممكن ترجّع قايمة — بنقبل الاتنين
-          final t = m['tables'];
-          final count = t is List ? t.length : (t is num ? t.toInt() : (m['tablesCount'] as num? ?? 0).toInt());
-          tables[m['id'] as int] = TextEditingController(text: '$count');
+        for (final m in list) {
+          final id = m['id'];
+          if (id is! int) continue;
+          tables[id] = TextEditingController(text: '${countOf(m)}');
         }
         loading = false;
       });
@@ -145,10 +162,20 @@ class _RestaurantSettingsScreenState extends State<RestaurantSettingsScreen> {
       ]),
       const SizedBox(height: 14),
       _Card(title: 'عدد الترابيزات لكل قسم', children: [
+        // القسم ما ينفعش يطلع فاضي من غير كلام: لو مفيش أقسام، بنقول ليه وبنقول يعمل إيه.
+        if (areas.isEmpty) Padding(
+          padding: const EdgeInsets.only(bottom: 6),
+          child: Row(children: [
+            const Expanded(child: Text('مفيش أقسام في المكان ده لسه. اعمل الأقسام من شاشة «الترابيزات» الأول، وبعدين ارجع هنا تظبط عدد ترابيزات كل قسم.',
+              style: TextStyle(fontSize: 12, color: Brand.textSecondary))),
+            TextButton.icon(key: const Key('reloadAreas'), onPressed: loading ? null : _load,
+              icon: const Icon(Icons.refresh, size: 18), label: const Text('تحديث')),
+          ]),
+        ),
         for (final a in areas) Padding(
           padding: const EdgeInsets.symmetric(vertical: 4),
           child: Row(children: [
-            Expanded(child: Text('${(a as Map<String, dynamic>)['name']}', style: const TextStyle(fontWeight: FontWeight.w700))),
+            Expanded(child: Text('${a['name'] ?? ''}', style: const TextStyle(fontWeight: FontWeight.w700))),
             SizedBox(width: 110, child: TextField(
               key: Key('tables-${a['id']}'),
               controller: tables[a['id'] as int],
@@ -157,7 +184,13 @@ class _RestaurantSettingsScreenState extends State<RestaurantSettingsScreen> {
             )),
           ]),
         ),
-        const Text('التقليل بيوقف الترابيزات من الأعلى، ومايقفلش ترابيزة عليها حساب مفتوح.', style: TextStyle(fontSize: 12, color: Brand.textSecondary)),
+        if (areas.isNotEmpty) Padding(
+          padding: const EdgeInsets.only(top: 2),
+          child: Row(children: [
+            const Expanded(child: Text('التقليل بيوقف الترابيزات من الأعلى، ومايقفلش ترابيزة عليها حساب مفتوح.', style: TextStyle(fontSize: 12, color: Brand.textSecondary))),
+            IconButton(key: const Key('reloadAreas'), tooltip: 'تحديث الأقسام', onPressed: loading ? null : _load, icon: const Icon(Icons.refresh, size: 18)),
+          ]),
+        ),
       ]),
       const SizedBox(height: 18),
       FilledButton.icon(

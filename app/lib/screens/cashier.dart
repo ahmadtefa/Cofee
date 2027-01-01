@@ -73,12 +73,6 @@ class _CashierScreenState extends State<CashierScreen> {
   /// الأصناف اللي بتتباع أكتر، في شريط سريع فوق الجدول. الضغط أو Ctrl+الرقم بيضيفها.
   List<dynamic> quick = [];
   int? catId;
-  /// «جملة» on the till: lines added while it is on are priced from the wholesale list and recorded as wholesale.
-  bool wholesale = false;
-  /// التقسيط مفعّل للفاتورة دي: الباقي بيتقسم أقساط على العميل.
-  /// التقسيط: عدد الشهور اللي اختاره الكاشير (null = فاتورة عادية). الشهور هي اللي بتحدد سعر التقسيط.
-  int? installmentMonths;
-  bool get installmentsOn => installmentMonths != null;
   Map<String, dynamic> shop = {'shopName': '', 'receiptFooter': ''};
   /// Item cost per selling unit, remembered as items are added. Only present for users with the cost permission; the server strips it for everyone else.
   final Map<String, int> _costs = {};
@@ -485,17 +479,14 @@ class _CashierScreenState extends State<CashierScreen> {
       if (pick == null) return;
       if (pick.isNotEmpty) unit = pick;
     }
-    final wPrice = (i['wholesalePricePiasters'] as int?) ?? 0;
-    final useWholesale = wholesale && wPrice > 0;
-    final listPrice = useWholesale ? wPrice : (i['pricePiasters'] as int);
-    final listName = useWholesale ? 'WHOLESALE' : 'RETAIL';
+    // برنامج المطعم بيع بسعر واحد: مفيش سعر جملة ولا تقسيط في شاشة البيع (أحمد ١ يناير)
+    final listPrice = i['pricePiasters'] as int;
     final baseCost = i['costPiasters'] as int?;
     if (baseCost != null) _costs['${i['id']}'] = baseCost;
     if (unit != null) {
       if (baseCost != null) _costs['${i['id']}:${unit['id']}'] = baseCost * (unit['factor'] as int? ?? 1);
       setState(() {
-        cart.add(i['id'], i['name'], unit!['pricePiasters'], unitId: unit['id'], unitName: unit['name'], code: '${unit['barcode'] ?? i['barcode'] ?? '#${i['id']}'}', priceList: wholesale ? 'WHOLESALE' : 'RETAIL', blind: i['noReceiptOrValue'] == true);
-        _refreshInstalment();
+        cart.add(i['id'], i['name'], unit!['pricePiasters'], unitId: unit['id'], unitName: unit['name'], code: '${unit['barcode'] ?? i['barcode'] ?? '#${i['id']}'}', priceList: 'RETAIL', blind: i['noReceiptOrValue'] == true);
         _markCurrent(i['id']);
         final k = cart.lines.indexWhere((l) => l.itemId == i['id']);
         if (k >= 0) _scannedOk(cart.lines[k]);
@@ -514,8 +505,7 @@ class _CashierScreenState extends State<CashierScreen> {
       }
     }
     setState(() {
-      cart.add(i['id'], i['name'], listPrice, isWeight: isW, qty: qty, code: '${i['barcode'] ?? '#${i['id']}'}', priceList: listName, blind: i['noReceiptOrValue'] == true, viaScale: viaScale);
-      _refreshInstalment();
+      cart.add(i['id'], i['name'], listPrice, isWeight: isW, qty: qty, code: '${i['barcode'] ?? '#${i['id']}'}', priceList: 'RETAIL', blind: i['noReceiptOrValue'] == true, viaScale: viaScale);
       _markCurrent(i['id']);
       final k = cart.lines.indexWhere((l) => l.itemId == i['id']);
       if (k >= 0) _scannedOk(cart.lines[k]);
@@ -813,7 +803,6 @@ class _CashierScreenState extends State<CashierScreen> {
     final card = (pay['card'] as int?) ?? 0;
     final loyaltyPhone = '${pay['phone'] ?? ''}';
     int? partyId;
-    Map<String, dynamic>? installments;
     if (cash + card < total) {
       // مفيش دفع ناقص من غير عميل: البرنامج بيوقف ويطلب تحديد العميل، والباقي بيتسجل عليه والفاتورة تفضل مفتوحة
       if (!widget.api.can('credit_sale')) {
@@ -823,18 +812,9 @@ class _CashierScreenState extends State<CashierScreen> {
       }
       partyId = await _pickCustomerForCredit(total - cash - card);
       if (partyId == null) { _refocus(); return; }
-      if (installmentsOn) {
-        installments = await _instalmentSchedule(total - cash - card, installmentMonths!);
-        if (installments == null) { _refocus(); return; }
-      }
-    } else if (installmentsOn) {
-      if (mounted) toast(context, 'التقسيط محتاج مقدم أقل من إجمالي الفاتورة، والباقي يتقسم أقساط.', error: true);
-      _refocus();
-      return;
     }
     final payload = {...cart.toSaleJson(cash: cash, card: card, loyaltyPhone: loyaltyPhone),
-      if (installmentMonths != null) 'installmentMonths': installmentMonths,
-      if (partyId != null) 'partyId': partyId, if (installments != null) 'installments': installments};
+      if (partyId != null) 'partyId': partyId};
     dynamic sale;
     try {
       sale = await widget.api.post('/sales', payload);
@@ -926,74 +906,6 @@ class _CashierScreenState extends State<CashierScreen> {
       ],
     )));
   }
-
-  /// عدد شهور التقسيط: بيتسأل قبل الدفع، لأنه هو اللي بيحدد سعر السطور والإجمالي.
-  Future<int?> _askMonths() async {
-    final c = TextEditingController(text: '${installmentMonths ?? 6}');
-    final ok = await showDialog<int>(context: context, builder: (ctx) => AlertDialog(scrollable: true,
-      title: const Text('تقسيط: عدد الشهور'),
-      content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        TextField(key: const Key('instMonthsAsk'), controller: c, keyboardType: TextInputType.number, autofocus: true,
-          decoration: const InputDecoration(labelText: 'عدد الشهور', helperText: 'الشهور هي اللي بتحدد سعر التقسيط، فاختارها قبل الدفع.')),
-      ]),
-      actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إلغاء')),
-        FilledButton(key: const Key('instMonthsOk'), onPressed: () { final n = int.tryParse(c.text.trim()); if (n != null && n >= 1 && n <= 60) Navigator.pop(ctx, n); }, child: const Text('تمام'))],
-    ));
-    return ok;
-  }
-
-  /// أسعار التقسيط بتيجي من السيرفر (محسوبة من التكلفة ونسبة الشهر)، والشاشة بتعرضها وبتحسب بيها الإجمالي.
-  Future<void> _applyInstalment(int months) async {
-    final r = await guard(context, () => widget.api.post('/items/instalment-prices', {
-      'months': months,
-      'itemIds': [for (final l in cart.lines) l.itemId],
-      'unitIds': [for (final l in cart.lines) if (l.unitId != null) l.unitId!],
-    }));
-    if (r is! Map || !mounted) return;
-    final rows = (r['rows'] as List?) ?? const [];
-    final priceByKey = <String, int>{ for (final x in rows) '${x['itemId']}:${x['unitId'] ?? 0}': ((x['pricePiasters'] as num?) ?? 0).toInt() };
-    setState(() { installmentMonths = months; cart.applyInstalmentPrices(priceByKey, on: true); });
-  }
-
-  /// صنف جديد اتضاف والفاتورة بالتقسيط: بنجيب سعره بالتقسيط فورًا.
-  Future<void> _refreshInstalment() async {
-    final months = installmentMonths;
-    if (months == null) return;
-    await _applyInstalment(months);
-  }
-
-  /// شاشة التقسيط: الشهور اتحددت قبل الدفع، فباقي هنا شهري ولا نص شهري وتاريخ أول قسط.
-  Future<Map<String, dynamic>?> _instalmentSchedule(int rest, int months) async {
-    var every = 'MONTH';
-    var first = DateTime.now().add(const Duration(days: 30));
-    if (!mounted) return null;
-    return showDialog<Map<String, dynamic>>(context: context, builder: (ctx) => StatefulBuilder(builder: (ctx, setD) {
-      final n = months;
-      final per = n > 0 ? (rest / n) : 0;
-      return AlertDialog(scrollable: true,
-        title: Text('تقسيط الباقي ${fmtMoney(rest)}'),
-        content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text('عدد الأقساط: $months', key: const Key('instCountText'), style: const TextStyle(fontWeight: FontWeight.bold)),
-          const SizedBox(height: 10),
-          SegmentedButton<String>(key: const Key('instEvery'), segments: const [ButtonSegment(value: 'MONTH', label: Text('شهري')), ButtonSegment(value: 'HALF_MONTH', label: Text('نصف شهري'))],
-            selected: {every}, onSelectionChanged: (v) => setD(() => every = v.first)),
-          const SizedBox(height: 10),
-          OutlinedButton(key: const Key('instFirstDate'), onPressed: () async {
-            final picked = await showDatePicker(context: ctx, initialDate: first, firstDate: DateTime.now(), lastDate: DateTime.now().add(const Duration(days: 365 * 3)));
-            if (picked != null) setD(() => first = picked);
-          }, child: Text('أول قسط: ${first.year}-${first.month.toString().padLeft(2, '0')}-${first.day.toString().padLeft(2, '0')}')),
-          const SizedBox(height: 10),
-          if (n > 0) Text('${n} قسط × ${fmtMoney(per.round())} تقريبًا', key: const Key('instPreview'), style: const TextStyle(fontWeight: FontWeight.bold))
-          else const Text('اكتب عدد الأقساط.', style: TextStyle(color: Colors.red)),
-        ]),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إلغاء')),
-          FilledButton(key: const Key('instOk'), onPressed: () => Navigator.pop(ctx, {'count': n, 'every': every, 'firstDueAt': first.toIso8601String()}),
-            child: const Text('اعمل جدول الأقساط')),
-        ]);
-    }));
-  }
-
 
   /// After a cash sale: asks the server to open the drawer (it does nothing unless the owner turned it on). A failure never stops the sale.
   Future<void> _kickDrawer() async {
@@ -1468,34 +1380,10 @@ class _CashierScreenState extends State<CashierScreen> {
     );
   }
 
-  /// فوق الجدول: تابات الفواتير، و«جملة»، واسم السيرفر.
+  /// فوق الجدول: تابات الفواتير واسم السيرفر. مفيش «جملة» ولا «تقسيط» في برنامج المطعم.
   Widget _topBar(ColorScheme cs) {
     final bills = SingleChildScrollView(scrollDirection: Axis.horizontal, child: _tabsBar(cs));
     final controls = <Widget>[
-        if (widget.api.can('credit_sale')) ...[
-          const SizedBox(width: 6),
-          Tooltip(message: installmentsOn ? 'الفاتورة هتتقسم أقساط على العميل' : 'فعّل التقسيط لو الباقي هيتقسم أقساط',
-            child: FilterChip(key: const Key('installmentChip'), selected: installmentsOn, label: const Text('تقسيط'),
-              avatar: Icon(installmentsOn ? Icons.event_repeat : Icons.event_repeat_outlined, size: 18),
-              onSelected: (v) async {
-                if (!v) { setState(() { installmentMonths = null; cart.applyInstalmentPrices(const {}, on: false); }); _refocus(); return; }
-                final months = await _askMonths();
-                if (months == null) { _refocus(); return; }
-                await _applyInstalment(months);
-                _refocus();
-              })),
-        ],
-        // جملة: default retail, and every line remembers which list it was sold on
-        Tooltip(
-          message: wholesale ? 'البيع بسعر الجملة - دوس ترجع للقطاعي' : 'البيع بسعر القطاعي - دوس تحوّل للجملة',
-          child: FilterChip(
-            key: const Key('wholesaleChip'),
-            selected: wholesale,
-            label: const Text('جملة'),
-            avatar: Icon(wholesale ? Icons.storefront : Icons.storefront_outlined, size: 18),
-            onSelected: (v) { setState(() => wholesale = v); _refocus(); },
-          ),
-        ),
         if (!_narrow) ...[
           const SizedBox(width: 8),
           Tooltip(message: 'السيرفر اللي الجهاز ده بيشتغل عليه', child: Text('السيرفر: ${serverLabel(widget.api.baseUrl)}', key: const Key('serverLabel'), style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant))),
@@ -1661,8 +1549,6 @@ class _CashierScreenState extends State<CashierScreen> {
           Row(children: [
             Expanded(child: Tooltip(message: l.label,
               child: Text(l.label, style: const TextStyle(fontSize: 16), maxLines: 2, overflow: TextOverflow.ellipsis))),
-            if (l.isWholesale) const Padding(padding: EdgeInsetsDirectional.only(start: 6),
-              child: Chip(label: Text('جملة', style: TextStyle(fontSize: 11)), visualDensity: VisualDensity.compact, materialTapTargetSize: MaterialTapTargetSize.shrinkWrap)),
           ]),
           if (l.viaScale) Padding(padding: const EdgeInsets.only(bottom: 2),
             child: Text('من ملصق الميزان', key: ValueKey('lineScale-${l.itemId}-${l.unitId}'), style: const TextStyle(fontSize: 11, color: Brand.textSecondary))),
@@ -1760,8 +1646,6 @@ class _CashierScreenState extends State<CashierScreen> {
                 Expanded(child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Flexible(child: Tooltip(message: l.label,
                     child: Text(l.label, style: const TextStyle(fontSize: 18), maxLines: 2, overflow: TextOverflow.ellipsis))),
-                  if (l.isWholesale) const Padding(padding: EdgeInsetsDirectional.only(start: 6),
-                    child: Chip(label: Text('جملة', style: TextStyle(fontSize: 11)), visualDensity: VisualDensity.compact, materialTapTargetSize: MaterialTapTargetSize.shrinkWrap)),
                   if (l.viaScale) const Padding(padding: EdgeInsetsDirectional.only(start: 6),
                     child: Text('من ملصق الميزان', key: ValueKey('lineScaleNarrow'), style: TextStyle(fontSize: 11, color: Brand.textSecondary))),
                 ])),

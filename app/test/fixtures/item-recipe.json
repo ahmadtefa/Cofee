@@ -1,0 +1,13 @@
+{
+  "item": {
+    "id": 1,
+    "name": "بن مطحون إسبريسو",
+    "unitType": "WEIGHT",
+    "costPiasters": 65000,
+    "pricePiasters": 0,
+    "kind": "RAW"
+  },
+  "parts": [],
+  "costPiasters": 0,
+  "profitPiasters": -65000
+}
