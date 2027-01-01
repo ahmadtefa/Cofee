@@ -226,6 +226,14 @@ void main() {
         if (await _waitFor(tester, waitFor, seconds: 8)) break;
       }
       await tester.pumpAndSettle(const Duration(seconds: 1));
+      // لو الشاشة ما فتحتش، الصورة هتطلع نسخة من اللي قبلها — وده حصل فعلًا (٨ و٩ و١٠ نفس الصورة).
+      // فبنفشل بصوت عالي وبنجيب أسماء أزرار القايمة اللي كانت موجودة، عشان نعرف الشاشة اللي وقفت.
+      if (waitFor != null) {
+        final navs = find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key as ValueKey<String>).value.startsWith('nav-'))
+            .evaluate().map((e) => (e.widget.key as ValueKey<String>).value).join(', ');
+        expect(await _waitFor(tester, waitFor, seconds: 3), isTrue,
+            reason: 'شاشة «$label» ما فتحتش — أزرار القايمة اللي كانت موجودة: $navs');
+      }
       await _shot(tester, shot);
     }
 
