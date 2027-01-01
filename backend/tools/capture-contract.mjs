@@ -15,6 +15,7 @@
  * وبعدين بيقرا الردود. مفيش أي اعتماد على بيانات جهاز حد.
  */
 import { spawn } from 'node:child_process';
+import { openSync } from 'node:fs';
 import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, existsSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
@@ -149,12 +150,24 @@ async function seed() {
 }
 
 async function main() {
+  // قاعدة بيانات خاصة بالسكريبت في مجلد مؤقت: مش بناخد DATABASE_URL بتاع الـCI،
+  // عشان السكريبت يشتغل بنفس الشكل على أي جهاز ومايتأثرش بقاعدة تست تانية فيها بيانات.
+  const env = { ...process.env, ALMREST_DATA: dataDir, PORT: String(PORT), WORKERS: '1', ALMREST_PG_PORT: String(PORT + 12) };
+  delete env.DATABASE_URL;
+  delete env.PGDATABASE;
+  const logPath = join(dataDir, 'server.log');
+  const logFd = openSync(logPath, 'w');
   server = spawn(process.execPath, [join(backendDir, 'dist', 'main.js')], {
     cwd: backendDir,
-    env: { ...process.env, ALMREST_DATA: dataDir, PORT: String(PORT), WORKERS: '1', ALMREST_PG_PORT: '55471' },
-    stdio: 'ignore',
+    env,
+    stdio: ['ignore', logFd, logFd],
   });
-  if (!(await waitPing())) throw new Error('السيرفر ماقامش');
+  server.on('exit', (code) => { if (code !== 0 && code !== null) console.error(`السيرفر قفل بكود ${code}`); });
+  if (!(await waitPing())) {
+    let tail = '';
+    try { tail = readFileSync(logPath, 'utf8').split('\n').slice(-25).join('\n'); } catch { }
+    throw new Error('السيرفر ماقامش على المنفذ ' + PORT + (tail ? '\nآخر اللي السيرفر طبعه:\n' + tail : ' (مفيش لوج)'));
+  }
   const { token, activity } = await seed();
 
   // المسارات اللي فيها {..} بتاخد ids حقيقية من بيانات الزرع
