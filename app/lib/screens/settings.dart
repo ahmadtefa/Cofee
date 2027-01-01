@@ -129,7 +129,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   String discMode = 'NONE';
   final discAmount = TextEditingController();
   /// نسب الأسعار الافتراضية: البيع والجملة والتقسيط لكل شهر، وعدد الشهور الافتراضي للعرض في شاشة الصنف.
-  final mSale = TextEditingController(), mWholesale = TextEditingController(), mInst = TextEditingController(), mMonths = TextEditingController();
+  final mSale = TextEditingController();
   final addr = TextEditingController(), phone = TextEditingController(), retMax = TextEditingController(), retHours = TextEditingController(), server = TextEditingController(), shop = TextEditingController(), footer = TextEditingController(), disc = TextEditingController(), code = TextEditingController(), vat = TextEditingController();
   Map<String, dynamic>? lic;
   List<dynamic> backups = [];
@@ -177,57 +177,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
         vatRegistered = s['vatRegistered'] == '1';
         discMode = '${s['maxDiscountMode'] ?? 'NONE'}';
         discAmount.text = fmtMoney(int.tryParse('${s['maxDiscountAmountPiasters']}') ?? 0).replaceAll(',', '');
-        mSale.text = '${s['marginSalePct'] ?? '25'}'; mWholesale.text = '${s['marginWholesalePct'] ?? '15'}';
-        mInst.text = '${s['marginInstMonthlyPct'] ?? '5'}'; mMonths.text = '${s['instDefaultMonths'] ?? '6'}'; }
+        mSale.text = '${s['marginSalePct'] ?? '25'}'; }
       lic = l as Map<String, dynamic>?;
       backups = (b as List?) ?? [];
       backupInfo = bi is Map<String, dynamic> ? bi : null;
     });
   }
 
-  /// مراجعة أسعار الجملة اللي البرنامج كان بيحسبها لوحده: بتعرض القايمة بالقديم والصح الأول،
-  /// والقرار للمستخدم — يا يمسحها (صفر = «مفيش سعر جملة» فالبيع بالجملة يرجع للقطاعي)،
-  /// يا يكتب السعر الصح (التكلفة × نسبة الجملة الحالية). مفيش حاجة بتتنفذ من غير ضغطته.
-  Future<void> _reviewAutoWholesale() async {
-    final p = await guard(context, () => widget.api.post('/items/wholesale-auto', <String, dynamic>{}));
-    if (p == null || !mounted) return;
-    final rows = ((p['items'] as List?) ?? const []).cast<Map<String, dynamic>>();
-    final n = (p['count'] as num?)?.toInt() ?? rows.length;
-    if (n == 0) { toast(context, 'مفيش أصناف سعر جملتها محسوب تلقائياً. كل الأصناف سليمة.'); return; }
-    final shown = rows.take(200).toList();
-    String? choice;
-    final ok = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(scrollable: true,
-      title: Text('$n صنف سعر جملته محسوب تلقائياً'),
-      content: SizedBox(width: 560, child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Text('الأصناف دي البرنامج حطّ لها سعر جملة من نفسه (التكلفة × نسبة الجملة) من غير ما تكتبه — بعضها اتحسب من أول رقم في التكلفة وقت الكتابة. اختار اللي يناسبك: يا يتشال سعر الجملة (يرجع البيع بالجملة لسعر القطاعي)، يا يتكتب السعر الصح. سعر البيع والتكلفة والمخزون مش هيتلمسوا.'),
-        const SizedBox(height: 10),
-        const Row(children: [Expanded(child: Text('الصنف', style: TextStyle(fontWeight: FontWeight.bold))),
-          Text('التكلفة', style: TextStyle(fontWeight: FontWeight.bold)), SizedBox(width: 10),
-          Text('الحالي', style: TextStyle(fontWeight: FontWeight.bold)), SizedBox(width: 10),
-          Text('الصح', style: TextStyle(fontWeight: FontWeight.bold))]),
-        const Divider(height: 12),
-        for (final r in shown) Padding(padding: const EdgeInsets.symmetric(vertical: 3), child: Row(key: Key('autoWholesaleRow-${r['id']}'), children: [
-          Expanded(child: Text('${r['name']}', maxLines: 1, overflow: TextOverflow.ellipsis)),
-          Text(fmtMoney((r['costPiasters'] as num?)?.toInt() ?? 0)), const SizedBox(width: 10),
-          Text(fmtMoney((r['wholesalePiasters'] as num?)?.toInt() ?? 0), style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.red)), const SizedBox(width: 10),
-          Text(fmtMoney((r['suggestedPiasters'] as num?)?.toInt() ?? 0), style: const TextStyle(fontWeight: FontWeight.bold)),
-        ])),
-        if (n > shown.length)
-          Padding(padding: const EdgeInsets.only(top: 6), child: Text('وفي ${n - shown.length} صنف كمان.', style: const TextStyle(fontSize: 12))),
-      ])),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('سيبها زي ما هي')),
-        OutlinedButton(key: const Key('clearAutoWholesale'), onPressed: () { choice = 'clear'; Navigator.pop(ctx, true); }, child: Text('امسح سعر الجملة من $n صنف')),
-        FilledButton(key: const Key('fixAutoWholesale'), onPressed: () { choice = 'fix'; Navigator.pop(ctx, true); }, child: Text('اكتب السعر الصح لـ $n صنف')),
-      ]));
-    if (ok != true || choice == null || !mounted) return;
-    final r = await guard(context, () => widget.api.post('/items/wholesale-auto', {'apply': choice}));
-    if (r != null && mounted) {
-      toast(context, choice == 'clear'
-        ? 'اتشال سعر الجملة المحسوب من ${r['changed']} صنف. البيع بالجملة فيهم بقى بسعر القطاعي لحد ما تكتب سعر جملة.'
-        : 'اتكتب سعر الجملة الصح لـ${r['changed']} صنف (التكلفة × نسبة الجملة). راجعهم في شاشة الأصناف.');
-    }
-  }
 
   /// اسم ولوجو القسم اللي على فاتورته وكشفه: «مروه للشنط» غير «مروه لايت للملابس».
   /// التعديل بيكتب إصدار براند جديد أول ما تبقى فيه فواتير بالبراند القديم، فالفواتير القديمة ما بتتغيّرش.
@@ -468,28 +424,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
       }, child: const Text('حفظ'))),
       const Divider(height: 32),
       Text('نسب الأسعار', style: Theme.of(context).textTheme.titleMedium),
-      Padding(padding: const EdgeInsets.only(top: 4, bottom: 4), child: Text('الأسعار بتتحسب من سعر الشراء: البيع والجملة بنسبة ربح، والتقسيط بنسبة لكل شهر × عدد الشهور. الأرقام دي افتراضية، وتتعدل لأي صنف لوحده من شاشة الصنف.', style: Theme.of(context).textTheme.bodySmall)),
+      Padding(padding: const EdgeInsets.only(top: 4, bottom: 4), child: Text('سعر البيع بيتحسب من سعر الشراء بنسبة ربح. الرقم ده افتراضي، ويتعدل لأي صنف لوحده من شاشة الصنف. (برنامج المطعم بيع بسعر واحد وكاش: مفيش جملة ولا تقسيط.)', style: Theme.of(context).textTheme.bodySmall)),
       LabeledField('نسبة ربح البيع %', TextField(key: const Key('marginSalePct'), controller: mSale, keyboardType: TextInputType.number, decoration: const InputDecoration())),
-      LabeledField('نسبة ربح الجملة %', TextField(key: const Key('marginWholesalePct'), controller: mWholesale, keyboardType: TextInputType.number, decoration: const InputDecoration())),
-      LabeledField('نسبة التقسيط لكل شهر %', TextField(key: const Key('marginInstMonthlyPct'), controller: mInst, keyboardType: TextInputType.number, decoration: const InputDecoration())),
-      LabeledField('عدد شهور التقسيط الافتراضي', TextField(key: const Key('instDefaultMonths'), controller: mMonths, keyboardType: TextInputType.number, decoration: const InputDecoration())),
       Align(alignment: AlignmentDirectional.centerStart, child: FilledButton(key: const Key('saveMargins'), onPressed: () async {
         final r = await guard(context, () => widget.api.put('/settings', {
-          'marginSalePct': mSale.text.trim(), 'marginWholesalePct': mWholesale.text.trim(),
-          'marginInstMonthlyPct': mInst.text.trim(), 'instDefaultMonths': mMonths.text.trim(),
+          'marginSalePct': mSale.text.trim(),
         }));
         if (r != null && mounted) toast(context, 'اتحفظت نسب الأسعار.');
       }, child: const Text('حفظ النسب'))),
       const SizedBox(height: 10),
-      SettingsCard(Icons.price_change_outlined, 'أسعار الجملة المحسوبة تلقائياً', [
-        const Text('قبل ما يتصلح، شاشة الصنف كانت بتحسب سعر جملة من التكلفة × نسبة الجملة وتكتبه في خانة الصنف من غير ما تكتبه. '
-            'الزرار ده بيلاقي الأصناف اللي سعر جملتها محسوب كده ويرجّعه «مفيش سعر جملة» بعد ما تراجع القايمة. '
-            'سعر البيع والتكلفة والمخزون مش بيتلمسوا، ومفيش حاجة بتتمسح لوحدها.', style: TextStyle(fontSize: 12)),
-        const SizedBox(height: 8),
-        Align(alignment: AlignmentDirectional.centerStart, child: OutlinedButton.icon(key: const Key('reviewAutoWholesale'),
-          onPressed: _reviewAutoWholesale, icon: const Icon(Icons.fact_check_outlined, size: 18),
-          label: const Text('راجع الأصناف اللي سعر جملتها محسوب تلقائياً'))),
-      ]),
       const Divider(height: 32),
       Text('لوجو المحل (على الإيصال والتقارير)', style: Theme.of(context).textTheme.titleMedium),
       Row(children: [

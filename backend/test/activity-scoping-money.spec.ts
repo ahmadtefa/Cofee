@@ -78,20 +78,6 @@ describe('activity scoping: money accounts, instalments, stocktakes, brand', () 
     expect((await request(h()).get('/accounts/transfers').set(as(A2)).expect(200)).body.transfers.length).toBe(1);
   });
 
-  it('التقسيط: المتأخرات بتاعة النشاط التاني مش ظاهرة في النشاط الأول', async () => {
-    // خطة النشاط الأول مستحقة بعد شهر، وخطة النشاط التاني متأخرة من أسبوع
-    const one = await shop(1, '801', '01000000001', new Date(Date.now() + 30 * 86400_000));
-    await shop(A2, '802', '01000000002', new Date(Date.now() - 7 * 86400_000));
-    expect(await rawCount('InstallmentPlan')).toBe(2);
-    const overdue = (await request(h()).get('/installments/overdue').set(as(1)).expect(200)).body;
-    expect(overdue.length).toBe(0);
-    const mine = (await request(h()).get('/installments?partyId=' + one.party.id).set(as(1)).expect(200)).body;
-    expect(mine.length).toBe(1);
-    // والنشاط التاني بيشوف متأخراته هو
-    const overdue2 = (await request(h()).get('/installments/overdue').set(as(A2)).expect(200)).body;
-    expect(overdue2.length).toBe(1); // القسط الأول بس اللي فات ميعاده
-  });
-
   it('الجرد: محضر النشاط التاني مش في قايمة النشاط الأول', async () => {
     const st1 = (await request(h()).post('/stocktakes').set(as(1)).send({ note: 'جرد أول' }).expect(201)).body;
     const st2 = (await request(h()).post('/stocktakes').set(as(A2)).send({ note: 'جرد تاني' }).expect(201)).body;

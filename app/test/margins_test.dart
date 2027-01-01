@@ -52,7 +52,7 @@ void main() {
     });
   });
 
-  testWidgets('الإعدادات فيها الأربع حقول، والحفظ بيبعتها كلها', (t) async {
+  testWidgets('الإعدادات فيها نسبة ربح البيع بس: مفيش جملة ولا تقسيط', (t) async {
     SharedPreferences.setMockInitialValues({});
     Map<String, dynamic>? sent;
     final api = Api('http://x', client: MockClient((r) async {
@@ -70,26 +70,24 @@ void main() {
         home: Scaffold(body: SettingsScreen(api: api))));
     await t.pumpAndSettle();
 
-    // الحقول ظاهرة بالقيم الافتراضية
     expect(find.byKey(const Key('marginSalePct')), findsOneWidget);
     expect(t.widget<TextField>(find.byKey(const Key('marginSalePct'))).controller!.text, '25');
-    expect(t.widget<TextField>(find.byKey(const Key('marginWholesalePct'))).controller!.text, '15');
-    expect(t.widget<TextField>(find.byKey(const Key('marginInstMonthlyPct'))).controller!.text, '5');
-    expect(t.widget<TextField>(find.byKey(const Key('instDefaultMonths'))).controller!.text, '6');
+    // برنامج المطعم: بيع بسعر واحد وكاش
+    expect(find.byKey(const Key('marginWholesalePct')), findsNothing);
+    expect(find.byKey(const Key('marginInstMonthlyPct')), findsNothing);
+    expect(find.byKey(const Key('instDefaultMonths')), findsNothing);
+    expect(find.byKey(const Key('reviewAutoWholesale')), findsNothing);
 
-    await t.enterText(find.byKey(const Key('marginInstMonthlyPct')), '4');
-    expect(t.takeException(), isNull); // الشاشة زي ما هي: مفيش أي overflow من الحقول الجديدة
     await t.tap(find.byKey(const Key('saveMargins')));
     await t.pumpAndSettle();
     expect(sent, isNotNull);
     expect(sent!['marginSalePct'], '25');
-    expect(sent!['marginWholesalePct'], '15');
-    expect(sent!['marginInstMonthlyPct'], '4');
-    expect(sent!['instDefaultMonths'], '6');
+    expect(sent!.containsKey('marginWholesalePct'), isFalse);
+    expect(sent!.containsKey('marginInstMonthlyPct'), isFalse);
     expect(t.takeException(), isNull);
   });
 
-  testWidgets('شاشة الصنف: سعر الشراء بيحسب سعر البيع والجملة والتقسيط، والنسب بتتحفظ مع الصنف', (t) async {
+  testWidgets('شاشة الصنف: سعر الشراء بيحسب سعر البيع بس (مفيش جملة ولا تقسيط)، والنسبة بتتحفظ مع الصنف', (t) async {
     SharedPreferences.setMockInitialValues({});
     Map<String, dynamic>? sent;
     final api = Api('http://x', client: MockClient((r) async {
@@ -104,43 +102,38 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('addItem')));
     await t.pumpAndSettle();
-    // سعر الشراء 100 جنيه: بيع 125، جملة 115، تقسيط 6 شهور × 5% = 130
+    // سعر الشراء 100 جنيه: بيع 125 (نسبة الإعدادات 25%)
     final cost = find.byWidgetPredicate((w) => w is TextField && w.decoration?.labelText == 'سعر التكلفة');
     await t.enterText(cost, '100');
     await t.pumpAndSettle();
     final sale = find.byWidgetPredicate((w) => w is TextField && w.decoration?.labelText == 'سعر البيع');
-    final ws = find.byKey(const Key('wholesaleField'));
     expect(t.widget<TextField>(sale).controller!.text, '125.00');
-    expect(t.widget<TextField>(ws).controller!.text, '115.00');
-    // سعر التقسيط على سعر البيع: 125 + 30% = 162.50
-    expect(t.widget<Text>(find.byKey(const Key('instPricePreview'))).data, contains('162.50'));
-    // الأسعار التلاتة مكتوبة كأرقام جوه الصندوق، مش حقول بس
     expect(t.widget<Text>(find.byKey(const Key('autoSalePrice'))).data, contains('125.00'));
-    expect(t.widget<Text>(find.byKey(const Key('autoWholesalePrice'))).data, contains('115.00'));
-    expect(find.byKey(const Key('marginInst')), findsOneWidget);
+    // مفيش أي أثر لسعر الجملة أو التقسيط في شاشة الصنف
+    expect(find.byKey(const Key('wholesaleField')), findsNothing);
+    expect(find.byKey(const Key('autoWholesalePrice')), findsNothing);
+    expect(find.byKey(const Key('marginWholesale')), findsNothing);
+    expect(find.byKey(const Key('marginInst')), findsNothing);
+    expect(find.byKey(const Key('instPricePreview')), findsNothing);
 
     // نسبة الصنف تغلب الإعدادات: 50% بدل 25%
     await t.enterText(find.byKey(const Key('marginSale')), '50');
     await t.pumpAndSettle();
     expect(t.widget<TextField>(sale).controller!.text, '150.00');
-    expect(t.widget<Text>(find.byKey(const Key('instPricePreview'))).data, contains('195.00')); // 150 + 30%
-    // صاحب المحل عدّل السعر بإيده لـ140: التقسيط يتحسب على 140
+    // صاحب المحل عدّل السعر بإيده لـ140
     await t.enterText(sale, '140');
     await t.pumpAndSettle();
-    expect(t.widget<Text>(find.byKey(const Key('instPricePreview'))).data, contains('182.00'));
 
-    // الحفظ: النسب والسعر بيمشوا مع الصنف
     await t.enterText(find.byWidgetPredicate((w) => w is TextField && w.decoration?.labelText == 'الاسم'), 'شنطة');
-    await t.enterText(find.byKey(const Key('marginInst')), '7');
-    await t.pumpAndSettle();
     await t.tap(find.text('حفظ'));
     await t.pumpAndSettle();
     expect(sent, isNotNull);
     expect(sent!['pricePiasters'], 14000);
     expect(sent!['marginSalePct'], 50);
-    expect(sent!['marginInstMonthlyPct'], 7);
-    expect(sent!['marginWholesalePct'], isNull); // فاضية = نسبة الإعدادات
-    expect(sent!['priceSource'], 'MANUAL'); // السعر اتعدل بإيد، فالتكلفة الجديدة مش هتلمسه
+    expect(sent!.containsKey('wholesalePricePiasters'), isFalse);
+    expect(sent!.containsKey('marginWholesalePct'), isFalse);
+    expect(sent!.containsKey('marginInstMonthlyPct'), isFalse);
+    expect(sent!['priceSource'], 'MANUAL');
     expect(t.takeException(), isNull);
   });
 

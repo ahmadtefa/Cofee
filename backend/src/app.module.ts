@@ -27,7 +27,6 @@ import { BackupService } from './backup/backup.service';
 import { CategoriesController } from './items/categories.controller';
 import { ExpensesController } from './expenses/expenses.controller';
 import { PartiesController } from './parties/parties.controller';
-import { InstallmentsController } from './installments/installments.controller';
 import { NetworkController } from './network/network.controller';
 import { CertificateController } from './network/cert.controller';
 import { PingController } from './common/ping.controller';
@@ -63,7 +62,7 @@ export { jwtSecret };
 
 @Module({
   imports: [JwtModule.registerAsync({ global: true, useFactory: () => ({ secret: jwtSecret(), signOptions: { expiresIn: '12h' } }) })],
-  controllers: [CatalogController, ScreensController, MenuPageController, CardsAssetController, CardsController, DiningController, KitchenController, MenuController, AccountsController, StocktakesController, PingController, AuthController, UsersController, ProfileController, ItemsController, CategoriesController, StockController, SalesController, ReportsController, ExpensesController, PartiesController, InstallmentsController, NetworkController, CertificateController, SettingsController, LicenseController, BackupController, PurchasesController, AlertsController, SetupController, LoyaltyController, ActivitiesController, AuditController, KayanController, DisplayController, TvController, DataVersionController],
+  controllers: [CatalogController, ScreensController, MenuPageController, CardsAssetController, CardsController, DiningController, KitchenController, MenuController, AccountsController, StocktakesController, PingController, AuthController, UsersController, ProfileController, ItemsController, CategoriesController, StockController, SalesController, ReportsController, ExpensesController, PartiesController, NetworkController, CertificateController, SettingsController, LicenseController, BackupController, PurchasesController, AlertsController, SetupController, LoyaltyController, ActivitiesController, AuditController, KayanController, DisplayController, TvController, DataVersionController],
   providers: [DiningService, VarianceService, KitchenService, AuditLockService, AccountsService, KayanService, LoyaltyService, PrismaService, LicenseService, BackupService, AuthService, StockService, SalesService, PurchasesService, ShiftsService, DrawerService, { provide: APP_FILTER, useClass: DbErrorsFilter }, { provide: APP_GUARD, useClass: AuthGuard }, { provide: APP_INTERCEPTOR, useClass: ActivityInterceptor }, { provide: APP_INTERCEPTOR, useClass: HideCostInterceptor }],
 })
 export class AppModule {}

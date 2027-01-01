@@ -132,21 +132,14 @@ class _ItemsScreenState extends State<ItemsScreen> {
         code = TextEditingController(text: it?['code'] ?? ''),
         price = TextEditingController(text: it == null ? '' : fmtMoney(it['pricePiasters']).replaceAll(',', '')),
         cost = TextEditingController(text: it == null ? '' : fmtMoney(it['costPiasters']).replaceAll(',', '')),
-        ws = TextEditingController(text: it == null || (it['wholesalePricePiasters'] ?? 0) == 0 ? '' : fmtMoney(it['wholesalePricePiasters']).replaceAll(',', '')),
         min = TextEditingController(text: '${it?['minStock'] ?? 0}'),
-        mSale = TextEditingController(text: it?['marginSalePct'] == null ? '' : '${it!['marginSalePct']}'),
-        mWholesale = TextEditingController(text: it?['marginWholesalePct'] == null ? '' : '${it!['marginWholesalePct']}'),
-        mInst = TextEditingController(text: it?['marginInstMonthlyPct'] == null ? '' : '${it!['marginInstMonthlyPct']}');
+        mSale = TextEditingController(text: it?['marginSalePct'] == null ? '' : '${it!['marginSalePct']}');
     // نسب الإعدادات كافتراضي: بتظهر كتلميح، وبتتعدل للصنف لوحده من غير ما تتغير في الإعدادات
-    num setSale = 25, setWholesale = 15, setInst = 5;
-    var setMonths = 6;
+    num setSale = 25;
     if (widget.api.can('cost')) {
       final st = await guard(context, () => widget.api.get('/settings'));
       if (st is Map) {
         setSale = num.tryParse('${st['marginSalePct'] ?? 25}') ?? 25;
-        setWholesale = num.tryParse('${st['marginWholesalePct'] ?? 15}') ?? 15;
-        setInst = num.tryParse('${st['marginInstMonthlyPct'] ?? 5}') ?? 5;
-        setMonths = int.tryParse('${st['instDefaultMonths'] ?? 6}') ?? 6;
       }
     }
     var weight = it?['unitType'] == 'WEIGHT';
@@ -159,19 +152,15 @@ class _ItemsScreenState extends State<ItemsScreen> {
     // أي تغيير في التكلفة أو النسب بيعيد حساب الأسعار المعروضة، والقيم بتفضل قابلة للتعديل بالإيد
     int costNow() => parseMoney(cost.text.isEmpty ? '0' : cost.text) ?? 0;
     int saleNow() => priceFromCost(costNow(), _pctOf(mSale.text, setSale));
-    int wsNow() => priceFromCost(costNow(), _pctOf(mWholesale.text, setWholesale));
-    // سعر التقسيط على سعر البيع (الكاش) اللي في الخانة، مش على التكلفة
-    int instNow() => instalmentPrice(parseMoney(price.text.isEmpty ? '0' : price.text) ?? 0, _pctOf(mInst.text, setInst), setMonths);
     // السعر اللي صاحب المحل كتبه بإيده مايتغيّرش لما يعدّل نسبة أو تكلفة: بيتحسب لوحده بس لو هو ما كتبش فيه.
     // الخطر اللي كان موجود: التعبئة البرمجية للخانة كانت بتتقرا كأنها كتابة من المستخدم (لأن الخانة بقت
-    // مليانة)، فيتجمد سعر الجملة على أول رقم في التكلفة: تكلفة 500 بتتكتب 5 ثم 0 ثم 0، فيقف عند 5.75.
+    // مليانة)، فيتجمد السعر على أول رقم في التكلفة: تكلفة 500 بتتكتب 5 ثم 0 ثم 0، فيقف عند 5.75.
     // الحل: العلم بيتحدد من onChanged بتاع الخانة نفسها — ودي بتتنادى على كتابة المستخدم بس،
     // مش على تغيير الـcontroller من الكود.
-    var priceTouched = false, wsTouched = false;
+    var priceTouched = false;
     void recalc([void Function()? refresh]) {
       final c = parseMoney(cost.text.isEmpty ? '0' : cost.text) ?? 0;
       if (!priceTouched) price.text = fmtMoney(priceFromCost(c, _pctOf(mSale.text, setSale))).replaceAll(',', '');
-      if (!wsTouched) ws.text = fmtMoney(priceFromCost(c, _pctOf(mWholesale.text, setWholesale))).replaceAll(',', '');
       refresh?.call();
     }
     var units = <Map<String, dynamic>>[for (final u in (it?['units'] as List? ?? [])) Map<String, dynamic>.from(u as Map)];
@@ -236,11 +225,6 @@ class _ItemsScreenState extends State<ItemsScreen> {
           TextField(controller: price, keyboardType: TextInputType.number,
             decoration: InputDecoration(labelText: weight ? 'سعر بيع الكيلو' : 'سعر البيع'),
             onChanged: (_) { priceTouched = true; setD(() {}); }), // تعديل السعر بإيدك بيغيّر سعر التقسيط المعروض فورًا
-          TextField(key: const Key('wholesaleField'), controller: ws, keyboardType: TextInputType.number,
-            decoration: InputDecoration(labelText: weight ? 'سعر الكيلو للجملة (اختياري)' : 'سعر الجملة (اختياري)',
-              helperText: 'بتتحسب لوحدها من التكلفة × نسبة الجملة. لو كتبت فيها بإيدك، البرنامج مابيغيّرهاش. سيبها فاضية لو الصنف مالوش سعر جملة: البيع بالجملة يرجع لسعر القطاعي.'),
-            // كتابة المستخدم بإيده — حتى لو مسح الخانة — بتوقف الحساب التلقائي. التعبئة من الكود مش بتوصل هنا.
-            onChanged: (_) => setD(() => wsTouched = true)),
           if (!weight) ListTile(
             key: const Key('unitsTile'),
             contentPadding: EdgeInsets.zero,
@@ -252,7 +236,7 @@ class _ItemsScreenState extends State<ItemsScreen> {
             }, child: const Text('تعديل')),
           ),
           TextField(controller: cost, keyboardType: TextInputType.number,
-            decoration: InputDecoration(labelText: weight ? 'تكلفة الكيلو' : 'سعر التكلفة', helperText: 'أول ما تكتبها، البرنامج بيحسب سعر البيع والجملة والتقسيط من النسب.'),
+            decoration: InputDecoration(labelText: weight ? 'تكلفة الكيلو' : 'سعر التكلفة', helperText: 'أول ما تكتبها، البرنامج بيحسب سعر البيع من النسبة.'),
             onChanged: (_) { priceTouched = false; recalc(() => setD(() {})); }),
           if (widget.api.can('cost')) ...[
             const SizedBox(height: 10),
@@ -264,17 +248,9 @@ class _ItemsScreenState extends State<ItemsScreen> {
                 Row(children: [
                   Expanded(child: TextField(key: const Key('marginSale'), controller: mSale, keyboardType: TextInputType.number,
                     decoration: InputDecoration(labelText: 'بيع %', hintText: '$setSale', isDense: true), onChanged: (_) => recalc(() => setD(() {})))),
-                  const SizedBox(width: 6),
-                  Expanded(child: TextField(key: const Key('marginWholesale'), controller: mWholesale, keyboardType: TextInputType.number,
-                    decoration: InputDecoration(labelText: 'جملة %', hintText: '$setWholesale', isDense: true), onChanged: (_) => recalc(() => setD(() {})))),
-                  const SizedBox(width: 6),
-                  Expanded(child: TextField(key: const Key('marginInst'), controller: mInst, keyboardType: TextInputType.number,
-                    decoration: InputDecoration(labelText: 'تقسيط %', hintText: '$setInst', isDense: true), onChanged: (_) => recalc(() => setD(() {})))),
                 ]),
                 const SizedBox(height: 6),
                 Text('سعر البيع: ${fmtMoney(saleNow())}', key: const Key('autoSalePrice')),
-                Text('سعر الجملة: ${fmtMoney(wsNow())}', key: const Key('autoWholesalePrice')),
-                Text('سعر التقسيط ($setMonths شهور): ${fmtMoney(instNow())}', key: const Key('instPricePreview'), style: const TextStyle(fontWeight: FontWeight.bold)),
               ])),
           ],
           TextField(controller: min, decoration: InputDecoration(labelText: weight ? 'حد الطلب (جرام)' : 'حد الطلب (تنبيه نقص)')),
@@ -295,17 +271,13 @@ class _ItemsScreenState extends State<ItemsScreen> {
     if (ok != true || !mounted) return;
     final p = parseMoney(price.text), c = parseMoney(cost.text.isEmpty ? '0' : cost.text);
     if (p == null || c == null) { toast(context, 'السعر غير صحيح. اكتب أرقام فقط مثل 25 أو 25.50.', error: true); return; }
-    final wsPrice = ws.text.trim().isEmpty ? 0 : parseMoney(ws.text);
-    if (wsPrice == null) { toast(context, 'سعر الجملة غير صحيح. اكتب أرقام فقط مثل 18 أو 18.50، أو سيبها فاضية.', error: true); return; }
-    final body = {'name': name.text, 'code': code.text.trim(), 'barcode': bc.text.trim(), 'pricePiasters': p, 'costPiasters': c, 'wholesalePricePiasters': wsPrice, 'minStock': int.tryParse(min.text) ?? 0,
+    final body = {'name': name.text, 'code': code.text.trim(), 'barcode': bc.text.trim(), 'pricePiasters': p, 'costPiasters': c, 'minStock': int.tryParse(min.text) ?? 0,
       'hasExpiry': expiry, 'categoryId': cat, 'shelf': shelf.text.trim(), if (suppliers != null) 'supplierId': supplier, if (weight) 'scaleCode': scaleCode.text.trim(), if (it == null) 'unitType': weight ? 'WEIGHT' : 'PIECE',
       // النسب اللي الصنف اتعمل بيها؛ فاضية = ياخد نسبة الإعدادات
       // مصدر السعر: محسوب من النسبة (AUTO) أو محدد بإيد (MANUAL). أي تعديل يدوي على السعر يخليه MANUAL.
       'priceSource': priceTouched ? 'MANUAL' : '${it?['priceSource'] ?? 'AUTO'}',
       if (widget.api.can('cost')) ...{
         'marginSalePct': mSale.text.trim().isEmpty ? null : int.tryParse(mSale.text.trim()),
-        'marginWholesalePct': mWholesale.text.trim().isEmpty ? null : int.tryParse(mWholesale.text.trim()),
-        'marginInstMonthlyPct': mInst.text.trim().isEmpty ? null : int.tryParse(mInst.text.trim()),
       }};
     final r = await guard(context, () => it == null ? widget.api.post('/items', body) : widget.api.put('/items/${it['id']}', body));
     if (r != null) {
@@ -671,15 +643,12 @@ class _ItemsScreenState extends State<ItemsScreen> {
       narrow
         ? Column(mainAxisAlignment: MainAxisAlignment.center, children: [
             MoneyCell('${fmtMoney(i['pricePiasters'])}${weight ? ' / كجم' : ''}', bold: true),
-            if (((i['wholesalePricePiasters'] as num?) ?? 0) > 0)
-              Text('جملة ${fmtMoney(i['wholesalePricePiasters'])}', maxLines: 1, style: TextStyle(fontSize: 11, color: mutedText(context))),
             if (widget.api.can('cost') && i['costPiasters'] != null)
               Text('تكلفة ${fmtMoney(i['costPiasters'])}', maxLines: 1, style: TextStyle(fontSize: 11, color: mutedText(context))),
             Text('رصيد ${fmtQty(weight, stock)}', maxLines: 1, style: TextStyle(fontSize: 11, color: out ? toneColorOf(context, Tone.bad) : mutedText(context))),
           ])
         : MoneyCell('${fmtMoney(i['pricePiasters'])}${weight ? ' / كجم' : ''}', bold: true),
       if (!narrow)
-        MoneyCell((((i['wholesalePricePiasters'] as num?) ?? 0) > 0) ? '${fmtMoney(i['wholesalePricePiasters'])}${weight ? ' / كجم' : ''}' : '—'),
       if (!narrow) Column(mainAxisAlignment: MainAxisAlignment.center, children: [
         Text('${fmtQty(weight, stock)}${weight ? ' كجم' : ''}', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: out ? toneColorOf(context, Tone.bad) : null, fontFeatures: const [FontFeature.tabularFigures()])),
         if (out) const StatusBadge('خلص', Tone.bad, dense: true) else if (low) const StatusBadge('تحت الحد', Tone.warn, dense: true),
@@ -737,7 +706,6 @@ class _ItemsScreenState extends State<ItemsScreen> {
               // قيمة المخزون = التكلفة × الرصيد (بنفس معادلة تقرير قيمة المخزون: الوزن بالجرام ÷ ١٠٠٠)
               if (!narrow && widget.api.can('cost')) const AlCol('قيمة المخزون', flex: 3, align: TextAlign.center),
               const AlCol('سعر البيع', flex: 3, align: TextAlign.center),
-              if (!narrow) const AlCol('سعر الجملة', flex: 3, align: TextAlign.center),
               if (!narrow) const AlCol('الرصيد', width: 84, align: TextAlign.center),
               AlCol('إجراء', width: (narrow ? 40.0 : 44.0) * nAct + 8, align: TextAlign.center)],
             rowKeys: [for (final i in items) Key('item-${i['id']}')],

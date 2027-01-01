@@ -78,8 +78,9 @@ void main() {
     final t = tableFor('day', d);
     expect(t.rows.single[2], '150.00');
     expect(t.totals![3], '0.00'); // منها ض.ق.م — the mock sale carries no tax
-    expect(t.totals![4], '0.00'); // منها جملة
-    expect(t.totals![9], '140.00'); // الصافي
+    // مفيش عمود «منها جملة» في برنامج المطعم: البيع بسعر واحد
+    expect(t.headers.contains('منها جملة'), isFalse);
+    expect(t.totals![8], '140.00'); // الصافي
     final csv = csvOf(t);
     expect(csv.startsWith('\uFEFF'), isTrue);
     expect(csv, contains('"150.00"'));
