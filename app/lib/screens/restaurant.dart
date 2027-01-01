@@ -5,6 +5,7 @@ import '../kitchen_alerts.dart';
 import '../api.dart';
 import '../money.dart';
 import '../theme.dart';
+import 'ui.dart';
 import '../receipts.dart';
 import '../print_actions.dart';
 import '../printing_pdf.dart';
@@ -51,6 +52,28 @@ class _TablesScreenState extends State<TablesScreen> {
     }
   }
 
+  /// إدارة الأقسام: نفس صلاحية شاشة إعدادات المطعم (مالك أو مين عنده تعديل الأصناف)
+  bool get canManage => widget.api.can('items_edit');
+
+  int _countOf(Map<String, dynamic> a) {
+    final t = a['tables'];
+    if (t is List) return t.length;
+    if (t is num) return t.toInt();
+    return 0;
+  }
+
+  /// قسم جديد أو تعديل قسم: الاسم وعدد الترابيزات في مكان واحد، والحذف للأقسام الفاضية بس.
+  Future<void> _areaDialog({Map<String, dynamic>? area}) async {
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (_) => _AreaDialog(api: widget.api, area: area, countOf: _countOf),
+    );
+    if (saved == true) {
+      await _load(quiet: true);
+      if (mounted) toast(context, area == null ? 'اتضاف القسم.' : 'اتحفظ القسم.');
+    }
+  }
+
   Future<void> _open(Map<String, dynamic> table) async {
     final id = table['sessionId'] as int?;
     await Navigator.of(context).push(MaterialPageRoute(builder: (_) => TableBillScreen(api: widget.api, tableId: table['id'] as int, sessionId: id)));
@@ -73,20 +96,41 @@ class _TablesScreenState extends State<TablesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final area = areas.firstWhere((a) => a['id'] == areaId, orElse: () => null);
+    // مش بنستخدم firstWhere بـorElse:null: السيرفر بيرجّع List<Map>، وساعتها orElse لازم ترجّع Map
+    // والقيمة الفاضية بتوقع الشاشة. اللفة العادية شغالة مع أي شكل قايمة.
+    Map<String, dynamic>? area;
+    for (final a in areas) {
+      if (a is Map && a['id'] == areaId) { area = Map<String, dynamic>.from(a); break; }
+    }
     final tables = (area?['tables'] as List<dynamic>? ?? const []);
     return Padding(
       padding: const EdgeInsets.all(16),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         if (loading) const LinearProgressIndicator(minHeight: 3),
         if (error != null) Padding(padding: const EdgeInsets.only(bottom: 12), child: _ErrorLine(text: error!)),
-        SizedBox(height: 44, child: ListView(scrollDirection: Axis.horizontal, children: [
-          for (final a in areas)
-            Padding(padding: const EdgeInsets.only(left: 8), child: ChoiceChip(
-              label: Text('${a['name']} (${(a['tables'] as List).length})'),
-              selected: a['id'] == areaId,
-              onSelected: (_) => setState(() => areaId = a['id'] as int),
-            )),
+        SizedBox(height: 44, child: Row(children: [
+          Expanded(child: ListView(scrollDirection: Axis.horizontal, children: [
+            for (final a in areas)
+              Padding(padding: const EdgeInsets.only(left: 8), child: GestureDetector(
+                // ضغطة طويلة على القسم = تعديله (اسمه وعدد ترابيزاته) أو حذفه
+                onLongPress: canManage ? () => _areaDialog(area: a) : null,
+                child: ChoiceChip(
+                  key: Key('areaChip-${a['id']}'),
+                  label: Text('${a['name']} (${(a['tables'] as List).length})'),
+                  selected: a['id'] == areaId,
+                  onSelected: (_) => setState(() => areaId = a['id'] as int),
+                ),
+              )),
+          ])),
+          // إدارة الأقسام من هنا مباشرة — مش محتاج تروح لإعدادات المطعم
+          if (canManage) ...[
+            const SizedBox(width: 6),
+            IconButton(key: const Key('editArea'), tooltip: 'تعديل القسم',
+              onPressed: area == null ? null : () => _areaDialog(area: area),
+              icon: const Icon(Icons.edit_outlined, size: 18)),
+            TextButton.icon(key: const Key('addArea'), onPressed: () => _areaDialog(),
+              icon: const Icon(Icons.add, size: 18), label: const Text('قسم جديد')),
+          ],
         ])),
         const SizedBox(height: 12),
         Expanded(child: LayoutBuilder(builder: (context, box) {
@@ -110,9 +154,12 @@ class _TablesScreenState extends State<TablesScreen> {
                     Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text('${t['number']}', style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w900, color: Brand.navy)),
                       const Spacer(),
-                      Text(busy ? (ready ? 'جاهز للتسليم' : ((t['inKitchen'] as num? ?? 0) > 0 ? 'في المطبخ ${t['inKitchen']} · ${t['items']} صنف' : '${t['items']} صنف · على الترابيزة')) : 'فاضية',
-                        style: const TextStyle(fontSize: 13, color: Brand.textSecondary)),
-                      if (busy) Text(fmtMoney(t['totalPiasters'] as int? ?? 0), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Color(0xFF7B1F2B))),
+                      // سطرين ممكن يتقلّبوا على سطرين على كارت ضيق — بنسيبهم يتقلّصوا بدل ما يطفحوا
+                      Flexible(child: Text(busy ? (ready ? 'جاهز للتسليم' : ((t['inKitchen'] as num? ?? 0) > 0 ? 'في المطبخ ${t['inKitchen']} · ${t['items']} صنف' : '${t['items']} صنف · على الترابيزة')) : 'فاضية',
+                        maxLines: 2, overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 13, color: Brand.textSecondary))),
+                      if (busy) Flexible(child: Text(fmtMoney(t['totalPiasters'] as int? ?? 0), maxLines: 1, overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Color(0xFF7B1F2B)))),
                     ]),
                     if (late || ready) Positioned(top: 0, left: 0, child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -590,4 +637,92 @@ class _ErrorLine extends StatelessWidget {
     decoration: BoxDecoration(color: const Color(0xFFFDECEC), borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFFF3B4B4))),
     child: Text(text, style: const TextStyle(color: Color(0xFF8A1C1C), fontWeight: FontWeight.w600)),
   );
+}
+
+/// حوار قسم جديد / تعديل قسم. بيملك الـTextEditingController ويتخلص منه في dispose،
+/// عشان ما يتستعملش بعد ما الحوار يتقفل (كان بيوقع الشاشة في التست).
+class _AreaDialog extends StatefulWidget {
+  const _AreaDialog({required this.api, required this.countOf, this.area});
+  final Api api;
+  final Map<String, dynamic>? area;
+  final int Function(Map<String, dynamic>) countOf;
+  @override
+  State<_AreaDialog> createState() => _AreaDialogState();
+}
+
+class _AreaDialogState extends State<_AreaDialog> {
+  late final TextEditingController name = TextEditingController(text: widget.area == null ? '' : '${widget.area!['name'] ?? ''}');
+  late final TextEditingController count = TextEditingController(text: widget.area == null ? '0' : '${widget.countOf(widget.area!)}');
+  String? err;
+  bool saving = false;
+
+  bool get isNew => widget.area == null;
+  int get busyTables => ((widget.area?['tables'] as List?) ?? const [])
+      .whereType<Map>().where((t) => t['busy'] == true).length;
+
+  @override
+  void dispose() { name.dispose(); count.dispose(); super.dispose(); }
+
+  Future<void> _save() async {
+    final nm = name.text.trim();
+    final n = int.tryParse(count.text.trim());
+    if (nm.isEmpty) { setState(() => err = 'اكتب اسم القسم.'); return; }
+    if (n == null || n < 0 || n > 200) { setState(() => err = 'عدد الترابيزات من ٠ لـ ٢٠٠.'); return; }
+    setState(() { saving = true; err = null; });
+    try {
+      var id = widget.area?['id'] as int?;
+      if (isNew) {
+        final r = await widget.api.post('/dining/areas', {'name': nm});
+        id = (r is Map ? (r['id'] ?? (r['area'] is Map ? r['area']['id'] : null)) : null) as int?;
+      } else {
+        await widget.api.put('/dining/areas/$id', {'name': nm});
+      }
+      if (id != null) await widget.api.post('/dining/areas/$id/tables-count', {'count': n});
+      if (mounted) Navigator.pop(context, true);
+    } on ApiError catch (e) {
+      if (mounted) setState(() { saving = false; err = e.message; });
+    }
+  }
+
+  Future<void> _delete() async {
+    final target = widget.area!;
+    final ok = await showDialog<bool>(context: context, builder: (c) => AlertDialog(
+      title: Text('حذف قسم «${target['name']}»؟'),
+      content: const Text('الحذف للقسم الفاضي بس. لو فيه ترابيزة عليها حساب مفتوح، السيرفر هيرفض.'),
+      actions: [TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('إلغاء')),
+        FilledButton(key: const Key('confirmDeleteArea'), onPressed: () => Navigator.pop(c, true), child: const Text('احذف'))],
+    ));
+    if (ok != true) return;
+    try {
+      await widget.api.delete('/dining/areas/${target['id']}');
+      if (mounted) Navigator.pop(context, true);
+    } on ApiError catch (e) {
+      if (mounted) setState(() => err = e.message);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      scrollable: true,
+      title: Text(isNew ? 'قسم جديد' : 'تعديل قسم'),
+      content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+        TextField(key: const Key('areaName'), controller: name, autofocus: true,
+          decoration: const InputDecoration(labelText: 'اسم القسم', hintText: 'مثال: الصالة، التراس، الكافيه')),
+        const SizedBox(height: 10),
+        TextField(key: const Key('areaTables'), controller: count, keyboardType: TextInputType.number,
+          decoration: const InputDecoration(labelText: 'عدد الترابيزات')),
+        if (err != null) Padding(padding: const EdgeInsets.only(top: 10),
+          child: Text(err!, key: const Key('areaError'), style: const TextStyle(color: Brand.danger))),
+        if (!isNew && busyTables > 0) Padding(padding: const EdgeInsets.only(top: 10),
+          child: Text('فيه $busyTables ترابيزة عليها حساب مفتوح في القسم ده.', style: const TextStyle(fontSize: 12))),
+      ])),
+      actions: [
+        if (!isNew) TextButton(key: const Key('deleteArea'), onPressed: busyTables > 0 || saving ? null : _delete,
+          child: const Text('حذف القسم', style: TextStyle(color: Brand.danger))),
+        TextButton(onPressed: saving ? null : () => Navigator.pop(context), child: const Text('إلغاء')),
+        FilledButton(key: const Key('saveArea'), onPressed: saving ? null : _save, child: const Text('حفظ')),
+      ],
+    );
+  }
 }
