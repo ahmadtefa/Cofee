@@ -207,7 +207,7 @@ void main() {
     // ---- باقي شاشات البرنامج: كل شاشة بتتفتح من القايمة وتتصور ----
     // بنفتح الشاشة وبنستنى، وبعدين بنصور. لو شاشة ما فتحتش، الصورة هتورّي الشاشة اللي قبلها
     // وده بيبان وقت المراجعة — مش بنعدّيها.
-    Future<void> shootPage(String label, String shot, {Finder? waitFor}) async {
+    Future<void> shootPage(String label, String shot, {required Finder waitFor}) async {
       for (var attempt = 0; attempt < 3; attempt++) {
         if (railScroll.evaluate().isNotEmpty) { await tester.drag(railScroll.first, const Offset(0, 600)); await tester.pumpAndSettle(); }
         final entry = navEntry(label);
@@ -222,13 +222,12 @@ void main() {
           await tester.tap(find.text(label).first, warnIfMissed: false);
         }
         await tester.pumpAndSettle(const Duration(seconds: 2));
-        if (waitFor == null) break;
         if (await _waitFor(tester, waitFor, seconds: 8)) break;
       }
       await tester.pumpAndSettle(const Duration(seconds: 1));
       // لو الشاشة ما فتحتش، الصورة هتطلع نسخة من اللي قبلها — وده حصل فعلًا (٨ و٩ و١٠ نفس الصورة).
       // فبنفشل بصوت عالي وبنجيب أسماء أزرار القايمة اللي كانت موجودة، عشان نعرف الشاشة اللي وقفت.
-      if (waitFor != null) {
+      {
         final navs = find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key as ValueKey<String>).value.startsWith('nav-'))
             .evaluate().map((e) => (e.widget.key as ValueKey<String>).value).join(', ');
         expect(await _waitFor(tester, waitFor, seconds: 3), isTrue,
@@ -238,7 +237,7 @@ void main() {
     }
 
     // ٩) الرئيسية
-    await shootPage('الرئيسية', 'restaurant-09-home');
+    await shootPage('الرئيسية', 'restaurant-09-home', waitFor: find.byKey(const Key('newSaleBig')));
     // ١٠) شاشة البيع: بيع كاش بسعر واحد، من غير «جملة» ولا «تقسيط»
     await shootPage('البيع', 'restaurant-10-sales', waitFor: find.byKey(const Key('scan')));
     await tester.enterText(find.byKey(const Key('scan')), 'بيتزا');
@@ -266,32 +265,32 @@ void main() {
       if (find.text('تم').evaluate().isNotEmpty) { await tester.tap(find.text('تم').last, warnIfMissed: false); await tester.pumpAndSettle(const Duration(seconds: 2)); }
     }
     // ١٥) المخزون
-    await shootPage('المخزون', 'restaurant-15-stock');
+    await shootPage('المخزون', 'restaurant-15-stock', waitFor: find.textContaining('المخزون'));
     // ١٦) الوردية
-    await shootPage('الوردية', 'restaurant-16-shift');
+    await shootPage('الوردية', 'restaurant-16-shift', waitFor: find.textContaining('وردية'));
     // ١٧) الشراء
-    await shootPage('الشراء', 'restaurant-17-purchases');
+    await shootPage('الشراء', 'restaurant-17-purchases', waitFor: find.textContaining('شراء'));
     // ١٨) فواتير البيع
-    await shootPage('فواتير البيع', 'restaurant-18-invoices');
+    await shootPage('فواتير البيع', 'restaurant-18-invoices', waitFor: find.textContaining('فاتورة'));
     // ١٩) التنبيهات
-    await shootPage('التنبيهات', 'restaurant-19-alerts');
+    await shootPage('التنبيهات', 'restaurant-19-alerts', waitFor: find.byKey(const Key('alertsCounts')));
     // ٢٠) التقارير
-    await shootPage('التقارير', 'restaurant-20-reports');
+    await shootPage('التقارير', 'restaurant-20-reports', waitFor: find.textContaining('تقرير'));
     // ٢١) المصروفات
-    await shootPage('المصروفات', 'restaurant-21-expenses');
+    await shootPage('المصروفات', 'restaurant-21-expenses', waitFor: find.textContaining('مصروف'));
     // ٢٢) الخزنة والبنك
-    await shootPage('الخزنة والبنك', 'restaurant-22-accounts');
+    await shootPage('الخزنة والبنك', 'restaurant-22-accounts', waitFor: find.textContaining('الخزنة'));
     // ٢٣) العملاء
-    await shootPage('العملاء', 'restaurant-23-customers');
+    await shootPage('العملاء', 'restaurant-23-customers', waitFor: find.byKey(const Key('tabAll')));
     // ٢٤) الموردون
-    await shootPage('الموردون', 'restaurant-24-suppliers');
+    await shootPage('الموردون', 'restaurant-24-suppliers', waitFor: find.textContaining('مورد'));
     // ٢٥) سجل العمليات
-    await shootPage('سجل العمليات', 'restaurant-25-audit');
+    await shootPage('سجل العمليات', 'restaurant-25-audit', waitFor: find.textContaining('العمليات'));
     // ٢٦) المستخدمون
-    await shootPage('المستخدمون', 'restaurant-26-users');
+    await shootPage('المستخدمون', 'restaurant-26-users', waitFor: find.textContaining('مستخدم'));
     // ٢٧) الطباعة
-    await shootPage('الطباعة', 'restaurant-27-printing');
+    await shootPage('الطباعة', 'restaurant-27-printing', waitFor: find.textContaining('طباعة'));
     // ٢٨) الإعدادات
-    await shootPage('الإعدادات', 'restaurant-28-settings');
+    await shootPage('الإعدادات', 'restaurant-28-settings', waitFor: find.textContaining('الإعدادات'));
   });
 }
