@@ -8,7 +8,8 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// أعمدة قائمة الأصناف: سعر التكلفة وسعر البيع وسعر الجملة، والتكلفة بتخضع لحارس الصلاحية.
+/// أعمدة قائمة الأصناف في برنامج المطعم: التكلفة (لمين عنده صلاحيتها) وسعر البيع.
+/// سعر الجملة اتشال من البرنامج (أحمد، ١ يناير): سعر واحد بس، والحقل لسه في قاعدة البيانات.
 http.Response _j(Object o) => http.Response.bytes(utf8.encode(jsonEncode(o)), 200, headers: {'content-type': 'application/json; charset=utf-8'});
 
 void main() {
@@ -28,35 +29,37 @@ void main() {
     await t.pumpAndSettle();
   }
 
-  testWidgets('الأعمدة التلاتة ظاهرة لمين عنده صلاحية التكلفة، والأرقام بتنسيق الشاشة', (t) async {
-    await open(t, const ['items_edit', 'cost', 'stock_manage']);
+  testWidgets('مين عنده صلاحية التكلفة: عمود التكلفة وقيمة المخزون ظاهرين، وسعر الجملة مش موجود', (t) async {
+    await open(t, const ['cost', 'items_edit', 'stock_manage'], role: 'MANAGER');
     expect(find.text('سعر التكلفة'), findsOneWidget);
+    expect(find.text('قيمة المخزون'), findsOneWidget);
     expect(find.text('سعر البيع'), findsOneWidget);
-    expect(find.text('سعر الجملة'), findsOneWidget);
-    // 10.00 تكلفة · 15.00 بيع · 13.50 جملة
+    // الجملة اتشالت من البرنامج نهائي — لا عمود ولا سعر
+    expect(find.text('سعر الجملة'), findsNothing);
+    expect(find.text('13.50'), findsNothing);
     expect(find.text('10.00'), findsOneWidget);
     expect(find.text('15.00'), findsWidgets);
-    expect(find.text('13.50'), findsOneWidget);
     expect(t.takeException(), isNull);
   });
 
   testWidgets('من غير صلاحية التكلفة: عمود التكلفة مش موجود، والباقي زي ما هو', (t) async {
     await open(t, const ['items_edit', 'stock_manage'], role: 'MANAGER');
     expect(find.text('سعر التكلفة'), findsNothing);
+    expect(find.text('قيمة المخزون'), findsNothing);
     expect(find.text('سعر البيع'), findsOneWidget);
-    expect(find.text('سعر الجملة'), findsOneWidget);
+    expect(find.text('سعر الجملة'), findsNothing);
     expect(find.text('10.00'), findsNothing);
     expect(t.takeException(), isNull);
   });
 
-  testWidgets('الضغط على الصنف بيفتح التعديل بنفس بياناته، ومن غير صلاحية التعديل مش بيفتح', (t) async {
-    await open(t, const ['items_edit', 'cost', 'stock_manage']);
+  testWidgets('الضغط على الصنف بيفتح التعديل بنفس بياناته، ومفيش خانة سعر جملة', (t) async {
+    await open(t, const ['cost', 'items_edit', 'stock_manage'], role: 'MANAGER');
     await t.tap(find.text('شاي ليبتون'));
     await t.pumpAndSettle();
     expect(find.text('تعديل صنف'), findsOneWidget);
-    expect(t.widget<TextField>(find.byKey(const Key('wholesaleField'))).controller!.text, '13.50');
-    await t.tap(find.text('إلغاء'));
-    await t.pumpAndSettle();
+    // الخانة دي كانت بتتحسب أوتوماتيك من نسبة الجملة — اتشالت مع الجملة نفسها
+    expect(find.byKey(const Key('wholesaleField')), findsNothing);
+    expect(find.textContaining('الجملة'), findsNothing);
     expect(t.takeException(), isNull);
   });
 
