@@ -34,7 +34,10 @@ export class ItemsController {
 
   @Get() async list(@Query('q') q?: string, @Query('categoryId') categoryId?: string, @Query('shelf') shelf?: string, @Query('limit') limit?: string, @Query('offset') offset?: string) {
     // أول تشغيل: النشاط الفاضي بياخد قائمة المطعم والكافيه الجاهزة لوحده (مرة واحدة بس)
-    try { await this.catalog.ensure(act()); } catch { /* التحميل عمره ما يمنع عرض الأصناف */ }
+    try { await this.catalog.ensure(act()); } catch (e: any) {
+      // التحميل عمره ما يمنع عرض الأصناف، بس السبب بيتسجل عشان يبان لو المنيو ما نزلش
+      console.warn('[catalog] تحميل المنيو الجاهز فشل:', e?.message ?? e);
+    }
     const take = Math.min(Math.max(parseInt(limit ?? '', 10) || 500, 1), 5000);
     const skip = Math.max(parseInt(offset ?? '', 10) || 0, 0);
     // the name is matched after folding أ/إ/آ/ا, ى/ي, ة/ه, tashkeel and Arabic-Indic digits; a barcode is matched exactly (digits only folded)

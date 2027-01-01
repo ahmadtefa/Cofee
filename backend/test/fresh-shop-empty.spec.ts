@@ -24,8 +24,10 @@ describe('a brand-new shop opens with the ready menu and nothing else', () => {
     const m = await Test.createTestingModule({ imports: [AppModule] }).compile();
     app = m.createNestApplication(); await app.init(); db = app.get(PrismaService);
     // the state of a shop straight out of the installer: no shop data of any kind
+    // "Setting" لازم تكون في القايمة: مفتاح catalogSeeded:<id> لو فضل من تست تاني،
+    // البرنامج بيفتكر إنه حمّل المنيو قبل كده ومش بينزّله تاني — والمحل بيقعد فاضي.
     await db.$executeRawUnsafe(`TRUNCATE "StockMove","StockAlert","SaleLine","Sale","Shift","Item","Category",
-      "PartyEntry","Party","PurchaseLine","Purchase","CompanyItem","CompanyCustomer","KayanItem","Activity","Counter"
+      "PartyEntry","Party","PurchaseLine","Purchase","CompanyItem","CompanyCustomer","KayanItem","Activity","Counter","Setting"
       RESTART IDENTITY CASCADE`);
     await db.user.updateMany({ where: { username: 'admin' }, data: { passwordHash: await bcrypt.hash('admin1234', 10), mustChangePassword: false } });
     tok = (await request(h()).post('/auth/login').send({ username: 'admin', password: 'admin1234' })).body.token;

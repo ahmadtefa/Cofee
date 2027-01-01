@@ -60,11 +60,13 @@ describe('installments API is gone', () => {
     // ولا مسار بيوصله. الطلب ده بيثبت إن البيع بيفضل بيع عادي ومفيش خطة بتتكتب.
     const sale = await request(h).post('/sales').set(A(owner)).send({
       lines: [{ itemId, qty: 1, priceList: 'INSTALMENT' }], installmentMonths: 6, cashPiasters: 1500,
-    }).expect(201);
-    expect(sale.body.totalPiasters).toBeGreaterThan(0);
+    });
+    // السيرفر بيرفض الطلب برسالة مفهومة بدل ما يعمل خطة أقساط في برنامج كاش
+    expect(sale.status).toBe(400);
+    expect(JSON.stringify(sale.body)).toContain('التقسيط');
     expect(await db.installmentPlan.count()).toBe(0);
     expect(await db.installment.count()).toBe(0);
     // والقراءة من مسار الأقساط لسه ٤٠٤
-    await request(h).get(`/installments?partyId=${sale.body.partyId ?? 1}`).set(A(owner)).expect(404);
+    await request(h).get('/installments?partyId=1').set(A(owner)).expect(404);
   });
 });

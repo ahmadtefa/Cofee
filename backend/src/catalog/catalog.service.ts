@@ -44,9 +44,14 @@ export class CatalogService {
     const key = `catalogSeeded:${id}`;
     if ((await this.db.setting.findUnique({ where: { key } }))?.value === '1') return { loaded: false as const, reason: 'done' };
     const items = await this.db.item.count({ where: { activityId: id } });
-    await this.db.setting.upsert({ where: { key }, create: { key, value: '1' }, update: { value: '1' } });
-    if (items > 0) return { loaded: false as const, reason: 'has-items' };
+    // العلامة بتتكتب بعد التحميل الناجح بس. لو اتكتبت قبله وفشل التحميل (أي سبب)،
+    // البرنامج كان بيفضل فاضي للأبد ومش بيحاول تاني — ده اللي حصل في الـCI.
+    if (items > 0) {
+      await this.db.setting.upsert({ where: { key }, create: { key, value: '1' }, update: { value: '1' } });
+      return { loaded: false as const, reason: 'has-items' };
+    }
     const r = await runInActivity(id, () => this.load('RESTAURANT'));
+    await this.db.setting.upsert({ where: { key }, create: { key, value: '1' }, update: { value: '1' } });
     return { loaded: true as const, ...r };
   }
 
