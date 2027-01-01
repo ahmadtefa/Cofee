@@ -13,6 +13,7 @@ import '../kayan.dart';
 import '../money.dart';
 import '../print_actions.dart';
 import '../printing_pdf.dart';
+import 'recipe.dart';
 import 'ui.dart';
 import 'table.dart';
 import 'price_bulk.dart';
@@ -515,6 +516,11 @@ class _ItemsScreenState extends State<ItemsScreen> {
           ])),
         ])),
         actions: [
+          if ('${c['item']['kind']}' != 'RAW')
+            TextButton.icon(key: const Key('cardRecipe'), onPressed: () async {
+              await Navigator.of(ctx).push(MaterialPageRoute(builder: (_) => RecipeScreen(api: widget.api, itemId: it['id'] as int, itemName: '${c['item']['name']}')));
+              if (mounted) _load();
+            }, icon: const Icon(Icons.restaurant_menu, size: 18), label: const Text('الوصفة')),
           TextButton.icon(key: const Key('cardExportExcel'), onPressed: (sales.isEmpty && moves.isEmpty) ? null : () => exportCard(false), icon: const Icon(Icons.table_view, size: 18), label: const Text('إكسل')),
           TextButton.icon(key: const Key('cardExportPdf'), onPressed: (sales.isEmpty && moves.isEmpty) ? null : () => exportCard(true), icon: const Icon(Icons.picture_as_pdf_outlined, size: 18), label: const Text('PDF')),
           FilledButton(onPressed: () => Navigator.pop(ctx), child: const Text('تم')),

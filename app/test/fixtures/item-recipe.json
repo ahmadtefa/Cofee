@@ -1,13 +1,48 @@
 {
   "item": {
-    "id": 1,
-    "name": "بن مطحون إسبريسو",
-    "unitType": "WEIGHT",
-    "costPiasters": 65000,
-    "pricePiasters": 0,
-    "kind": "RAW"
+    "id": 165,
+    "name": "آيس كريم — كوب",
+    "unitType": "PIECE",
+    "costPiasters": 1740,
+    "pricePiasters": 3500,
+    "kind": "SOLD"
   },
-  "parts": [],
-  "costPiasters": 0,
-  "profitPiasters": -65000
+  "parts": [
+    {
+      "id": 358,
+      "activityId": 1,
+      "itemId": 165,
+      "componentId": 103,
+      "qtyPerUnit": 120,
+      "wastePct": 0,
+      "wastePrepPct": 0,
+      "wasteCookPct": 0,
+      "component": {
+        "id": 103,
+        "name": "آيس كريم فانيليا",
+        "unitType": "WEIGHT",
+        "costPiasters": 12000,
+        "stock": 23000
+      }
+    },
+    {
+      "id": 359,
+      "activityId": 1,
+      "itemId": 165,
+      "componentId": 94,
+      "qtyPerUnit": 1,
+      "wastePct": 0,
+      "wastePrepPct": 0,
+      "wasteCookPct": 0,
+      "component": {
+        "id": 94,
+        "name": "كوب شفاف ١٦ أونصة",
+        "unitType": "PIECE",
+        "costPiasters": 300,
+        "stock": 1764
+      }
+    }
+  ],
+  "costPiasters": 1740,
+  "profitPiasters": 1760
 }

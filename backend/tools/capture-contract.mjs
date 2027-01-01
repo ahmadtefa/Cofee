@@ -34,7 +34,7 @@ const ENDPOINTS = {
   'dining-tables': '/dining/tables',
   'dining-wifi': '/dining/wifi',
   'items': '/items',
-  'item-recipe': '/items/1/recipe',
+  'item-recipe': '/items/{sold}/recipe',
   'parties': '/parties?kind=CUSTOMER',
   'kitchen-tickets': '/kitchen/tickets?station=KITCHEN',
   'kitchen-counter': '/kitchen/counter',
@@ -115,6 +115,12 @@ async function main() {
   });
   if (!(await waitPing())) throw new Error('السيرفر ماقامش');
   const { token, activity } = await seed();
+
+  // وصفة صنف بيتباع (مش مادة خام): أول صنف SOLD من القائمة الجاهزة
+  const items = await call('GET', '/items', { token, activity });
+  const sold = (Array.isArray(items) ? items : []).find((i) => i.kind === 'SOLD');
+  if (!sold) throw new Error('مفيش أصناف SOLD بعد تحميل القائمة الجاهزة');
+  for (const k of Object.keys(ENDPOINTS)) ENDPOINTS[k] = ENDPOINTS[k].replace('{sold}', String(sold.id));
 
   mkdirSync(fixturesDir, { recursive: true });
   const drift = [];
