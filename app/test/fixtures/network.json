@@ -2,7 +2,7 @@
   "httpPort": 3261,
   "httpsPort": 3262,
   "addresses": [
-    "169.254.0.21"
+    "<ip>"
   ],
-  "address": "169.254.0.21"
+  "address": "<ip>"
 }
