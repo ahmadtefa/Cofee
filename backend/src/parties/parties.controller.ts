@@ -140,7 +140,7 @@ export class PartiesController {
   }
 
   /** Edit a customer's name, phone or standing discount (suppliers: name and phone only). */
-  @Need('reports') @Patch(':id') async update(@Param('id', ParseIntPipe) id: number, @Body() b: { name?: string; phone?: string; discountPct?: number; code?: string; address?: string }) {
+  @Need('reports') @Patch(':id') async update(@Param('id', ParseIntPipe) id: number, @Body() b: { name?: string; phone?: string; discountPct?: number; code?: string; address?: string; active?: boolean }) {
     const p = await this.db.party.findUnique({ where: { id } });
     if (!p) fail('الحساب ده مش موجود.', 'حدّث القايمة.', 404);
     const data: any = {};
@@ -157,6 +157,8 @@ export class PartiesController {
     if (b.discountPct !== undefined) data.discountPct = this.discountPctOf(b, p.kind);
     if (b.code !== undefined) data.code = this.codeOf(b);
     if (b.address !== undefined) data.address = this.addressOf(b);
+    // الأرشفة: الحساب بيختفي من القوايم والاختيار، وفواتيره وتقاريره زي ما هي
+    if (b.active !== undefined) data.active = b.active === true;
     if (!Object.keys(data).length) fail('مفيش تعديل.', 'غيّر الاسم أو التليفون أو الخصم الأول.');
     return this.db.party.update({ where: { id }, data });
   }

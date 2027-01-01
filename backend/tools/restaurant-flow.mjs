@@ -57,6 +57,32 @@ async function waitPing(tries = 90) {
   return false;
 }
 
+
+/** يفتح حساب على ترابيزة فاضية (ولو مفيش، يفضّي ترابيزة من حساب قديم) ويرجّع {table, sessionId}. */
+async function openSomeTable(token) {
+  let grid = await req('GET', '/dining/tables', { token });
+  let table = grid.flatMap((a) => a.tables).find((t) => !t.busy);
+  if (!table) {
+    const busy = grid.flatMap((a) => a.tables).find((t) => t.busy && t.sessionId);
+    if (busy) await req('POST', `/dining/sessions/${busy.sessionId}/cancel`, { token, body: { reason: 'تمرين' } });
+    grid = await req('GET', '/dining/tables', { token });
+    table = grid.flatMap((a) => a.tables).find((t) => !t.busy);
+  }
+  if (!table) {
+    // كل الترابيزات مشغولة: بنضيف ترابيزة جديدة على أول قسم عشان نكمل التمرين
+    const areas = await req('GET', '/dining/areas', { token });
+    const area = areas.find((a) => a.active !== false);
+    must(area, 'مفيش قسم نضيف عليه ترابيزة');
+    const made = await req('POST', '/dining/tables', { token, body: { areaId: area.id, number: 900 + Math.floor(Math.random() * 90) } });
+    must(made?.id, `الترابيزة ماتعملتش: ${JSON.stringify(made).slice(0, 120)}`);
+    table = made;
+  }
+  const opened = await req('POST', `/dining/tables/${table.id}/open`, { token, body: { guests: 1 } });
+  const sessionId = opened?.id ?? opened?.session?.id;
+  must(sessionId, 'الحساب ماتفتحش');
+  return { table, sessionId };
+}
+
 async function main() {
   const env = { ...process.env, ALMREST_DATA: dataDir, PORT: String(PORT), WORKERS: '1', ALMREST_PG_PORT: String(PORT + 12) };
   delete env.DATABASE_URL;
@@ -77,6 +103,25 @@ async function main() {
     activityId = acts.current ?? acts.activities?.[0]?.id;
     must(activityId, 'مفيش نشاط');
     return l.mustChangePassword ? 'اتغيرت كلمة المرور' : 'دخل على طول';
+  });
+
+  await step('تجهيز قسم أساسي للترابيزات', async () => {
+    let areas = await req('GET', '/dining/areas', { token });
+    if (!Array.isArray(areas)) areas = areas?.areas ?? [];
+    let base = areas.find((a) => a.active !== false);
+    if (!base) {
+      const made = await req('POST', '/dining/areas', { token, body: { name: 'الصالة' } });
+      base = { id: made.id ?? made?.area?.id };
+      await req('POST', `/dining/areas/${base.id}/tables-count`, { token, body: { count: 6 } });
+      return 'اتعمل قسم «الصالة» بـ٦ ترابيزات';
+    }
+    const grid = await req('GET', '/dining/tables', { token });
+    const area = grid.find((a) => a.id === base.id);
+    if (!area || !area.tables.length) {
+      await req('POST', `/dining/areas/${base.id}/tables-count`, { token, body: { count: 6 } });
+      return 'القسم كان من غير ترابيزات، اتعملوا ٦';
+    }
+    return `القسم موجود بـ${area.tables.length} ترابيزة`;
   });
 
   let newAreaId = 0;
@@ -200,13 +245,16 @@ async function main() {
     return 'اتضاف واتعدل واتشال';
   });
 
-  await step('تصنيف أصناف جديد ← حذف', async () => {
+  await step('تصنيف جديد ← إعادة تسمية ← حذف', async () => {
     const c = await req('POST', '/categories', { token, body: { name: 'تصنيف تمرين' } });
     const id = c.id ?? c?.category?.id;
     must(id, `التصنيف ماتعملش: ${JSON.stringify(c).slice(0, 120)}`);
+    const ren = await req('PUT', `/categories/${id}`, { token, body: { name: 'تصنيف تمرين ٢' } });
+    must(!ren?.message, `إعادة التسمية فشلت: ${ren?.message}`);
+    must((await req('GET', '/categories', { token })).some((x) => x.id === id && x.name === 'تصنيف تمرين ٢'), 'الاسم ماتغيرش');
     await req('DELETE', `/categories/${id}`, { token });
     must(!(await req('GET', '/categories', { token })).some((x) => x.id === id), 'التصنيف لسه موجود');
-    return 'اتضاف واتشال (الـAPI مفيهوش إعادة تسمية)';
+    return 'اتضاف واتسمى من جديد واتشال';
   });
 
   let customerId = 0;
@@ -217,7 +265,11 @@ async function main() {
     await req('PATCH', `/parties/${customerId}`, { token, body: { phone: '01000000002' } });
     const listed = (await req('GET', '/parties?kind=CUSTOMER', { token })).find((x) => x.id === customerId);
     must(listed && listed.phone === '01000000002', `التليفون ماتغيرش: ${JSON.stringify(listed).slice(0, 120)}`);
-    return 'اتضاف واتعدل (مفيش حذف عميل في الـAPI — الحساب بيفضل للتقارير)';
+    // الأرشفة: الحساب يختفي من القوايم والاختيار، وفواتيره تفضل في التقارير
+    const arch = await req('PATCH', `/parties/${customerId}`, { token, body: { active: false } });
+    must(!arch?.message, `الأرشفة فشلت: ${arch?.message}`);
+    must(!(await req('GET', '/parties?kind=CUSTOMER', { token })).some((x) => x.id === customerId), 'العميل لسه في القايمة بعد الأرشفة');
+    return 'اتضاف واتعدل واتأرشف (اختفى من القايمة)';
   });
 
   await step('مورد جديد', async () => {
@@ -232,7 +284,7 @@ async function main() {
     const cats = await req('GET', '/expenses/categories', { token });
     const e = await req('POST', '/expenses', { token, body: { amountPiasters: 5000, note: 'تمرين', categoryId: Array.isArray(cats) && cats[0] ? cats[0].id : undefined } });
     const id = e.id ?? e?.expense?.id;
-    must(id, 'المصروف ماتعملش');
+    must(id, `المصروف ماتعملش: ${JSON.stringify(e).slice(0, 160)}`);
     const raw = await req('GET', '/expenses', { token });
     const rows = Array.isArray(raw) ? raw : (raw?.rows ?? raw?.expenses ?? []);
     const listed = rows.find((x) => x.id === id);
@@ -288,6 +340,83 @@ async function main() {
     const brandName = settings?.brandName ?? settings?.shopName;
     must(brandName, 'مفيش اسم محل في الإعدادات للطباعة');
     return `${sale.lines.length} سطر، إجمالي ${(sale.totalPiasters / 100).toFixed(2)}، اسم المحل ${brandName}`;
+  });
+
+
+  await step('طلب QR من غير تسجيل دخول', async () => {
+    const { table } = await openSomeTable(token);
+    const tok = await req('POST', `/dining/tables/${table.id}/token`, { token, body: {} });
+    const qrToken = tok?.token ?? tok?.menuToken;
+    must(qrToken, `مفيش توكن QR: ${JSON.stringify(tok).slice(0, 120)}`);
+    const menu = await fetch(`${BASE}/menu/${qrToken}`).then(j);           // من غير توكن دخول
+    must(menu && !menu.message, `المنيو ما فتحش من غير دخول: ${menu?.message}`);
+    const items = await req('GET', '/items', { token });
+    const pick = items.find((i) => i.kind === 'SOLD' && i.pricePiasters > 0);
+    const order = await fetch(`${BASE}/menu/${qrToken}/order`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ lines: [{ itemId: pick.id, qty: 1 }], clientKey: `flow-qr-${Date.now()}` }) }).then(j);
+    must(!order?.message, `الطلب من QR اترفض: ${order?.message}`);
+    return `المنيو اتفتح والطلب دخل (${order.lines ?? '؟'} سطر)`;
+  });
+
+  await step('تذكرة لعب كصنف ← تقرير التذاكر', async () => {
+    const items = await req('GET', '/items', { token });
+    const ticket = items.find((i) => i.kind === 'PLAY_TICKET');
+    must(ticket, 'مفيش صنف تذكرة لعب');
+    await req('POST', '/stock/receive', { token, body: { itemId: ticket.id, qty: 5 } });
+    const sale = await req('POST', '/sales', { token, body: { lines: [{ itemId: ticket.id, qty: 1 }], cashPiasters: ticket.pricePiasters || 1000 } });
+    must(sale?.number, `بيع التذكرة فشل: ${JSON.stringify(sale).slice(0, 140)}`);
+    const report = await req('GET', '/reports/play-tickets', { token });
+    const rows = Array.isArray(report) ? report : (report?.rows ?? report?.items ?? []);
+    must(rows.length > 0, `تقرير التذاكر فاضي: ${JSON.stringify(report).slice(0, 160)}`);
+    return `اتبيعت تذكرة (فاتورة ${sale.number}) وظهرت في التقرير`;
+  });
+
+  await step('صنف بوصفة: الإرسال للمطبخ بيخصم الخامة', async () => {
+    const items = await req('GET', '/items', { token });
+    const sold = items.filter((i) => i.kind === 'SOLD' && i.pricePiasters > 0);
+    let target = null, recipe = null;
+    for (const it of sold) {
+      const r = await req('GET', `/items/${it.id}/recipe`, { token });
+      if (Array.isArray(r?.parts) && r.parts.length) { target = it; recipe = r; break; }
+    }
+    must(target, 'مفيش صنف بوصفة');
+    const comp = recipe.parts[0];
+    const compId = comp.componentId ?? comp.component?.id;
+    const before = (await req('GET', '/items', { token })).find((i) => i.id === compId)?.stock ?? 0;
+    await req('POST', '/stock/receive', { token, body: { itemId: target.id, qty: 5 } });
+    const { sessionId: sid } = await openSomeTable(token);
+    await req('POST', `/dining/sessions/${sid}/lines`, { token, body: { lines: [{ itemId: target.id, qty: 1 }] } });
+    await req('POST', `/dining/sessions/${sid}/send`, { token, body: {} });
+    const after = (await req('GET', '/items', { token })).find((i) => i.id === compId)?.stock ?? 0;
+    must(after < before, `الخامة ماتخصمتش (${before} → ${after})`);
+    await req('POST', `/dining/sessions/${sid}/cancel`, { token, body: { reason: 'تمرين' } });
+    return `«${target.name}» خصم ${before - after} من «${comp.component?.name ?? compId}»`;
+  });
+
+  await step('تسجيل هالك من المخزون', async () => {
+    const items = await req('GET', '/items', { token });
+    const raw = items.find((i) => i.kind === 'RAW' && (i.stock ?? 0) > 10);
+    must(raw, 'مفيش خامة فيها رصيد');
+    const before = raw.stock;
+    const w = await req('POST', '/stock/waste', { token, body: { itemId: raw.id, qty: 1, reason: 'تمرين' } });
+    must(!w?.message, `الهالك اترفض: ${w?.message}`);
+    const after = (await req('GET', '/items', { token })).find((i) => i.id === raw.id).stock;
+    must(after < before, `الرصيد ماتغيرش (${before} → ${after})`);
+    return `${before} → ${after}`;
+  });
+
+  await step('جرد: مسودة ← عدّ ← فروق', async () => {
+    const st = await req('POST', '/stocktakes', { token, body: { note: 'تمرين' } });
+    const number = st?.number ?? st?.id;
+    must(number, `مسودة الجرد ماتعملتش: ${JSON.stringify(st).slice(0, 140)}`);
+    const items = await req('GET', '/items', { token });
+    const raw = items.find((i) => i.kind === 'RAW');
+    await req('POST', `/stocktakes/${number}/lines`, { token, body: { itemId: raw.id, countedQty: (raw.stock ?? 0) + 3 } });
+    const detail = await req('GET', `/stocktakes/${number}`, { token });
+    const line = (detail?.lines ?? []).find((l) => (l.itemId ?? l.item?.id) === raw.id);
+    must(line, 'السطر مش في مسودة الجرد');
+    must(`${line.countedQty}` === `${(raw.stock ?? 0) + 3}`, `المعدود اتسجل غلط: ${line.countedQty}`);
+    return `مسودة ${number} فيها سطر معدود`;
   });
 
   await step('الوردية: ملخص بعد البيع', async () => {

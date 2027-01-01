@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, ParseIntPipe, Post, Query, Req } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, ParseIntPipe, Post, Put, Query, Req } from '@nestjs/common';
 import { PrismaService } from '../prisma.service';
 import { activityId as act } from '../common/activity-context';
 import { Need } from '../auth/guard';
@@ -80,6 +80,31 @@ export class ExpensesController {
       });
     }
     return this.db.expense.create({ data: { activityId: act(),  at, categoryId: cat!.id, amountPiasters: b.amountPiasters as number, note: (b.note ?? '').trim().slice(0, 200) || null, fromDrawer: !!b.fromDrawer, shiftId, userId: r.user.sub } });
+  }
+
+  /** تعديل مصروف: المبلغ والبند والملاحظة والتاريخ. ممنوع لو اتخصم من درج وردية اتقفلت (نفس قاعدة الحذف). */
+  @Put(':id') async edit(@Param('id', ParseIntPipe) id: number, @Body() b: { date?: string; categoryId?: number; amountPiasters?: number; note?: string }) {
+    const e = await this.db.expense.findUnique({ where: { id }, include: { shift: true } });
+    if (!e) fail('المصروف ده مش موجود.', 'حدّث القايمة.', 404);
+    if (e!.fromDrawer && e!.shift?.closedAt) fail('المصروف ده اتخصم من درج وردية اتقفلت.', 'مينفعش يتعدل بعد القفل عشان حساب الدرج ميبوظش.', 409);
+    const data: any = {};
+    if (b.amountPiasters !== undefined) {
+      if (!Number.isInteger(b.amountPiasters) || b.amountPiasters <= 0 || b.amountPiasters > 1_000_000_000)
+        fail('المبلغ غير صحيح.', 'اكتب المبلغ بالأرقام (أكبر من صفر).');
+      data.amountPiasters = b.amountPiasters;
+    }
+    if (b.categoryId !== undefined) {
+      const cat = await this.db.expenseCategory.findUnique({ where: { id: Number(b.categoryId) || 0 } });
+      if (!cat) fail('اختار بند المصروف.', 'اختار بند من القايمة أو أضف بند جديد.');
+      data.categoryId = cat!.id;
+    }
+    if (b.note !== undefined) data.note = (b.note ?? '').trim().slice(0, 200) || null;
+    if (b.date !== undefined) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(b.date ?? '')) fail('التاريخ غير صحيح.', 'اختار التاريخ من التقويم.');
+      data.at = new Date(`${b.date}T12:00:00`);
+    }
+    if (!Object.keys(data).length) fail('مفيش تعديل.', 'غيّر المبلغ أو البند الأول.');
+    return this.db.expense.update({ where: { id }, data });
   }
 
   @Delete(':id') async remove(@Param('id', ParseIntPipe) id: number) {
