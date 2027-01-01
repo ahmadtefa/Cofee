@@ -181,6 +181,24 @@ function requireKeys() {
         'verify in the product.',
     );
   }
+  // حارس البصمة: المنتج بيقرا بمفتاح عام معيّن، وأي مفتاح من زوج تاني بيترفض هناك.
+  // بنقارن هنا قبل ما نصدر أي مفتاح، ونقول للمشغّل بالظبط إيه اللي حصل.
+  const expected = (process.env.KAYAN_EXPECT_PUBLIC_FINGERPRINT || '').trim();
+  if (expected) {
+    const got = fingerprint(publicKey);
+    const norm = (v) => v.replace(/[^0-9A-F]/gi, '').toUpperCase();
+    if (norm(got) !== norm(expected)) {
+      refuse(
+        `The key pair in ${home} is NOT the product's vendor key.\n` +
+          `Expected public fingerprint: ${expected}\n` +
+          `This folder's public fingerprint: ${got}\n` +
+          'Keys issued with this pair will be refused by the program. Restore the ' +
+          'vendor key pair (private-key.pem + public-key.pem) from the backup — do not run "init".\n' +
+          'زوج المفاتيح اللي في المجلد ده مش مفتاح المنتج. المفاتيح اللي هتطلع منه هترفض. ' +
+          'رجّع زوج مفاتيح المنتج من النسخة الاحتياطية، ومتعملش init.',
+      );
+    }
+  }
   return { privateKey, publicKey };
 }
 
