@@ -33,6 +33,24 @@ Future<void> _shot(WidgetTester tester, String name) async {
   if (r.exitCode != 0) stdout.writeln('[shot-error] $name ${r.stderr}');
 }
 
+/// بغيّر مقاس نافذة البرنامج (1366×768 = لابتوب المحل) عشان نتأكد إن مفيش حاجة بتتقص.
+Future<void> _resize(WidgetTester tester, int w, int h) async {
+  final r = await Process.run('powershell', [
+    '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', r'tool\resize-window.ps1',
+    '-Width', '$w', '-Height', '$h',
+  ]);
+  stdout.writeln('[resize] ${w}x$h exit=${r.exitCode} ${r.stdout} ${r.stderr}');
+  await tester.pumpAndSettle(const Duration(seconds: 2));
+}
+
+/// أي overflow في الشاشة بيتسجّل هنا — ده اللي بيبان للناس كـ«قطع».
+Future<void> _noClip(WidgetTester tester, String label) async {
+  await tester.pumpAndSettle();
+  final e = tester.takeException();
+  stdout.writeln('[clip] $label: ${e == null ? "ok" : e}');
+  expect(e, isNull, reason: 'حاجة اتقصّت في «$label»');
+}
+
 /// بيانات المطعم قبل التصوير: أقسام وترابيزات، طلبات في المطبخ والبار، تذكرة جاهزة، وتذكرة متأخرة.
 Future<void> _seedRestaurant() async {
   final api = Api(_base);
@@ -174,9 +192,13 @@ void main() {
       expect(await _waitFor(tester, onPage, seconds: 3), isTrue, reason: 'the $label screen did not open');
     }
 
-    // ١) شبكة الترابيزات
+    // ١) شبكة الترابيزات — أول حاجة: على مقاس لابتوب المحل 1366×768
     await openPage('الترابيزات', Icons.table_restaurant_outlined, find.byKey(const Key('table-1')));
     await tester.pumpAndSettle(const Duration(seconds: 2));
+    await _resize(tester, 1366, 768);
+    await _noClip(tester, 'الترابيزات على 1366');
+    await _shot(tester, 'restaurant-01-tables-1366');
+    await _resize(tester, 0, 0); // رجوع للشاشة كاملة لباقي الشاشات
     await _shot(tester, 'restaurant-01-tables');
 
     // ٢) فاتورة ترابيزة عليها طلبات
@@ -215,16 +237,24 @@ void main() {
     await _shot(tester, 'restaurant-07-settings');
 
     // ٨) إعدادات المطعم لآخرها: قسم «عدد الترابيزات لكل قسم» (العيب اللي أحمد لقاه)
-    // آخر Scrollable هو محتوى الصفحة؛ «first» كان شريط القايمة، فالسحب كان بيزحلق القايمة
-    // لآخرها ويسيب الصفحة زي ما هي (وكان ده سبب إن الشاشة اللي بعدها ما فتحتش).
-    final settingsList = find.byType(Scrollable);
-    if (settingsList.evaluate().isNotEmpty) {
-      await tester.drag(settingsList.last, const Offset(0, -600));
-      await tester.pumpAndSettle();
-      await tester.drag(settingsList.last, const Offset(0, -900));
-      await tester.pumpAndSettle(const Duration(seconds: 2));
+    // بننزل للقسم نفسه بـ ensureVisible: السحب على Scrollable.last كان بيزحلق القايمة
+    // الجانبية ويسيب الصفحة زي ما هي، فالصورة كانت طالعة زي اللي قبلها بالحرف.
+    await _resize(tester, 1366, 768);
+    final perArea = find.text('عدد الترابيزات لكل قسم');
+    if (perArea.evaluate().isNotEmpty) {
+      await tester.ensureVisible(perArea.first);
+      await tester.pumpAndSettle(const Duration(seconds: 1));
+    } else {
+      final settingsList = find.byType(Scrollable);
+      if (settingsList.evaluate().isNotEmpty) {
+        await tester.drag(settingsList.last, const Offset(0, -900));
+        await tester.pumpAndSettle(const Duration(seconds: 1));
+      }
     }
+    await _noClip(tester, 'إعدادات المطعم — عدد الترابيزات على 1366');
+    await _shot(tester, 'restaurant-08-settings-tables-per-area-1366');
     await _shot(tester, 'restaurant-08-settings-tables-per-area');
+    await _resize(tester, 0, 0);
 
     // ---- باقي شاشات البرنامج: كل شاشة بتتفتح من القايمة وتتصور ----
     // بنفتح الشاشة وبنستنى، وبعدين بنصور. لو شاشة ما فتحتش، الصورة هتورّي الشاشة اللي قبلها
