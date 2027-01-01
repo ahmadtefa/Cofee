@@ -496,8 +496,23 @@ export class ItemsController {
     if (!it) fail('الصنف مش موجود.', 'حدّث القايمة.', 404);
     const used = (await this.db.stockMove.count({ where: { itemId: id } })) + (await this.db.saleLine.count({ where: { itemId: id } }));
     if (used > 0) fail('الصنف ده ليه حركة (بيع أو مخزون)، ومينفعش يتمسح نهائي.', 'وقّفه من شاشة الأصناف بدل المسح: هيختفي من البيع ويبقى في التقارير القديمة.');
-    await this.db.item.delete({ where: { id } });
-    return { ok: true };
+    // الملفات اللي بتتولد مع الصنف نفسه (سجل الأسعار، الوصفة، الخيارات، الصورة) بتتشال معاه،
+    // وإلا المسح بيرفض بخطأ مفتاح أجنبي ورسالة مش مفهومة لصاحب المحل.
+    await this.db.itemPriceLog.deleteMany({ where: { itemId: id } });
+    await this.db.recipeComponent.deleteMany({ where: { itemId: id } });
+    const groups = await this.db.itemOptionGroup.findMany({ where: { itemId: id }, select: { id: true } });
+    if (groups.length) await this.db.itemOption.deleteMany({ where: { groupId: { in: groups.map((g) => g.id) } } });
+    await this.db.itemOptionGroup.deleteMany({ where: { itemId: id } });
+    await this.db.itemUnit.deleteMany({ where: { itemId: id } });
+    await this.db.itemImage.deleteMany({ where: { itemId: id } });
+    try {
+      await this.db.item.delete({ where: { id } });
+      return { ok: true, deleted: true };
+    } catch {
+      // لو لسه فيه حاجة بتشاور عليه: بنوقّفه بدل ما نرمي خطأ. الصنف بيختفي من القايمة والبيع.
+      await this.db.item.update({ where: { id }, data: { active: false } });
+      return { ok: true, deactivated: true };
+    }
   }
   /** Item card: every movement in the period with a running balance, plus sales/purchase totals. */
   // The card is opened from the items screen (items_edit) as well as from stock

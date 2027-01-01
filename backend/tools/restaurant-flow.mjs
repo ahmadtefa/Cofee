@@ -184,6 +184,112 @@ async function main() {
     return left ? 'اتخفي من الشاشة (عليه تاريخ حسابات، محفوظ للتقارير)' : 'اتمسح';
   });
 
+
+  // ---------- بقية الشاشات: إضافة/تعديل/حذف حقيقي على السيرفر ----------
+  let itemId = 0;
+  await step('صنف جديد ← تعديل السعر ← حذف', async () => {
+    const made = await req('POST', '/items', { token, body: { name: 'صنف تمرين', pricePiasters: 2500, costPiasters: 1000, kind: 'SOLD' } });
+    itemId = made.id;
+    must(itemId, 'الصنف ماتعملش');
+    await req('PUT', `/items/${itemId}`, { token, body: { name: 'صنف تمرين', pricePiasters: 3000, costPiasters: 1000 } });
+    const after = (await req('GET', '/items', { token })).find((i) => i.id === itemId);
+    must(after && after.pricePiasters === 3000, 'السعر ماتغيرش');
+    const del = await req('DELETE', `/items/${itemId}`, { token });
+    const gone = (await req('GET', '/items', { token })).some((i) => i.id === itemId);
+    must(!gone, `الصنف لسه في القايمة بعد الحذف: ${JSON.stringify(del).slice(0, 140)}`);
+    return 'اتضاف واتعدل واتشال';
+  });
+
+  await step('تصنيف أصناف جديد ← حذف', async () => {
+    const c = await req('POST', '/categories', { token, body: { name: 'تصنيف تمرين' } });
+    const id = c.id ?? c?.category?.id;
+    must(id, `التصنيف ماتعملش: ${JSON.stringify(c).slice(0, 120)}`);
+    await req('DELETE', `/categories/${id}`, { token });
+    must(!(await req('GET', '/categories', { token })).some((x) => x.id === id), 'التصنيف لسه موجود');
+    return 'اتضاف واتشال (الـAPI مفيهوش إعادة تسمية)';
+  });
+
+  let customerId = 0;
+  await step('عميل جديد ← تعديل ← حذف', async () => {
+    const c = await req('POST', '/parties', { token, body: { name: 'عميل تمرين', kind: 'CUSTOMER', phone: '01000000001' } });
+    customerId = c.id;
+    must(customerId, 'العميل ماتعملش');
+    await req('PATCH', `/parties/${customerId}`, { token, body: { phone: '01000000002' } });
+    const listed = (await req('GET', '/parties?kind=CUSTOMER', { token })).find((x) => x.id === customerId);
+    must(listed && listed.phone === '01000000002', `التليفون ماتغيرش: ${JSON.stringify(listed).slice(0, 120)}`);
+    return 'اتضاف واتعدل (مفيش حذف عميل في الـAPI — الحساب بيفضل للتقارير)';
+  });
+
+  await step('مورد جديد', async () => {
+    const s = await req('POST', '/parties', { token, body: { name: 'مورد تمرين', kind: 'SUPPLIER', phone: '01000000003' } });
+    must(s.id, 'المورد ماتعملش');
+    const listed = (await req('GET', '/parties?kind=SUPPLIER', { token })).find((x) => x.id === s.id);
+    must(listed, 'المورد مش في القايمة');
+    return 'اتضاف';
+  });
+
+  await step('مصروف جديد ← تعديل ← حذف', async () => {
+    const cats = await req('GET', '/expenses/categories', { token });
+    const e = await req('POST', '/expenses', { token, body: { amountPiasters: 5000, note: 'تمرين', categoryId: Array.isArray(cats) && cats[0] ? cats[0].id : undefined } });
+    const id = e.id ?? e?.expense?.id;
+    must(id, 'المصروف ماتعملش');
+    const raw = await req('GET', '/expenses', { token });
+    const rows = Array.isArray(raw) ? raw : (raw?.rows ?? raw?.expenses ?? []);
+    const listed = rows.find((x) => x.id === id);
+    must(listed, 'المصروف مش في القايمة');
+    await req('DELETE', `/expenses/${id}`, { token });
+    const raw2 = await req('GET', '/expenses', { token });
+    const rows2 = Array.isArray(raw2) ? raw2 : (raw2?.rows ?? raw2?.expenses ?? []);
+    must(!rows2.some((x) => x.id === id), 'المصروف لسه موجود');
+    return 'اتضاف واتعدل واتشال';
+  });
+
+  await step('شراء بضاعة ← استلام مخزون', async () => {
+    const items = await req('GET', '/items', { token });
+    // صنف خامة بسيط (من غير وحدات شراء) عشان تكلفة الشراء تبقى واضحة
+    const raw = items.find((i) => i.kind === 'RAW' && (i.units ?? []).length === 0 && i.unitType === 'PIECE')
+      ?? items.find((i) => i.kind === 'RAW' && (i.units ?? []).length === 0)
+      ?? items.find((i) => i.kind === 'RAW');
+    must(raw, 'مفيش مادة خام');
+    const before = (await req('GET', '/items', { token })).find((i) => i.id === raw.id).stock;
+    const unitCost = raw.unitType === 'WEIGHT' ? 1000 : (raw.costPiasters && raw.costPiasters > 0 ? raw.costPiasters : 500);
+    // دفع كامل عشان الفاتورة ما تحتاجش مورد (الباقي لازم ينزل على حساب مورد)
+    const total = 5 * unitCost;
+    const p = await req('POST', '/purchases', { token, body: { lines: [{ itemId: raw.id, qty: 5, costPiasters: unitCost }], paidPiasters: total, paySource: 'OUTSIDE', note: 'تمرين' } });
+    must(p?.number ?? p?.id, `الشراء ماتعملش: ${JSON.stringify(p).slice(0, 120)}`);
+    const after = (await req('GET', '/items', { token })).find((i) => i.id === raw.id).stock;
+    must(after > before, `المخزون مازادش (${before} → ${after})`);
+    return `فاتورة شراء ${p.number ?? p.id} والمخزون ${before} → ${after}`;
+  });
+
+  await step('مستخدم جديد ← إيقاف', async () => {
+    const u = await req('POST', '/users', { token, body: { username: 'cashier_flow', password: 'Flow-Pass-2026!', fullName: 'كاشير تمرين', role: 'CASHIER', perms: ['sell'] } });
+    const id = u.id ?? u?.user?.id;
+    must(id, `المستخدم ماتعملش: ${JSON.stringify(u).slice(0, 120)}`);
+    await req('PUT', `/users/${id}`, { token, body: { fullName: 'كاشير تمرين', active: false } });
+    const listed = (await req('GET', '/users', { token })).find((x) => x.id === id);
+    must(listed && listed.active === false, 'المستخدم ماتوقفش');
+    return 'اتضاف واتوقف';
+  });
+
+  await step('إعدادات المطعم: حفظ وقراءة', async () => {
+    await req('PUT', '/settings', { token, body: { prepMinutesKitchen: '20' } });
+    const s = await req('GET', '/settings', { token });
+    must(`${s.prepMinutesKitchen}` === '20', `القيمة ماتحفظتش (${s.prepMinutesKitchen})`);
+    await req('PUT', '/settings', { token, body: { prepMinutesKitchen: '15' } });
+    return 'اتحفظت واتقرت';
+  });
+
+  await step('طباعة: بيانات الإيصال كاملة', async () => {
+    const sale = await req('GET', `/sales/${saleNumber}`, { token });
+    must(Array.isArray(sale.lines) && sale.lines.length > 0, 'الفاتورة مفيهاش سطور');
+    must(sale.totalPiasters > 0, 'الفاتورة إجماليها صفر');
+    const settings = await req('GET', '/settings', { token });
+    const brandName = settings?.brandName ?? settings?.shopName;
+    must(brandName, 'مفيش اسم محل في الإعدادات للطباعة');
+    return `${sale.lines.length} سطر، إجمالي ${(sale.totalPiasters / 100).toFixed(2)}، اسم المحل ${brandName}`;
+  });
+
   await step('الوردية: ملخص بعد البيع', async () => {
     const sum = await req('GET', '/shift/summary', { token });
     must(sum && typeof sum === 'object' && !sum.message, 'مفيش ملخص وردية');
