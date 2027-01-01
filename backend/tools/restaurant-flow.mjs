@@ -84,6 +84,14 @@ async function openSomeTable(token) {
 }
 
 async function main() {
+  // لو فيه سيرفر قديم على نفس المنفذ، الاختبار هيشتغل على قاعدة بيانات تانية ومش هيبان.
+  // بنفشل بصوت عالي بدل ما نصدّق نتيجة مش من السيرفر اللي إحنا شغلناه.
+  try {
+    const ping = await fetch(`${BASE}/ping`);
+    if (ping.ok) throw new Error(`المنفذ ${PORT} مشغول بسيرفر شغال — اقفله الأول (التمرين محتاج سيرفر نضيف)`);
+  } catch (e) {
+    if (String(e.message).includes('مشغول')) throw e;
+  }
   const env = { ...process.env, ALMREST_DATA: dataDir, PORT: String(PORT), WORKERS: '1', ALMREST_PG_PORT: String(PORT + 12) };
   delete env.DATABASE_URL;
   const log = openSync(join(dataDir, 'server.log'), 'w');
@@ -242,7 +250,7 @@ async function main() {
     const del = await req('DELETE', `/items/${itemId}`, { token });
     const gone = (await req('GET', '/items', { token })).some((i) => i.id === itemId);
     must(!gone, `الصنف لسه في القايمة بعد الحذف: ${JSON.stringify(del).slice(0, 140)}`);
-    return 'اتضاف واتعدل واتشال';
+    return 'اتضاف واتشال';
   });
 
   await step('تصنيف جديد ← إعادة تسمية ← حذف', async () => {
@@ -293,7 +301,7 @@ async function main() {
     const raw2 = await req('GET', '/expenses', { token });
     const rows2 = Array.isArray(raw2) ? raw2 : (raw2?.rows ?? raw2?.expenses ?? []);
     must(!rows2.some((x) => x.id === id), 'المصروف لسه موجود');
-    return 'اتضاف واتعدل واتشال';
+    return 'اتضاف واتشال';
   });
 
   await step('شراء بضاعة ← استلام مخزون', async () => {
