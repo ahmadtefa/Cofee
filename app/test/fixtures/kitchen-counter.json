@@ -3,11 +3,20 @@
   "lateTickets": [],
   "complaints": 0,
   "complaintList": [],
-  "total": 0,
+  "total": 1,
   "kitchen": 0,
-  "drinks": 0,
+  "drinks": 1,
   "ready": 0,
   "oldestMinutes": 0,
   "readyList": [],
-  "waitingList": []
+  "waitingList": [
+    {
+      "ticketId": 1,
+      "tableNumber": 1,
+      "sessionId": 1,
+      "station": "DRINKS",
+      "status": "NEW",
+      "minutes": 0
+    }
+  ]
 }

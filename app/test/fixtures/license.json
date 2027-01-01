@@ -1,0 +1,10 @@
+{
+  "mode": "trial",
+  "daysLeft": "<volatile>",
+  "seats": 5,
+  "expiresAt": "<volatile>",
+  "trialEndsAt": "<date>",
+  "machineId": "<volatile>",
+  "licenseId": null,
+  "keyId": null
+}

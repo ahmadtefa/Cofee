@@ -1,0 +1,36 @@
+{
+  "id": 1,
+  "tableId": 1,
+  "tableNumber": 1,
+  "area": "الصالة",
+  "openedAt": "<date>",
+  "guests": 2,
+  "status": "OPEN",
+  "saleNumber": null,
+  "closedAt": null,
+  "lines": [
+    {
+      "id": 1,
+      "activityId": 1,
+      "roundId": 1,
+      "itemId": 165,
+      "name": "آيس كريم — كوب",
+      "qty": 2,
+      "unitPricePiasters": 3500,
+      "unitCostPiasters": 1740,
+      "unitName": null,
+      "unitFactor": 1,
+      "note": null,
+      "optionsText": null,
+      "status": "SENT",
+      "station": "DRINKS",
+      "sentAt": "<date>",
+      "ticketId": 1,
+      "cancelledAt": null,
+      "roundAt": "<date>",
+      "source": "CASHIER"
+    }
+  ],
+  "totalPiasters": 7000,
+  "unsent": 0
+}

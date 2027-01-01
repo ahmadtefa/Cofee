@@ -1,0 +1,42 @@
+[
+  {
+    "id": 1,
+    "username": "admin",
+    "fullName": "صاحب المحل",
+    "role": "OWNER",
+    "job": null,
+    "active": true,
+    "mustChangePassword": false,
+    "badgeSetAt": null,
+    "seesCompanyData": false,
+    "hasBadge": false,
+    "hasPin": false,
+    "perms": [
+      "sell",
+      "return",
+      "return_unlimited",
+      "discount_unlimited",
+      "price_edit",
+      "credit_sale",
+      "cost",
+      "items_edit",
+      "stock_manage",
+      "stock_receive",
+      "stock_count",
+      "stock_writeoff",
+      "purchase",
+      "void_inv",
+      "reports",
+      "shifts_all",
+      "company_stores",
+      "dining_order",
+      "dining_serve",
+      "items_delete",
+      "users",
+      "settings",
+      "backup",
+      "license",
+      "owner"
+    ]
+  }
+]

@@ -1,0 +1,457 @@
+[
+  {
+    "id": 165,
+    "name": "آيس كريم — كوب",
+    "stock": 0,
+    "minStock": 0,
+    "alertOpen": false
+  },
+  {
+    "id": 126,
+    "name": "آيس كوفي",
+    "stock": 0,
+    "minStock": 0,
+    "alertOpen": false
+  },
+  {
+    "id": 127,
+    "name": "آيس لاتيه",
+    "stock": 0,
+    "minStock": 0,
+    "alertOpen": false
+  },
+  {
+    "id": 111,
+    "name": "أمريكانو",
+    "stock": 0,
+    "minStock": 0,
+    "alertOpen": false
+  },
+  {
+    "id": 107,
+    "name": "إسبريسو — شوت واحد",
+    "stock": 0,
+    "minStock": 0,
+    "alertOpen": false
+  },
+  {
+    "id": 108,
+    "name": "إسبريسو — شوتين",
+    "stock": 0,
+    "minStock": 0,
+    "alertOpen": false
+  },
+  {
+    "id": 163,
+    "name": "بارفيه فواكه وزبادي",
+    "stock": 0,
+    "minStock": 0,
+    "alertOpen": false
+  },
+  {
+    "id": 160,
+    "name": "بطاطس محمرة",
+    "stock": 0,
+    "minStock": 0,
+    "alertOpen": false
+  },
+  {
+    "id": 149,
+    "name": "بيتزا باللحمة المفرومة",
+    "stock": 0,
+    "minStock": 0,
+    "alertOpen": false
+  },
+  {
+    "id": 150,
+    "name": "بيتزا فراخ باربكيو",
+    "stock": 0,
+    "minStock": 0,
+    "alertOpen": false
+  },
+  {
+    "id": 148,
+    "name": "بيتزا مارجريتا — عجين نيابوليتان",
+    "stock": 0,
+    "minStock": 0,
+    "alertOpen": false
+  },
+  {
+    "id": 137,
+    "name": "بيض عيون — ٢ بيضة",
+    "stock": 0,
+    "minStock": 0,
+    "alertOpen": false
+  },
+  {
+    "id": 166,
+    "name": "تذكرة لعب ٣٠ دقيقة",
+    "stock": 0,
+    "minStock": 0,
+    "alertOpen": false
+  },
+  {
+    "id": 167,
+    "name": "تذكرة لعب ٦٠ دقيقة",
+    "stock": 0,
+    "minStock": 0,
+    "alertOpen": false
+  },
+  {
+    "id": 168,
+    "name": "تذكرة لعب ٩٠ دقيقة",
+    "stock": 0,
+    "minStock": 0,
+    "alertOpen": false
+  },
+  {
+    "id": 164,
+    "name": "تشيز كيك",
+    "stock": 0,
+    "minStock": 0,
+    "alertOpen": false
+  },
+  {
+    "id": 154,
+    "name": "دجاج باربكيو",
+    "stock": 0,
+    "minStock": 0,
+    "alertOpen": false
+  },
+  {
+    "id": 144,
+    "name": "ساندوتش برجر فراخ",
+    "stock": 0,
+    "minStock": 0,
+    "alertOpen": false
+  },
+  {
+    "id": 143,
+    "name": "ساندوتش برجر لحم",
+    "stock": 0,
+    "minStock": 0,
+    "alertOpen": false
+  },
+  {
+    "id": 140,
+    "name": "ساندوتش تونة",
+    "stock": 0,
+    "minStock": 0,
+    "alertOpen": false
+  },
+  {
+    "id": 142,
+    "name": "ساندوتش جبنة",
+    "stock": 0,
+    "minStock": 0,
+    "alertOpen": false
+  },
+  {
+    "id": 141,
+    "name": "ساندوتش دجاج",
+    "stock": 0,
+    "minStock": 0,
+    "alertOpen": false
+  },
+  {
+    "id": 145,
+    "name": "ساندوتش شاورما فراخ",
+    "stock": 0,
+    "minStock": 0,
+    "alertOpen": false
+  },
+  {
+    "id": 146,
+    "name": "ساندوتش شاورما لحم",
+    "stock": 0,
+    "minStock": 0,
+    "alertOpen": false
+  },
+  {
+    "id": 147,
+    "name": "ساندوتش فول وطعمية",
+    "stock": 0,
+    "minStock": 0,
+    "alertOpen": false
+  },
+  {
+    "id": 155,
+    "name": "ستيك لحم مشوي",
+    "stock": 0,
+    "minStock": 0,
+    "alertOpen": false
+  },
+  {
+    "id": 118,
+    "name": "سحلب",
+    "stock": 0,
+    "minStock": 0,
+    "alertOpen": false
+  },
+  {
+    "id": 158,
+    "name": "سلطة طبقية في كوب",
+    "stock": 0,
+    "minStock": 0,
+    "alertOpen": false
+  },
+  {
+    "id": 129,
+    "name": "سموذي فراولة",
+    "stock": 0,
+    "minStock": 0,
+    "alertOpen": false
+  },
+  {
+    "id": 106,
+    "name": "شاي أخضر",
+    "stock": 0,
+    "minStock": 0,
+    "alertOpen": false
+  },
+  {
+    "id": 104,
+    "name": "شاي أسود بكيس",
+    "stock": 0,
+    "minStock": 0,
+    "alertOpen": false
+  },
+  {
+    "id": 105,
+    "name": "شاي بالنعناع",
+    "stock": 0,
+    "minStock": 0,
+    "alertOpen": false
+  },
+  {
+    "id": 125,
+    "name": "شاي مثلج",
+    "stock": 0,
+    "minStock": 0,
+    "alertOpen": false
+  },
+  {
+    "id": 156,
+    "name": "شيش طاووق",
+    "stock": 0,
+    "minStock": 0,
+    "alertOpen": false
+  },
+  {
+    "id": 133,
+    "name": "صودا كانز",
+    "stock": 0,
+    "minStock": 0,
+    "alertOpen": false
+  },
+  {
+    "id": 138,
+    "name": "طبق جبنة بيضاء",
+    "stock": 0,
+    "minStock": 0,
+    "alertOpen": false
+  },
+  {
+    "id": 136,
+    "name": "طعمية — ٤ قطع",
+    "stock": 0,
+    "minStock": 0,
+    "alertOpen": false
+  },
+  {
+    "id": 119,
+    "name": "عصير برتقال (من مركز)",
+    "stock": 0,
+    "minStock": 0,
+    "alertOpen": false
+  },
+  {
+    "id": 121,
+    "name": "عصير برتقال طازج",
+    "stock": 0,
+    "minStock": 0,
+    "alertOpen": false
+  },
+  {
+    "id": 120,
+    "name": "عصير تفاح (من مركز)",
+    "stock": 0,
+    "minStock": 0,
+    "alertOpen": false
+  },
+  {
+    "id": 122,
+    "name": "عصير ليمون طازج",
+    "stock": 0,
+    "minStock": 0,
+    "alertOpen": false
+  },
+  {
+    "id": 124,
+    "name": "عصير مانجو (مجمد)",
+    "stock": 0,
+    "minStock": 0,
+    "alertOpen": false
+  },
+  {
+    "id": 123,
+    "name": "عصير مانجو طازج",
+    "stock": 0,
+    "minStock": 0,
+    "alertOpen": false
+  },
+  {
+    "id": 139,
+    "name": "فطير مشلتت بالعسل",
+    "stock": 0,
+    "minStock": 0,
+    "alertOpen": false
+  },
+  {
+    "id": 152,
+    "name": "فطيرة جبنة",
+    "stock": 0,
+    "minStock": 0,
+    "alertOpen": false
+  },
+  {
+    "id": 153,
+    "name": "فطيرة سبانخ",
+    "stock": 0,
+    "minStock": 0,
+    "alertOpen": false
+  },
+  {
+    "id": 135,
+    "name": "فول مدمس بالزيت والطحينة",
+    "stock": 0,
+    "minStock": 0,
+    "alertOpen": false
+  },
+  {
+    "id": 115,
+    "name": "قرفة باللبن",
+    "stock": 0,
+    "minStock": 0,
+    "alertOpen": false
+  },
+  {
+    "id": 109,
+    "name": "قهوة تركي",
+    "stock": 0,
+    "minStock": 0,
+    "alertOpen": false
+  },
+  {
+    "id": 112,
+    "name": "قهوة فلتر",
+    "stock": 0,
+    "minStock": 0,
+    "alertOpen": false
+  },
+  {
+    "id": 113,
+    "name": "كابتشينو",
+    "stock": 0,
+    "minStock": 0,
+    "alertOpen": false
+  },
+  {
+    "id": 161,
+    "name": "كاتشب زيادة",
+    "stock": 0,
+    "minStock": 0,
+    "alertOpen": false
+  },
+  {
+    "id": 151,
+    "name": "كرواسون",
+    "stock": 0,
+    "minStock": 0,
+    "alertOpen": false
+  },
+  {
+    "id": 157,
+    "name": "كفتة مشوية",
+    "stock": 0,
+    "minStock": 0,
+    "alertOpen": false
+  },
+  {
+    "id": 159,
+    "name": "كول سلو",
+    "stock": 0,
+    "minStock": 0,
+    "alertOpen": false
+  },
+  {
+    "id": 131,
+    "name": "كولا (بستمكس)",
+    "stock": 0,
+    "minStock": 0,
+    "alertOpen": false
+  },
+  {
+    "id": 132,
+    "name": "كولا كانز",
+    "stock": 0,
+    "minStock": 0,
+    "alertOpen": false
+  },
+  {
+    "id": 114,
+    "name": "لاتيه",
+    "stock": 0,
+    "minStock": 0,
+    "alertOpen": false
+  },
+  {
+    "id": 130,
+    "name": "ليمون بالنعناع",
+    "stock": 0,
+    "minStock": 0,
+    "alertOpen": false
+  },
+  {
+    "id": 162,
+    "name": "مايونيز زيادة",
+    "stock": 0,
+    "minStock": 0,
+    "alertOpen": false
+  },
+  {
+    "id": 117,
+    "name": "موكا",
+    "stock": 0,
+    "minStock": 0,
+    "alertOpen": false
+  },
+  {
+    "id": 134,
+    "name": "مياه معدنية",
+    "stock": 0,
+    "minStock": 0,
+    "alertOpen": false
+  },
+  {
+    "id": 128,
+    "name": "ميلك شيك فانيليا",
+    "stock": 0,
+    "minStock": 0,
+    "alertOpen": false
+  },
+  {
+    "id": 110,
+    "name": "نسكافيه",
+    "stock": 0,
+    "minStock": 0,
+    "alertOpen": false
+  },
+  {
+    "id": 116,
+    "name": "هوت شوكليت",
+    "stock": 0,
+    "minStock": 0,
+    "alertOpen": false
+  }
+]

@@ -1,0 +1,44 @@
+{
+  "from": "2027-01-01",
+  "to": "2027-01-01",
+  "topSelling": [],
+  "leastSelling": [
+    {
+      "itemId": 165,
+      "name": "آيس كريم — كوب",
+      "qty": 0,
+      "totalPiasters": 0,
+      "profitPiasters": 0
+    },
+    {
+      "itemId": 126,
+      "name": "آيس كوفي",
+      "qty": 0,
+      "totalPiasters": 0,
+      "profitPiasters": 0
+    },
+    {
+      "itemId": 127,
+      "name": "آيس لاتيه",
+      "qty": 0,
+      "totalPiasters": 0,
+      "profitPiasters": 0
+    },
+    {
+      "itemId": 107,
+      "name": "إسبريسو — شوت واحد",
+      "qty": 0,
+      "totalPiasters": 0,
+      "profitPiasters": 0
+    },
+    {
+      "itemId": 108,
+      "name": "إسبريسو — شوتين",
+      "qty": 0,
+      "totalPiasters": 0,
+      "profitPiasters": 0
+    }
+  ],
+  "highestMargin": [],
+  "mostWasted": []
+}

@@ -1,0 +1,57 @@
+[
+  {
+    "id": 6,
+    "activityId": 1,
+    "name": "بيتزا ومعجنات"
+  },
+  {
+    "id": 10,
+    "activityId": 1,
+    "name": "تذاكر لعب"
+  },
+  {
+    "id": 9,
+    "activityId": 1,
+    "name": "حلويات"
+  },
+  {
+    "id": 5,
+    "activityId": 1,
+    "name": "ساندوتشات"
+  },
+  {
+    "id": 4,
+    "activityId": 1,
+    "name": "فطار"
+  },
+  {
+    "id": 2,
+    "activityId": 1,
+    "name": "مشروبات باردة"
+  },
+  {
+    "id": 1,
+    "activityId": 1,
+    "name": "مشروبات ساخنة"
+  },
+  {
+    "id": 3,
+    "activityId": 1,
+    "name": "مشروبات غازية"
+  },
+  {
+    "id": 7,
+    "activityId": 1,
+    "name": "مشويات"
+  },
+  {
+    "id": 8,
+    "activityId": 1,
+    "name": "مقبلات وسلطات"
+  },
+  {
+    "id": 11,
+    "activityId": 1,
+    "name": "مواد خام"
+  }
+]

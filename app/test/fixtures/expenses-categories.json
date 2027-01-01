@@ -1,0 +1,42 @@
+[
+  {
+    "id": 1,
+    "activityId": 1,
+    "name": "إيجار"
+  },
+  {
+    "id": 2,
+    "activityId": 1,
+    "name": "مرتبات"
+  },
+  {
+    "id": 3,
+    "activityId": 1,
+    "name": "مياه"
+  },
+  {
+    "id": 4,
+    "activityId": 1,
+    "name": "كهرباء"
+  },
+  {
+    "id": 5,
+    "activityId": 1,
+    "name": "إنترنت"
+  },
+  {
+    "id": 6,
+    "activityId": 1,
+    "name": "مواصلات"
+  },
+  {
+    "id": 7,
+    "activityId": 1,
+    "name": "صيانة"
+  },
+  {
+    "id": 8,
+    "activityId": 1,
+    "name": "أخرى"
+  }
+]

@@ -22,7 +22,7 @@
         "name": "آيس كريم فانيليا",
         "unitType": "WEIGHT",
         "costPiasters": 12000,
-        "stock": 23000
+        "stock": 22760
       }
     },
     {
@@ -39,7 +39,7 @@
         "name": "كوب شفاف ١٦ أونصة",
         "unitType": "PIECE",
         "costPiasters": 300,
-        "stock": 1764
+        "stock": 1762
       }
     }
   ],

@@ -29,21 +29,59 @@ const BASE = `http://localhost:${PORT}`;
 
 // الردود اللي الشاشات بتقرا منها. المفتاح = اسم الملف، والقيمة = المسار.
 const ENDPOINTS = {
+  // ---- الإعدادات والعامة
   'settings': '/settings',
+  'settings-brand': '/settings/brand',
+  'license': '/license',
+  'activities': '/activities',
+  'network': '/network',
+  'profile-photo': '/profile/photo',
+  'users': '/users',
+  'audit-status': '/audit/status',
+  // ---- البيع والأصناف
+  'items': '/items',
+  'items-quick': '/items/quick?limit=12',
+  'categories': '/categories',
+  'item-recipe': '/items/{sold}/recipe',
+  'sales-mine-last': '/sales/mine/last',
+  // ---- الترابيزات والمطبخ والبار
   'dining-areas': '/dining/areas',
   'dining-tables': '/dining/tables',
   'dining-wifi': '/dining/wifi',
-  'items': '/items',
-  'item-recipe': '/items/{sold}/recipe',
-  'parties': '/parties?kind=CUSTOMER',
+  'dining-session': '/dining/sessions/{session}',
   'kitchen-tickets': '/kitchen/tickets?station=KITCHEN',
   'kitchen-counter': '/kitchen/counter',
+  // ---- المخزون والشراء
+  'stock-low': '/stock/low',
+  'stocktakes': '/stocktakes',
+  'purchases': '/purchases',
+  'expenses': '/expenses',
+  'expenses-categories': '/expenses/categories',
+  // ---- الحسابات والعملاء
+  'accounts': '/accounts',
+  'parties': '/parties?kind=CUSTOMER',
+  'parties-suppliers': '/parties?kind=SUPPLIER',
+  'parties-balances': '/parties/balances',
+  'party-statement': '/parties/{party}',
+  // ---- الوردية والتنبيهات والتقارير
+  'shift': '/shift',
+  'shift-summary': '/shift/summary',
+  'shifts-current': '/shifts/open',
   'alerts': '/alerts',
+  'alerts-history': '/alerts/history',
   'reports-by-day': '/reports/by-day',
-  'shifts-current': '/shifts/current',
+  'reports-daily': '/reports/daily',
+  'reports-items-summary': '/reports/items-summary?limit=5',
+  'reports-pnl': '/reports/pnl',
+  'reports-stock': '/reports/stock',
+  'reports-dead-stock': '/reports/dead-stock',
+  'reports-by-cashier': '/reports/by-cashier',
+  'reports-by-item': '/reports/by-item',
+  // ---- الكتالوج والقوائم
   'catalog-templates': '/catalog/templates',
-  'activities': '/activities',
+  'catalog-needs-review': '/catalog/needs-review',
 };
+
 
 const dataDir = mkdtempSync(join(tmpdir(), 'almrest-contract-'));
 let server;
@@ -76,7 +114,10 @@ function normalize(value) {
   if (Array.isArray(value)) return value.map(normalize);
   if (value && typeof value === 'object') {
     const out = {};
-    for (const [k, v] of Object.entries(value)) out[k] = /(At|Date|date|time)$/i.test(k) && typeof v === 'string' ? '<date>' : normalize(v);
+    for (const [k, v] of Object.entries(value)) {
+      if (/^(machineId|daysLeft|token|expiresAt|request|requestCode)$/i.test(k)) { out[k] = '<volatile>'; continue; }
+      out[k] = /(At|Date|date|time)$/i.test(k) && typeof v === 'string' ? '<date>' : normalize(v);
+    }
     return out;
   }
   if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(value)) return '<date>';
@@ -116,11 +157,30 @@ async function main() {
   if (!(await waitPing())) throw new Error('السيرفر ماقامش');
   const { token, activity } = await seed();
 
-  // وصفة صنف بيتباع (مش مادة خام): أول صنف SOLD من القائمة الجاهزة
+  // المسارات اللي فيها {..} بتاخد ids حقيقية من بيانات الزرع
   const items = await call('GET', '/items', { token, activity });
   const sold = (Array.isArray(items) ? items : []).find((i) => i.kind === 'SOLD');
   if (!sold) throw new Error('مفيش أصناف SOLD بعد تحميل القائمة الجاهزة');
-  for (const k of Object.keys(ENDPOINTS)) ENDPOINTS[k] = ENDPOINTS[k].replace('{sold}', String(sold.id));
+  const parties = await call('GET', '/parties?kind=CUSTOMER', { token, activity });
+  const partyId = Array.isArray(parties) && parties[0] ? parties[0].id : 0;
+  const tables = await call('GET', '/dining/tables', { token, activity });
+  const firstTable = Array.isArray(tables) && tables[0] && Array.isArray(tables[0].tables) ? tables[0].tables[0] : null;
+  let sessionId = 0;
+  if (firstTable) {
+    try {
+      const opened = await call('POST', `/dining/tables/${firstTable.id}/open`, { token, activity, body: { guests: 2 } });
+      sessionId = opened?.id ?? opened?.session?.id ?? 0;
+      if (sessionId) {
+        await call('POST', `/dining/sessions/${sessionId}/lines`, { token, activity, body: { lines: [{ itemId: sold.id, qty: 2 }] } });
+        await call('POST', `/dining/sessions/${sessionId}/send`, { token, activity, body: {} });
+      }
+    } catch { /* الشاشات لازم تشتغل حتى لو الحساب ما اتفتحش */ }
+  }
+  const fill = (path) => path
+    .replace('{sold}', String(sold.id))
+    .replace('{party}', String(partyId))
+    .replace('{session}', String(sessionId));
+  for (const k of Object.keys(ENDPOINTS)) ENDPOINTS[k] = fill(ENDPOINTS[k]);
 
   mkdirSync(fixturesDir, { recursive: true });
   const drift = [];

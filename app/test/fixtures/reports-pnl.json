@@ -1,0 +1,16 @@
+{
+  "month": "2027-01",
+  "basis": "الفترة على أساس تاريخ كل عملية زي ما اتسجلت، من غير تسوية استحقاق.",
+  "days": [],
+  "expensesByCategory": [],
+  "totals": {
+    "invoices": 0,
+    "grossPiasters": 0,
+    "returnsPiasters": 0,
+    "netPiasters": 0,
+    "cogsPiasters": 0,
+    "grossProfitPiasters": 0,
+    "expensesPiasters": 0,
+    "netProfitPiasters": 0
+  }
+}

@@ -1,0 +1,1182 @@
+{
+  "from": "2027-01-01",
+  "to": "2027-01-01",
+  "rows": [
+    {
+      "id": 103,
+      "name": "آيس كريم فانيليا",
+      "stock": 22760,
+      "shelf": null,
+      "costPiasters": 12000
+    },
+    {
+      "id": 165,
+      "name": "آيس كريم — كوب",
+      "stock": 0,
+      "shelf": null,
+      "costPiasters": 1740
+    },
+    {
+      "id": 126,
+      "name": "آيس كوفي",
+      "stock": 0,
+      "shelf": null,
+      "costPiasters": 1505
+    },
+    {
+      "id": 127,
+      "name": "آيس لاتيه",
+      "stock": 0,
+      "shelf": null,
+      "costPiasters": 1747
+    },
+    {
+      "id": 84,
+      "name": "أرز أبيض مسلوق",
+      "stock": 13000,
+      "shelf": null,
+      "costPiasters": 5500
+    },
+    {
+      "id": 111,
+      "name": "أمريكانو",
+      "stock": 0,
+      "shelf": null,
+      "costPiasters": 878
+    },
+    {
+      "id": 55,
+      "name": "أوريغانو مجفف",
+      "stock": 1000,
+      "shelf": null,
+      "costPiasters": 35000
+    },
+    {
+      "id": 107,
+      "name": "إسبريسو — شوت واحد",
+      "stock": 0,
+      "shelf": null,
+      "costPiasters": 605
+    },
+    {
+      "id": 108,
+      "name": "إسبريسو — شوتين",
+      "stock": 0,
+      "shelf": null,
+      "costPiasters": 1060
+    },
+    {
+      "id": 163,
+      "name": "بارفيه فواكه وزبادي",
+      "stock": 0,
+      "shelf": null,
+      "costPiasters": 1674
+    },
+    {
+      "id": 22,
+      "name": "برتقال طازج",
+      "stock": 158000,
+      "shelf": null,
+      "costPiasters": 2500
+    },
+    {
+      "id": 102,
+      "name": "بسكويت مطحون للقاعدة",
+      "stock": 3000,
+      "shelf": null,
+      "costPiasters": 12000
+    },
+    {
+      "id": 36,
+      "name": "بصل أبيض",
+      "stock": 17000,
+      "shelf": null,
+      "costPiasters": 2000
+    },
+    {
+      "id": 37,
+      "name": "بصل أحمر",
+      "stock": 4000,
+      "shelf": null,
+      "costPiasters": 2200
+    },
+    {
+      "id": 38,
+      "name": "بصل أخضر",
+      "stock": 1000,
+      "shelf": null,
+      "costPiasters": 3000
+    },
+    {
+      "id": 61,
+      "name": "بصل بودرة",
+      "stock": 1000,
+      "shelf": null,
+      "costPiasters": 26000
+    },
+    {
+      "id": 48,
+      "name": "بطاطس",
+      "stock": 71000,
+      "shelf": null,
+      "costPiasters": 2200
+    },
+    {
+      "id": 160,
+      "name": "بطاطس محمرة",
+      "stock": 0,
+      "shelf": null,
+      "costPiasters": 1082
+    },
+    {
+      "id": 41,
+      "name": "بقدونس",
+      "stock": 6000,
+      "shelf": null,
+      "costPiasters": 3000
+    },
+    {
+      "id": 59,
+      "name": "بقدونس مجفف",
+      "stock": 1000,
+      "shelf": null,
+      "costPiasters": 35000
+    },
+    {
+      "id": 1,
+      "name": "بن مطحون إسبريسو",
+      "stock": 12000,
+      "shelf": null,
+      "costPiasters": 65000
+    },
+    {
+      "id": 2,
+      "name": "بن ناعم تركي",
+      "stock": 2000,
+      "shelf": null,
+      "costPiasters": 55000
+    },
+    {
+      "id": 86,
+      "name": "بهارات شاورما",
+      "stock": 1000,
+      "shelf": null,
+      "costPiasters": 40000
+    },
+    {
+      "id": 87,
+      "name": "بهارات كفتة",
+      "stock": 1000,
+      "shelf": null,
+      "costPiasters": 38000
+    },
+    {
+      "id": 149,
+      "name": "بيتزا باللحمة المفرومة",
+      "stock": 0,
+      "shelf": null,
+      "costPiasters": 2825
+    },
+    {
+      "id": 150,
+      "name": "بيتزا فراخ باربكيو",
+      "stock": 0,
+      "shelf": null,
+      "costPiasters": 4947
+    },
+    {
+      "id": 148,
+      "name": "بيتزا مارجريتا — عجين نيابوليتان",
+      "stock": 0,
+      "shelf": null,
+      "costPiasters": 4169
+    },
+    {
+      "id": 100,
+      "name": "بيض",
+      "stock": 394,
+      "shelf": null,
+      "costPiasters": 500
+    },
+    {
+      "id": 137,
+      "name": "بيض عيون — ٢ بيضة",
+      "stock": 0,
+      "shelf": null,
+      "costPiasters": 2363
+    },
+    {
+      "id": 166,
+      "name": "تذكرة لعب ٣٠ دقيقة",
+      "stock": 0,
+      "shelf": null,
+      "costPiasters": 0
+    },
+    {
+      "id": 167,
+      "name": "تذكرة لعب ٦٠ دقيقة",
+      "stock": 0,
+      "shelf": null,
+      "costPiasters": 0
+    },
+    {
+      "id": 168,
+      "name": "تذكرة لعب ٩٠ دقيقة",
+      "stock": 0,
+      "shelf": null,
+      "costPiasters": 0
+    },
+    {
+      "id": 164,
+      "name": "تشيز كيك",
+      "stock": 0,
+      "shelf": null,
+      "costPiasters": 3870
+    },
+    {
+      "id": 49,
+      "name": "توت بري مجفف",
+      "stock": 3000,
+      "shelf": null,
+      "costPiasters": 38000
+    },
+    {
+      "id": 101,
+      "name": "تونة معلبة مصفاة",
+      "stock": 8000,
+      "shelf": null,
+      "costPiasters": 32000
+    },
+    {
+      "id": 39,
+      "name": "ثوم",
+      "stock": 3000,
+      "shelf": null,
+      "costPiasters": 9000
+    },
+    {
+      "id": 60,
+      "name": "ثوم بودرة",
+      "stock": 1000,
+      "shelf": null,
+      "costPiasters": 30000
+    },
+    {
+      "id": 78,
+      "name": "جبنة بيضاء (قريش/دمياطي)",
+      "stock": 15000,
+      "shelf": null,
+      "costPiasters": 14000
+    },
+    {
+      "id": 77,
+      "name": "جبنة شيدر شرائح",
+      "stock": 9000,
+      "shelf": null,
+      "costPiasters": 24000
+    },
+    {
+      "id": 76,
+      "name": "جبنة فيورديلاتي",
+      "stock": 10000,
+      "shelf": null,
+      "costPiasters": 32000
+    },
+    {
+      "id": 19,
+      "name": "جبنة كريمي",
+      "stock": 6000,
+      "shelf": null,
+      "costPiasters": 26000
+    },
+    {
+      "id": 75,
+      "name": "جبنة موزاريلا مبشور",
+      "stock": 12000,
+      "shelf": null,
+      "costPiasters": 26000
+    },
+    {
+      "id": 35,
+      "name": "جزر",
+      "stock": 3000,
+      "shelf": null,
+      "costPiasters": 1800
+    },
+    {
+      "id": 89,
+      "name": "خبز برجر",
+      "stock": 245,
+      "shelf": null,
+      "costPiasters": 600
+    },
+    {
+      "id": 91,
+      "name": "خبز توست",
+      "stock": 364,
+      "shelf": null,
+      "costPiasters": 1200
+    },
+    {
+      "id": 88,
+      "name": "خبز رول حبة كاملة",
+      "stock": 371,
+      "shelf": null,
+      "costPiasters": 400
+    },
+    {
+      "id": 90,
+      "name": "خبز صمون شاورما",
+      "stock": 763,
+      "shelf": null,
+      "costPiasters": 300
+    },
+    {
+      "id": 62,
+      "name": "خردل جاف",
+      "stock": 1000,
+      "shelf": null,
+      "costPiasters": 22000
+    },
+    {
+      "id": 45,
+      "name": "خس رومين",
+      "stock": 7000,
+      "shelf": null,
+      "costPiasters": 4500
+    },
+    {
+      "id": 65,
+      "name": "خل بلسمي",
+      "stock": 1000,
+      "shelf": null,
+      "costPiasters": 12000
+    },
+    {
+      "id": 66,
+      "name": "خل تفاح",
+      "stock": 3000,
+      "shelf": null,
+      "costPiasters": 6000
+    },
+    {
+      "id": 51,
+      "name": "خميرة فورية",
+      "stock": 1000,
+      "shelf": null,
+      "costPiasters": 16000
+    },
+    {
+      "id": 34,
+      "name": "خيار",
+      "stock": 12000,
+      "shelf": null,
+      "costPiasters": 2500
+    },
+    {
+      "id": 154,
+      "name": "دجاج باربكيو",
+      "stock": 0,
+      "shelf": null,
+      "costPiasters": 4037
+    },
+    {
+      "id": 81,
+      "name": "دجاج كامل",
+      "stock": 52000,
+      "shelf": null,
+      "costPiasters": 11000
+    },
+    {
+      "id": 83,
+      "name": "دجاج مقطع بدون عظم",
+      "stock": 131000,
+      "shelf": null,
+      "costPiasters": 15000
+    },
+    {
+      "id": 50,
+      "name": "دقيق فاخر",
+      "stock": 50000,
+      "shelf": null,
+      "costPiasters": 2800
+    },
+    {
+      "id": 43,
+      "name": "ريحان طازج",
+      "stock": 1000,
+      "shelf": null,
+      "costPiasters": 4000
+    },
+    {
+      "id": 56,
+      "name": "ريحان مجفف",
+      "stock": 1000,
+      "shelf": null,
+      "costPiasters": 30000
+    },
+    {
+      "id": 18,
+      "name": "زبادي طبيعي",
+      "stock": 21000,
+      "shelf": null,
+      "costPiasters": 5500
+    },
+    {
+      "id": 58,
+      "name": "زعتر مجفف",
+      "stock": 1000,
+      "shelf": null,
+      "costPiasters": 20000
+    },
+    {
+      "id": 63,
+      "name": "زيت زيتون بكر",
+      "stock": 6000,
+      "shelf": null,
+      "costPiasters": 42000
+    },
+    {
+      "id": 64,
+      "name": "زيت نباتي للقلي",
+      "stock": 17000,
+      "shelf": null,
+      "costPiasters": 9500
+    },
+    {
+      "id": 144,
+      "name": "ساندوتش برجر فراخ",
+      "stock": 0,
+      "shelf": null,
+      "costPiasters": 3691
+    },
+    {
+      "id": 143,
+      "name": "ساندوتش برجر لحم",
+      "stock": 0,
+      "shelf": null,
+      "costPiasters": 7263
+    },
+    {
+      "id": 140,
+      "name": "ساندوتش تونة",
+      "stock": 0,
+      "shelf": null,
+      "costPiasters": 2877
+    },
+    {
+      "id": 142,
+      "name": "ساندوتش جبنة",
+      "stock": 0,
+      "shelf": null,
+      "costPiasters": 986
+    },
+    {
+      "id": 141,
+      "name": "ساندوتش دجاج",
+      "stock": 0,
+      "shelf": null,
+      "costPiasters": 2295
+    },
+    {
+      "id": 145,
+      "name": "ساندوتش شاورما فراخ",
+      "stock": 0,
+      "shelf": null,
+      "costPiasters": 2976
+    },
+    {
+      "id": 146,
+      "name": "ساندوتش شاورما لحم",
+      "stock": 0,
+      "shelf": null,
+      "costPiasters": 5629
+    },
+    {
+      "id": 147,
+      "name": "ساندوتش فول وطعمية",
+      "stock": 0,
+      "shelf": null,
+      "costPiasters": 1014
+    },
+    {
+      "id": 44,
+      "name": "سبانخ صغيرة",
+      "stock": 8000,
+      "shelf": null,
+      "costPiasters": 6000
+    },
+    {
+      "id": 155,
+      "name": "ستيك لحم مشوي",
+      "stock": 0,
+      "shelf": null,
+      "costPiasters": 10332
+    },
+    {
+      "id": 118,
+      "name": "سحلب",
+      "stock": 0,
+      "shelf": null,
+      "costPiasters": 1156
+    },
+    {
+      "id": 11,
+      "name": "سكر أبيض",
+      "stock": 25000,
+      "shelf": null,
+      "costPiasters": 3200
+    },
+    {
+      "id": 12,
+      "name": "سكر بني",
+      "stock": 2000,
+      "shelf": null,
+      "costPiasters": 4500
+    },
+    {
+      "id": 158,
+      "name": "سلطة طبقية في كوب",
+      "stock": 0,
+      "shelf": null,
+      "costPiasters": 2243
+    },
+    {
+      "id": 129,
+      "name": "سموذي فراولة",
+      "stock": 0,
+      "shelf": null,
+      "costPiasters": 2412
+    },
+    {
+      "id": 96,
+      "name": "شاليمو (سترو)",
+      "stock": 1785,
+      "shelf": null,
+      "costPiasters": 30
+    },
+    {
+      "id": 106,
+      "name": "شاي أخضر",
+      "stock": 0,
+      "shelf": null,
+      "costPiasters": 418
+    },
+    {
+      "id": 104,
+      "name": "شاي أسود بكيس",
+      "stock": 0,
+      "shelf": null,
+      "costPiasters": 418
+    },
+    {
+      "id": 105,
+      "name": "شاي بالنعناع",
+      "stock": 0,
+      "shelf": null,
+      "costPiasters": 448
+    },
+    {
+      "id": 125,
+      "name": "شاي مثلج",
+      "stock": 0,
+      "shelf": null,
+      "costPiasters": 833
+    },
+    {
+      "id": 27,
+      "name": "شراب كولا مركز",
+      "stock": 17000,
+      "shelf": null,
+      "costPiasters": 9000
+    },
+    {
+      "id": 8,
+      "name": "شوكولاتة دارك للتسييح",
+      "stock": 1000,
+      "shelf": null,
+      "costPiasters": 42000
+    },
+    {
+      "id": 156,
+      "name": "شيش طاووق",
+      "stock": 0,
+      "shelf": null,
+      "costPiasters": 4738
+    },
+    {
+      "id": 82,
+      "name": "صدور دجاج بالعظم والجلد",
+      "stock": 1000,
+      "shelf": null,
+      "costPiasters": 22000
+    },
+    {
+      "id": 133,
+      "name": "صودا كانز",
+      "stock": 0,
+      "shelf": null,
+      "costPiasters": 1500
+    },
+    {
+      "id": 30,
+      "name": "صودا كانز ٣٣٠",
+      "stock": 105,
+      "shelf": null,
+      "costPiasters": 1500
+    },
+    {
+      "id": 85,
+      "name": "صوص باربكيو جاهز",
+      "stock": 2000,
+      "shelf": null,
+      "costPiasters": 18000
+    },
+    {
+      "id": 67,
+      "name": "صوص طماطم بيوريه",
+      "stock": 7000,
+      "shelf": null,
+      "costPiasters": 7500
+    },
+    {
+      "id": 138,
+      "name": "طبق جبنة بيضاء",
+      "stock": 0,
+      "shelf": null,
+      "costPiasters": 3582
+    },
+    {
+      "id": 72,
+      "name": "طحينة",
+      "stock": 16000,
+      "shelf": null,
+      "costPiasters": 13000
+    },
+    {
+      "id": 136,
+      "name": "طعمية — ٤ قطع",
+      "stock": 0,
+      "shelf": null,
+      "costPiasters": 1412
+    },
+    {
+      "id": 33,
+      "name": "طماطم",
+      "stock": 39000,
+      "shelf": null,
+      "costPiasters": 2200
+    },
+    {
+      "id": 74,
+      "name": "عجين معجنات (فطير/كرواسون)",
+      "stock": 29000,
+      "shelf": null,
+      "costPiasters": 7000
+    },
+    {
+      "id": 13,
+      "name": "عسل نحل",
+      "stock": 4000,
+      "shelf": null,
+      "costPiasters": 25000
+    },
+    {
+      "id": 119,
+      "name": "عصير برتقال (من مركز)",
+      "stock": 0,
+      "shelf": null,
+      "costPiasters": 1522
+    },
+    {
+      "id": 121,
+      "name": "عصير برتقال طازج",
+      "stock": 0,
+      "shelf": null,
+      "costPiasters": 1140
+    },
+    {
+      "id": 120,
+      "name": "عصير تفاح (من مركز)",
+      "stock": 0,
+      "shelf": null,
+      "costPiasters": 1626
+    },
+    {
+      "id": 122,
+      "name": "عصير ليمون طازج",
+      "stock": 0,
+      "shelf": null,
+      "costPiasters": 904
+    },
+    {
+      "id": 124,
+      "name": "عصير مانجو (مجمد)",
+      "stock": 0,
+      "shelf": null,
+      "costPiasters": 2387
+    },
+    {
+      "id": 123,
+      "name": "عصير مانجو طازج",
+      "stock": 0,
+      "shelf": null,
+      "costPiasters": 2432
+    },
+    {
+      "id": 97,
+      "name": "علبة تيك أواي",
+      "stock": 5,
+      "shelf": null,
+      "costPiasters": 400
+    },
+    {
+      "id": 95,
+      "name": "غطاء كوب",
+      "stock": 3472,
+      "shelf": null,
+      "costPiasters": 60
+    },
+    {
+      "id": 9,
+      "name": "فانيليا سائلة",
+      "stock": 1000,
+      "shelf": null,
+      "costPiasters": 90000
+    },
+    {
+      "id": 26,
+      "name": "فراولة طازجة",
+      "stock": 16000,
+      "shelf": null,
+      "costPiasters": 9000
+    },
+    {
+      "id": 139,
+      "name": "فطير مشلتت بالعسل",
+      "stock": 0,
+      "shelf": null,
+      "costPiasters": 1965
+    },
+    {
+      "id": 152,
+      "name": "فطيرة جبنة",
+      "stock": 0,
+      "shelf": null,
+      "costPiasters": 1690
+    },
+    {
+      "id": 153,
+      "name": "فطيرة سبانخ",
+      "stock": 0,
+      "shelf": null,
+      "costPiasters": 1611
+    },
+    {
+      "id": 54,
+      "name": "فلفل أبيض مطحون",
+      "stock": 1000,
+      "shelf": null,
+      "costPiasters": 50000
+    },
+    {
+      "id": 53,
+      "name": "فلفل أسود مطحون",
+      "stock": 1000,
+      "shelf": null,
+      "costPiasters": 40000
+    },
+    {
+      "id": 99,
+      "name": "فول مدمس",
+      "stock": 69000,
+      "shelf": null,
+      "costPiasters": 4500
+    },
+    {
+      "id": 135,
+      "name": "فول مدمس بالزيت والطحينة",
+      "stock": 0,
+      "shelf": null,
+      "costPiasters": 2768
+    },
+    {
+      "id": 115,
+      "name": "قرفة باللبن",
+      "stock": 0,
+      "shelf": null,
+      "costPiasters": 1162
+    },
+    {
+      "id": 6,
+      "name": "قرفة مطحونة",
+      "stock": 1000,
+      "shelf": null,
+      "costPiasters": 18000
+    },
+    {
+      "id": 109,
+      "name": "قهوة تركي",
+      "stock": 0,
+      "shelf": null,
+      "costPiasters": 562
+    },
+    {
+      "id": 3,
+      "name": "قهوة سريعة الذوبان",
+      "stock": 1000,
+      "shelf": null,
+      "costPiasters": 140000
+    },
+    {
+      "id": 112,
+      "name": "قهوة فلتر",
+      "stock": 0,
+      "shelf": null,
+      "costPiasters": 1073
+    },
+    {
+      "id": 113,
+      "name": "كابتشينو",
+      "stock": 0,
+      "shelf": null,
+      "costPiasters": 1300
+    },
+    {
+      "id": 69,
+      "name": "كاتشب",
+      "stock": 15000,
+      "shelf": null,
+      "costPiasters": 7500
+    },
+    {
+      "id": 161,
+      "name": "كاتشب زيادة",
+      "stock": 0,
+      "shelf": null,
+      "costPiasters": 128
+    },
+    {
+      "id": 7,
+      "name": "كاكاو بودرة",
+      "stock": 2000,
+      "shelf": null,
+      "costPiasters": 38000
+    },
+    {
+      "id": 10,
+      "name": "كراميل صوص",
+      "stock": 1000,
+      "shelf": null,
+      "costPiasters": 35000
+    },
+    {
+      "id": 40,
+      "name": "كرفس",
+      "stock": 6000,
+      "shelf": null,
+      "costPiasters": 4000
+    },
+    {
+      "id": 46,
+      "name": "كرنب أخضر",
+      "stock": 2000,
+      "shelf": null,
+      "costPiasters": 2000
+    },
+    {
+      "id": 47,
+      "name": "كرنب بنفسجي",
+      "stock": 1000,
+      "shelf": null,
+      "costPiasters": 3000
+    },
+    {
+      "id": 151,
+      "name": "كرواسون",
+      "stock": 0,
+      "shelf": null,
+      "costPiasters": 920
+    },
+    {
+      "id": 17,
+      "name": "كريمة خفق",
+      "stock": 4000,
+      "shelf": null,
+      "costPiasters": 15000
+    },
+    {
+      "id": 42,
+      "name": "كزبرة خضراء",
+      "stock": 3000,
+      "shelf": null,
+      "costPiasters": 3000
+    },
+    {
+      "id": 157,
+      "name": "كفتة مشوية",
+      "stock": 0,
+      "shelf": null,
+      "costPiasters": 8512
+    },
+    {
+      "id": 94,
+      "name": "كوب شفاف ١٦ أونصة",
+      "stock": 1762,
+      "shelf": null,
+      "costPiasters": 300
+    },
+    {
+      "id": 93,
+      "name": "كوب ورقي ١٢ أونصة",
+      "stock": 1316,
+      "shelf": null,
+      "costPiasters": 200
+    },
+    {
+      "id": 92,
+      "name": "كوب ورقي ٨ أونصة",
+      "stock": 1246,
+      "shelf": null,
+      "costPiasters": 150
+    },
+    {
+      "id": 159,
+      "name": "كول سلو",
+      "stock": 0,
+      "shelf": null,
+      "costPiasters": 1225
+    },
+    {
+      "id": 131,
+      "name": "كولا (بستمكس)",
+      "stock": 0,
+      "shelf": null,
+      "costPiasters": 902
+    },
+    {
+      "id": 132,
+      "name": "كولا كانز",
+      "stock": 0,
+      "shelf": null,
+      "costPiasters": 1800
+    },
+    {
+      "id": 29,
+      "name": "كولا كانز ٣٣٠",
+      "stock": 175,
+      "shelf": null,
+      "costPiasters": 1800
+    },
+    {
+      "id": 4,
+      "name": "كيس شاي أسود",
+      "stock": 1722,
+      "shelf": null,
+      "costPiasters": 75
+    },
+    {
+      "id": 114,
+      "name": "لاتيه",
+      "stock": 0,
+      "shelf": null,
+      "costPiasters": 1552
+    },
+    {
+      "id": 24,
+      "name": "لب مانجو طازج",
+      "stock": 31000,
+      "shelf": null,
+      "costPiasters": 12000
+    },
+    {
+      "id": 15,
+      "name": "لبن بودرة",
+      "stock": 2000,
+      "shelf": null,
+      "costPiasters": 32000
+    },
+    {
+      "id": 14,
+      "name": "لبن كامل الدسم",
+      "stock": 163000,
+      "shelf": null,
+      "costPiasters": 4200
+    },
+    {
+      "id": 16,
+      "name": "لبن مكثف محلى",
+      "stock": 1000,
+      "shelf": null,
+      "costPiasters": 12000
+    },
+    {
+      "id": 80,
+      "name": "لحم بقري تشاك",
+      "stock": 38000,
+      "shelf": null,
+      "costPiasters": 45000
+    },
+    {
+      "id": 79,
+      "name": "لحم مفروم ٢٠٪ دهن",
+      "stock": 55000,
+      "shelf": null,
+      "costPiasters": 38000
+    },
+    {
+      "id": 130,
+      "name": "ليمون بالنعناع",
+      "stock": 0,
+      "shelf": null,
+      "costPiasters": 852
+    },
+    {
+      "id": 23,
+      "name": "ليمون طازج",
+      "stock": 87000,
+      "shelf": null,
+      "costPiasters": 3500
+    },
+    {
+      "id": 28,
+      "name": "ماء مكربن",
+      "stock": 68000,
+      "shelf": null,
+      "costPiasters": 300
+    },
+    {
+      "id": 57,
+      "name": "مارجرام مجفف",
+      "stock": 1000,
+      "shelf": null,
+      "costPiasters": 32000
+    },
+    {
+      "id": 25,
+      "name": "مانجو مجمد مكعبات",
+      "stock": 22000,
+      "shelf": null,
+      "costPiasters": 13000
+    },
+    {
+      "id": 70,
+      "name": "مايونيز",
+      "stock": 11000,
+      "shelf": null,
+      "costPiasters": 9000
+    },
+    {
+      "id": 162,
+      "name": "مايونيز زيادة",
+      "stock": 0,
+      "shelf": null,
+      "costPiasters": 117
+    },
+    {
+      "id": 71,
+      "name": "مايونيز قليل الدسم",
+      "stock": 6000,
+      "shelf": null,
+      "costPiasters": 11000
+    },
+    {
+      "id": 73,
+      "name": "مرق دجاج بودرة",
+      "stock": 1000,
+      "shelf": null,
+      "costPiasters": 26000
+    },
+    {
+      "id": 20,
+      "name": "مركز عصير برتقال",
+      "stock": 11000,
+      "shelf": null,
+      "costPiasters": 18000
+    },
+    {
+      "id": 21,
+      "name": "مركز عصير تفاح",
+      "stock": 8000,
+      "shelf": null,
+      "costPiasters": 20000
+    },
+    {
+      "id": 68,
+      "name": "معجون طماطم",
+      "stock": 2000,
+      "shelf": null,
+      "costPiasters": 9000
+    },
+    {
+      "id": 52,
+      "name": "ملح",
+      "stock": 3000,
+      "shelf": null,
+      "costPiasters": 800
+    },
+    {
+      "id": 98,
+      "name": "منديل",
+      "stock": 5,
+      "shelf": null,
+      "costPiasters": 20
+    },
+    {
+      "id": 117,
+      "name": "موكا",
+      "stock": 0,
+      "shelf": null,
+      "costPiasters": 1740
+    },
+    {
+      "id": 32,
+      "name": "مياه (فلتر)",
+      "stock": 448000,
+      "shelf": null,
+      "costPiasters": 150
+    },
+    {
+      "id": 134,
+      "name": "مياه معدنية",
+      "stock": 0,
+      "shelf": null,
+      "costPiasters": 500
+    },
+    {
+      "id": 31,
+      "name": "مياه معدنية ٦٠٠ مل",
+      "stock": 280,
+      "shelf": null,
+      "costPiasters": 500
+    },
+    {
+      "id": 128,
+      "name": "ميلك شيك فانيليا",
+      "stock": 0,
+      "shelf": null,
+      "costPiasters": 2514
+    },
+    {
+      "id": 110,
+      "name": "نسكافيه",
+      "stock": 0,
+      "shelf": null,
+      "costPiasters": 884
+    },
+    {
+      "id": 5,
+      "name": "نعناع طازج",
+      "stock": 2000,
+      "shelf": null,
+      "costPiasters": 6000
+    },
+    {
+      "id": 116,
+      "name": "هوت شوكليت",
+      "stock": 0,
+      "shelf": null,
+      "costPiasters": 1804
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "party": {
+    "id": 1,
+    "activityId": 1,
+    "name": "أحمد عبد الرحمن",
+    "phone": "01001234567",
+    "kind": "CUSTOMER",
+    "active": true,
+    "discountPct": 0,
+    "code": "C-1042",
+    "address": null
+  },
+  "entries": [],
+  "boughtPiasters": 0,
+  "paidPiasters": 0,
+  "sales": [],
+  "invoices": [],
+  "nextDueAt": null,
+  "nextPiasters": 0,
+  "nextSaleNumber": null,
+  "lateCount": 0,
+  "latePiasters": 0,
+  "ledger": [],
+  "openingBalancePiasters": 0,
+  "closingBalancePiasters": 0,
+  "periodDebitPiasters": 0,
+  "periodCreditPiasters": 0,
+  "from": null,
+  "to": null,
+  "remainingPiasters": 0
+}
