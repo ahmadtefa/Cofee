@@ -117,6 +117,12 @@ function normalize(value) {
     const out = {};
     for (const [k, v] of Object.entries(value)) {
       if (/^(machineId|daysLeft|token|expiresAt|request|requestCode)$/i.test(k)) { out[k] = '<volatile>'; continue; }
+      // عناوين الشبكة بتختلف من جهاز لجهاز وعددها بيختلف — الشكل بس اللي يهمنا.
+      if (/^address(es)?$/i.test(k)) {
+        const isIp = (x) => typeof x === 'string' && /^\d{1,3}(\.\d{1,3}){3}$/.test(x);
+        if (Array.isArray(v) && v.every(isIp)) { out[k] = v.length ? ['<ip>'] : []; continue; }
+        if (isIp(v)) { out[k] = '<ip>'; continue; }
+      }
       out[k] = /(At|Date|date|time)$/i.test(k) && typeof v === 'string' ? '<date>' : normalize(v);
     }
     return out;
@@ -209,7 +215,17 @@ async function main() {
     const text = `${JSON.stringify(sample, null, 2)}\n`;
     if (check) {
       if (!existsSync(file)) drift.push(`${name}: الملف مش موجود (${path})`);
-      else if (readFileSync(file, 'utf8') !== text) drift.push(`${name}: شكل الرد اتغير (${path})`);
+      else {
+        const old = readFileSync(file, 'utf8');
+        if (old !== text) {
+          const a = old.split('\n'), b = text.split('\n');
+          const lines = [];
+          for (let i = 0; i < Math.max(a.length, b.length) && lines.length < 6; i++) {
+            if (a[i] !== b[i]) lines.push(`    سطر ${i + 1}: عندنا «${(a[i] ?? '').trim().slice(0, 120)}» / السيرفر «${(b[i] ?? '').trim().slice(0, 120)}»`);
+          }
+          drift.push(`${name}: شكل الرد اتغير (${path})\n${lines.join('\n')}`);
+        }
+      }
     } else {
       writeFileSync(file, text);
       console.log(`captured ${name} <- ${path}`);
