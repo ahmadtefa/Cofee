@@ -195,5 +195,95 @@ void main() {
     await openPage('إعدادات المطعم', Icons.tune, find.textContaining('أوقات التجهيز'));
     await tester.pumpAndSettle(const Duration(seconds: 2));
     await _shot(tester, 'restaurant-07-settings');
+
+    // ٨) إعدادات المطعم لآخرها: قسم «عدد الترابيزات لكل قسم» (العيب اللي أحمد لقاه)
+    final settingsList = find.byType(Scrollable);
+    if (settingsList.evaluate().isNotEmpty) {
+      await tester.drag(settingsList.first, const Offset(0, -1200));
+      await tester.pumpAndSettle(const Duration(seconds: 2));
+    }
+    await _shot(tester, 'restaurant-08-settings-tables-per-area');
+
+    // ---- باقي شاشات البرنامج: كل شاشة بتتفتح من القايمة وتتصور ----
+    // بنفتح الشاشة وبنستنى، وبعدين بنصور. لو شاشة ما فتحتش، الصورة هتورّي الشاشة اللي قبلها
+    // وده بيبان وقت المراجعة — مش بنعدّيها.
+    Future<void> shootPage(String label, String shot, {Finder? waitFor}) async {
+      for (var attempt = 0; attempt < 3; attempt++) {
+        if (railScroll.evaluate().isNotEmpty) { await tester.drag(railScroll.first, const Offset(0, 600)); await tester.pumpAndSettle(); }
+        final entry = navEntry(label);
+        if (entry.evaluate().isEmpty && railScroll.evaluate().isNotEmpty) {
+          try { await tester.scrollUntilVisible(entry, 100, scrollable: railScroll.first); } catch (_) {}
+        }
+        if (entry.evaluate().isNotEmpty) {
+          await tester.ensureVisible(entry.first);
+          await tester.pumpAndSettle();
+          await tester.tap(entry.first, warnIfMissed: false);
+        } else if (find.text(label).evaluate().isNotEmpty) {
+          await tester.tap(find.text(label).first, warnIfMissed: false);
+        }
+        await tester.pumpAndSettle(const Duration(seconds: 2));
+        if (waitFor == null) break;
+        if (await _waitFor(tester, waitFor, seconds: 8)) break;
+      }
+      await tester.pumpAndSettle(const Duration(seconds: 1));
+      await _shot(tester, shot);
+    }
+
+    // ٩) الرئيسية
+    await shootPage('الرئيسية', 'restaurant-09-home');
+    // ١٠) شاشة البيع: بيع كاش بسعر واحد، من غير «جملة» ولا «تقسيط»
+    await shootPage('البيع', 'restaurant-10-sales', waitFor: find.byKey(const Key('scan')));
+    await tester.enterText(find.byKey(const Key('scan')), 'بيتزا');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle(const Duration(seconds: 2));
+    await _shot(tester, 'restaurant-11-sales-with-lines');
+    // ١٢) الأصناف (وفيها المنيو الجاهز)
+    await shootPage('الأصناف', 'restaurant-12-items', waitFor: find.byKey(const Key('addItem')));
+    // ١٣) بطاقة صنف + شاشة الوصفة
+    // زرار «كارت الصنف» في كل صف. التاني غالبًا صنف بيتباع (المواد الخام بتيجي الأول بالاسم)،
+    // والوصفة بتظهر للأصناف اللي بتتباع بس.
+    final cardButtons = find.byTooltip('كارت الصنف');
+    final firstItem = cardButtons.evaluate().length > 1 ? cardButtons.at(1) : cardButtons;
+    if (firstItem.evaluate().isNotEmpty) {
+      await tester.tap(firstItem.first, warnIfMissed: false);
+      await tester.pumpAndSettle(const Duration(seconds: 3));
+      await _shot(tester, 'restaurant-13-item-card');
+      if (find.byKey(const Key('cardRecipe')).evaluate().isNotEmpty) {
+        await tester.tap(find.byKey(const Key('cardRecipe')), warnIfMissed: false);
+        await tester.pumpAndSettle(const Duration(seconds: 3));
+        await _shot(tester, 'restaurant-14-recipe');
+        await tester.pageBack();
+        await tester.pumpAndSettle(const Duration(seconds: 2));
+      }
+      if (find.text('تم').evaluate().isNotEmpty) { await tester.tap(find.text('تم').last, warnIfMissed: false); await tester.pumpAndSettle(const Duration(seconds: 2)); }
+    }
+    // ١٥) المخزون
+    await shootPage('المخزون', 'restaurant-15-stock');
+    // ١٦) الوردية
+    await shootPage('الوردية', 'restaurant-16-shift');
+    // ١٧) الشراء
+    await shootPage('الشراء', 'restaurant-17-purchases');
+    // ١٨) فواتير البيع
+    await shootPage('فواتير البيع', 'restaurant-18-invoices');
+    // ١٩) التنبيهات
+    await shootPage('التنبيهات', 'restaurant-19-alerts');
+    // ٢٠) التقارير
+    await shootPage('التقارير', 'restaurant-20-reports');
+    // ٢١) المصروفات
+    await shootPage('المصروفات', 'restaurant-21-expenses');
+    // ٢٢) الخزنة والبنك
+    await shootPage('الخزنة والبنك', 'restaurant-22-accounts');
+    // ٢٣) العملاء
+    await shootPage('العملاء', 'restaurant-23-customers');
+    // ٢٤) الموردون
+    await shootPage('الموردون', 'restaurant-24-suppliers');
+    // ٢٥) سجل العمليات
+    await shootPage('سجل العمليات', 'restaurant-25-audit');
+    // ٢٦) المستخدمون
+    await shootPage('المستخدمون', 'restaurant-26-users');
+    // ٢٧) الطباعة
+    await shootPage('الطباعة', 'restaurant-27-printing');
+    // ٢٨) الإعدادات
+    await shootPage('الإعدادات', 'restaurant-28-settings');
   });
 }
