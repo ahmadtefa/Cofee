@@ -267,34 +267,6 @@ void main() {
     await _shot(tester, 'restaurant-11-sales-with-lines');
     // ١٢) الأصناف (وفيها المنيو الجاهز)
     await shootPage('الأصناف', 'restaurant-12-items', waitFor: find.byKey(const Key('addItem')));
-    // ١٣) بطاقة صنف + شاشة الوصفة
-    // زرار «كارت الصنف» في كل صف. التاني غالبًا صنف بيتباع (المواد الخام بتيجي الأول بالاسم)،
-    // والوصفة بتظهر للأصناف اللي بتتباع بس.
-    final cardButtons = find.byTooltip('كارت الصنف');
-    final firstItem = cardButtons.evaluate().length > 1 ? cardButtons.at(1) : cardButtons;
-    if (firstItem.evaluate().isNotEmpty) {
-      try {
-        await tester.tap(firstItem.first, warnIfMissed: false);
-        await tester.pumpAndSettle(const Duration(seconds: 3));
-        await _shot(tester, 'restaurant-13-item-card');
-        if (find.byKey(const Key('cardRecipe')).evaluate().isNotEmpty) {
-          await tester.tap(find.byKey(const Key('cardRecipe')), warnIfMissed: false);
-          await tester.pumpAndSettle(const Duration(seconds: 3));
-          await _shot(tester, 'restaurant-14-recipe');
-        }
-      } catch (e) {
-        stdout.writeln('[shot-error] item card / recipe: $e');
-      }
-      // نقفل أي حوار مفتوح قبل ما نروح لشاشة تانية، وإلا الشريط وراه ومش هيتداس عليه
-      for (var i = 0; i < 3; i++) {
-        final done = find.text('تم');
-        final cancel = find.text('إلغاء');
-        if (done.evaluate().isNotEmpty) { try { await tester.tap(done.last, warnIfMissed: false); } catch (_) {} }
-        else if (cancel.evaluate().isNotEmpty) { try { await tester.tap(cancel.last, warnIfMissed: false); } catch (_) {} }
-        else { try { await tester.pageBack(); } catch (_) { break; } }
-        await tester.pumpAndSettle(const Duration(seconds: 2));
-      }
-    }
     // ١٥) المخزون
     await shootPage('المخزون', 'restaurant-15-stock', waitFor: find.textContaining('المخزون'));
     // ١٦) الوردية
@@ -323,6 +295,35 @@ void main() {
     await shootPage('الطباعة', 'restaurant-27-printing', waitFor: find.textContaining('طباعة'));
     // ٢٨) الإعدادات
     await shootPage('الإعدادات', 'restaurant-28-settings', waitFor: find.textContaining('الإعدادات'));
+
+    // ١٣) بطاقة صنف + شاشة الوصفة
+    // زرار «كارت الصنف» في كل صف. التاني غالبًا صنف بيتباع (المواد الخام بتيجي الأول بالاسم)،
+    // والوصفة بتظهر للأصناف اللي بتتباع بس.
+    final cardButtons = find.byTooltip('كارت الصنف');
+    final firstItem = cardButtons.evaluate().length > 1 ? cardButtons.at(1) : cardButtons;
+    if (firstItem.evaluate().isNotEmpty) {
+      try {
+        await tester.tap(firstItem.first, warnIfMissed: false);
+        await tester.pumpAndSettle(const Duration(seconds: 3));
+        await _shot(tester, 'restaurant-13-item-card');
+        if (find.byKey(const Key('cardRecipe')).evaluate().isNotEmpty) {
+          await tester.tap(find.byKey(const Key('cardRecipe')), warnIfMissed: false);
+          await tester.pumpAndSettle(const Duration(seconds: 3));
+          await _shot(tester, 'restaurant-14-recipe');
+        }
+      } catch (e) {
+        stdout.writeln('[shot-error] item card / recipe: $e');
+      }
+      // نقفل أي حوار مفتوح قبل ما نروح لشاشة تانية، وإلا الشريط وراه ومش هيتداس عليه
+      for (var i = 0; i < 3; i++) {
+        final done = find.text('تم');
+        final cancel = find.text('إلغاء');
+        if (done.evaluate().isNotEmpty) { try { await tester.tap(done.last, warnIfMissed: false); } catch (_) {} }
+        else if (cancel.evaluate().isNotEmpty) { try { await tester.tap(cancel.last, warnIfMissed: false); } catch (_) {} }
+        else { try { await tester.pageBack(); } catch (_) { break; } }
+        await tester.pumpAndSettle(const Duration(seconds: 2));
+      }
+    }
 
     // كل الشاشات اتصورت؛ لو فيه شاشة ما فتحتش بنفشل هنا بقايمتها عشان تتصلّح
     if (failed.isNotEmpty) {
