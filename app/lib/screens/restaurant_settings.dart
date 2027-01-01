@@ -128,7 +128,9 @@ class _RestaurantSettingsScreenState extends State<RestaurantSettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return ListView(padding: const EdgeInsets.all(16), children: [
+    // مفتاح للقايمة: التصوير بيروح للقسم اللي تحت بـdrag عليها، مش بـScrollable.last
+    // اللي كان بيطلّع شريط القايمة الجانبي ويسيب الصفحة زي ما هي.
+    return ListView(key: const Key('restaurantSettingsList'), padding: const EdgeInsets.all(16), children: [
       if (loading) const LinearProgressIndicator(minHeight: 3),
       if (error != null) Container(
         margin: const EdgeInsets.only(bottom: 12), padding: const EdgeInsets.all(10),
