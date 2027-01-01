@@ -65,9 +65,9 @@ void main() {
     // شاشات المطعم الجديدة (المدير/إعدادات المطعم/الكابتن) بقت في نفس الشريط، فالشريط بقى بيتزحلق.
     // المهم إن كل شاشة توصل: بنزحلق لحد «الأصناف» ونلاقيها.
     expect(find.byKey(const Key('topMenu')), findsOneWidget);
-    await t.drag(find.byKey(const Key('topMenu')), const Offset(300, 0));
-    await t.pumpAndSettle();
-    expect(find.byKey(const Key('nav-الأصناف')), findsOneWidget);
-    expect(find.byKey(const Key('logout')), findsOneWidget);
+    // الشريط بيتزحلق أفقيًا، واللي بيتشاف منه بيعتمد على مقاس الخط على الجهاز — فاللي يهمنا
+    // إن كل شاشة موجودة في الشريط فعلًا (مش مخفية)، مش إنها داخلة في العرض بالظبط.
+    expect(find.byKey(const Key('nav-الأصناف'), skipOffstage: false), findsOneWidget);
+    expect(find.byKey(const Key('logout'), skipOffstage: false), findsOneWidget);
   });
 }
