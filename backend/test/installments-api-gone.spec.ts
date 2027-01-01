@@ -54,4 +54,17 @@ describe('installments API is gone', () => {
     const plans = await db.installmentPlan.count();
     expect(plans).toBe(0);
   });
+
+  it('حتى لو الطلب جاي فيه تقسيط، البرنامج ما بيعملش خطة أقساط', async () => {
+    // كود حساب سعر التقسيط لسه في sales.service (شيله بيكسر بيانات قديمة)، بس مفيش شاشة
+    // ولا مسار بيوصله. الطلب ده بيثبت إن البيع بيفضل بيع عادي ومفيش خطة بتتكتب.
+    const sale = await request(h).post('/sales').set(A(owner)).send({
+      lines: [{ itemId, qty: 1, priceList: 'INSTALMENT' }], installmentMonths: 6, cashPiasters: 1500,
+    }).expect(201);
+    expect(sale.body.totalPiasters).toBeGreaterThan(0);
+    expect(await db.installmentPlan.count()).toBe(0);
+    expect(await db.installment.count()).toBe(0);
+    // والقراءة من مسار الأقساط لسه ٤٠٤
+    await request(h).get(`/installments?partyId=${sale.body.partyId ?? 1}`).set(A(owner)).expect(404);
+  });
 });

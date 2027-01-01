@@ -4,15 +4,18 @@ import request from 'supertest';
 import * as bcrypt from 'bcryptjs';
 import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/prisma.service';
+import { RESTAURANT_ITEMS, RESTAURANT_RAW } from '../src/catalog/catalog-data';
 
 /**
- * A shop straight out of the installer opens at zero. The owner's report was a home
- * screen with 162 items to order and six-figure balances on a till he had just
- * installed, and the first question is whether the program itself puts anything in a
- * new database. This test answers it with the numbers the home screen reads: every one
- * of them must be zero before the shop adds anything.
+ * A shop straight out of the installer opens with its own ready menu and nothing else:
+ * no customers, no suppliers, no invoices, no shifts, no balances, no shortage warnings.
+ *
+ * The owner's report was a home screen with 162 items to order and six-figure balances
+ * on a till he had just installed. The ready menu is the one thing a new restaurant
+ * should find already there (أحمد، ١ يناير: «فين الأصناف الجاهزة اللى قولتلك حطها») —
+ * it is not demo data: no sale, no customer, no money and no stock movement comes with it.
  */
-describe('a brand-new shop opens at zero', () => {
+describe('a brand-new shop opens with the ready menu and nothing else', () => {
   let app: INestApplication, db: PrismaService, tok = '', act = 0;
   const h = () => app.getHttpServer();
   const auth = () => ({ Authorization: `Bearer ${tok}`, 'x-activity': String(act) });
@@ -30,17 +33,23 @@ describe('a brand-new shop opens at zero', () => {
   });
   afterAll(async () => { await app.close(); });
 
-  it('the database holds no items, customers, suppliers or invoices at all', async () => {
-    expect(await db.item.count()).toBe(0);
+  const menuTotal = RESTAURANT_ITEMS.length + RESTAURANT_RAW.length;
+
+  it('the database holds no customers, suppliers or invoices at all', async () => {
     expect(await db.party.count()).toBe(0);
     expect(await db.sale.count()).toBe(0);
     expect(await db.purchase.count()).toBe(0);
     expect(await db.stockAlert.count()).toBe(0);
   });
 
-  it('every card on the home screen reads zero', async () => {
+  it('the menu is there, and every money card on the home screen reads zero', async () => {
+    // الأصناف هي الحاجة الوحيدة اللي بتيجي مع البرنامج: منيو المطعم الجاهز
     const items = await request(h()).get('/items').set(auth());
-    expect(items.status).toBe(200); expect(items.body).toEqual([]);
+    expect(items.status).toBe(200);
+    expect(items.body.length).toBe(menuTotal);
+    expect(items.body.every((i: any) => ['SOLD', 'RAW', 'PLAY_TICKET'].includes(i.kind))).toBe(true);
+    expect(items.body.some((i: any) => i.kind === 'SOLD')).toBe(true);
+    expect(items.body.some((i: any) => i.kind === 'RAW')).toBe(true);
 
     const parties = await request(h()).get('/parties').set(auth());
     expect(parties.status).toBe(200); expect(parties.body).toEqual([]);
@@ -75,6 +84,6 @@ describe('a brand-new shop opens at zero', () => {
     await request(h()).post('/items').set(auth()).send({ name: 'صنف لسه ما دخلش المخزن', pricePiasters: 1000 }).expect(201);
     const alerts = await request(h()).get('/alerts').set(auth());
     expect(alerts.body.count).toBe(0);
-    expect((await request(h()).get('/items').set(auth())).body.length).toBe(1);
+    expect((await request(h()).get('/items').set(auth())).body.length).toBe(menuTotal + 1);
   });
 });

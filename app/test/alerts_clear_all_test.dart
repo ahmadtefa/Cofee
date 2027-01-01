@@ -20,7 +20,6 @@ void main() {
     openRows = [
       {'id': 5, 'kind': 'OUT', 'item': {'id': 3, 'name': 'شاي العروسة', 'unitType': 'PIECE'}, 'stock': 0, 'minStock': 2, 'suggestedQty': 4, 'createdAt': '2026-12-20T10:00:00.000Z'},
       {'id': 6, 'kind': 'LOW', 'item': {'id': 4, 'name': 'سكر ناعم', 'unitType': 'PIECE'}, 'stock': 1, 'minStock': 5, 'suggestedQty': 9, 'createdAt': '2026-12-21T10:00:00.000Z'},
-      {'id': 9, 'kind': 'INSTALLMENT', 'item': null, 'partyName': 'مروة', 'amountPiasters': 50000, 'dueAt': '2026-11-01T00:00:00.000Z', 'seq': 2},
     ];
   });
 
@@ -31,7 +30,7 @@ void main() {
     final api = Api('http://x', client: MockClient((r) async {
       final p = r.url.path;
       if (p == '/alerts' && r.method == 'GET') {
-        return _js({'count': openRows.length, 'counts': {'out': 1, 'low': 1, 'installment': 1}, 'rows': openRows});
+        return _js({'count': openRows.length, 'counts': {'out': 1, 'low': 1}, 'rows': openRows});
       }
       if (p == '/alerts/clear' && r.method == 'POST') {
         clearCalls++;
@@ -55,7 +54,6 @@ void main() {
     await pump(t);
     // قبل المسح: التنبيهات موجودة والعدد بيقولها
     expect(find.byKey(const Key('out-3')), findsOneWidget);
-    expect(find.byKey(const Key('installment-9')), findsOneWidget);
     expect(t.widget<Text>(find.byKey(const Key('alertsCounts'))).data, contains('نواقص 1'));
 
     await t.tap(find.byKey(const Key('alertsClearAll')));
@@ -63,7 +61,6 @@ void main() {
 
     expect(clearCalls, 1); // ضغطة واحدة = نداء واحد، مفيش تأكيد في النص
     expect(find.byKey(const Key('out-3')), findsNothing);
-    expect(find.byKey(const Key('installment-9')), findsNothing);
     expect(find.byKey(const Key('emptyAlerts')), findsOneWidget);
     expect(t.widget<Text>(find.byKey(const Key('alertsCounts'))).data, contains('نواقص 0'));
   });

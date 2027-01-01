@@ -53,12 +53,6 @@ class PartiesScreen extends StatefulWidget {
 class _PartiesScreenState extends State<PartiesScreen> {
   List<dynamic> parties = [];
   List<dynamic> purchases = [];
-  /// خطة تقسيط العميل المفتوح بسطورها (بترجع من /installments?partyId=)، عشان الكشف يوضّح كل قسط.
-  List<dynamic> stPlans = [];
-  /// التاب المختار في قسم التقسيط (خطة التقسيط اللي بتتعرض)
-  int? stPlanTab;
-  /// فاتورة كل خطة كاملة (سطورها وخصم فاتورتها)، بمفتاح رقم الفاتورة — بتتجاب من نفس مسار الفاتورة
-  final Map<int, Map> stPlanSales = {};
   Map<String, dynamic>? st;
   final search = TextEditingController();
   Map<int, int> balances = {}; // id -> remaining, from the balances screen's own numbers
@@ -67,18 +61,14 @@ class _PartiesScreenState extends State<PartiesScreen> {
   String sort = 'value';
   String view = 'buy'; // buy | debt
   bool canSeeDebt = false; // the balances need the reports permission
-  /// تاب العملاء: الكل / عليهم باقي / مسددين / عملاء تقسيط
+  /// تاب العملاء: الكل / عليهم باقي / مسددين
   String tab = 'all';
-  /// عملاء عندهم جدول أقساط: id -> {nextDueAt, nextPiasters, lateCount, remainingPiasters}
-  Map<int, dynamic> plans = {};
   List<dynamic> loyaltyPhones = []; // numbers that accumulate without a customer record
   Map<String, dynamic>? loyalty; // the opened customer's loyalty summary
   bool get isSupplier => widget.kind == 'SUPPLIER';
   String get kindWord => isSupplier ? 'مورد' : 'عميل';
   String shopName = '';
   String? logo;
-  /// مقبض قسم التقسيط: الدوس على فاتورة في جدول الفواتير بينزل على أقساطها
-  final GlobalKey _instKey = GlobalKey();
   /// المدة اللي الكشف بيتقرا فيها: من غير تاريخ = من أول حركة، ومن غير «إلى» = لحد النهارده.
   DateTime? from, to;
 
@@ -143,13 +133,6 @@ class _PartiesScreenState extends State<PartiesScreen> {
     } on ApiError { /* no reports permission: no balances column */ }
     if (!isSupplier) {
       try {
-        final p = await widget.api.get('/installments/customers');
-        final rows = p is Map ? ((p['rows'] as List?) ?? const []) : const [];
-        if (mounted) setState(() => plans = { for (final x in rows) (x['partyId'] as int): x });
-      } on ApiError { if (mounted) setState(() => plans = {}); }
-    }
-    if (!isSupplier) {
-      try {
         final l = await widget.api.get('/loyalty/phones');
         if (mounted && l is List) setState(() => loyaltyPhones = l.where((x) => x['partyId'] == null).toList());
       } on ApiError { /* no loyalty permission: the list still works */ }
@@ -190,7 +173,6 @@ class _PartiesScreenState extends State<PartiesScreen> {
         final debt = balances[p['id']] ?? 0;
         if (tab == 'due') return debt > 0;
         if (tab == 'paid') return debt <= 0;
-        if (tab == 'installment') return plans.containsKey(p['id']);
         return true;
       }).toList();
     }
@@ -209,44 +191,11 @@ class _PartiesScreenState extends State<PartiesScreen> {
     return list;
   }
 
-  /// خطة التقسيط الكاملة للعميل: بتيجي من نفس مسار شاشة التقسيط، فمفيش حساب جديد ولا مصدر تاني للأرقام.
-  Future<void> _loadPlan(int id) async {
-    try {
-      final r = await widget.api.get('/installments?partyId=$id');
-      if (!mounted) return;
-      final list = r is List ? r : const [];
-      final mine = list.where((p) => p is Map && (p['partyId'] == id || p['party']?['id'] == id)).toList();
-      setState(() => stPlans = mine.isEmpty && list.isNotEmpty ? list : mine);
-      for (final p in stPlans.whereType<Map>()) {
-        final n = (p['saleNumber'] as num?)?.toInt();
-        if (n != null) _loadPlanLines(n);
-      }
-    } on ApiError {
-      if (mounted) setState(() => stPlans = []);
-    }
-  }
-
-  /// فاتورة الخطة كاملة (سطورها وخصم فاتورتها) — من نفس مسار الفاتورة برقمها، مفيش حساب جديد.
-  Future<void> _loadPlanLines(int saleNumber) async {
-    if (stPlanSales.containsKey(saleNumber)) return;
-    try {
-      final r = await widget.api.get('/sales/$saleNumber');
-      if (!mounted) return;
-      setState(() => stPlanSales[saleNumber] = r is Map ? Map<String, dynamic>.from(r) : const <String, dynamic>{});
-    } on ApiError {
-      // صلاحية الأصناف مش متاحة (كاشير) — بنكمل بالخطط بس من غير ما نوقف الكشف
-      if (mounted) setState(() => stPlanSales[saleNumber] = const <String, dynamic>{});
-    }
-  }
-
   Future<void> _open(int id) async {
     final r = await guard(context, () => widget.api.get('/parties/$id$_periodQuery'));
     if (mounted && r != null) setState(() => st = r as Map<String, dynamic>);
     loyalty = null;
-    stPlans = [];
-    stPlanTab = null;
-    stPlanSales.clear();
-    if (!isSupplier) { _loadLoyalty(id); _loadPlan(id); }
+    if (!isSupplier) _loadLoyalty(id);
 
     purchases = [];
     if (isSupplier) {
@@ -435,13 +384,9 @@ class _PartiesScreenState extends State<PartiesScreen> {
     final boughtCol = AlCol(isSupplier ? 'المشتريات من المورّد' : 'المشتريات', flex: 3, align: TextAlign.center);
     final debtCol = AlCol(isSupplier ? 'اللي علينا له' : 'المتبقي عليه', flex: 3, align: TextAlign.center);
     const statusCol = AlCol('الحالة', width: 88, align: TextAlign.center);
-    // تاب التقسيط بيبدّل عمود المشتريات بعمود القسط الجاي: التاريخ والمبلغ اللي جاي
-    const nextCol = AlCol('القسط الجاي', flex: 3, align: TextAlign.center);
     final cols = narrow
         ? [nameCol, debtFirst ? debtCol : boughtCol]
-        : (tab == 'installment'
-            ? [nameCol, nextCol, debtCol, statusCol]
-            : [nameCol, if (debtFirst) debtCol else boughtCol, if (debtFirst) boughtCol else debtCol, statusCol]);
+        : [nameCol, if (debtFirst) debtCol else boughtCol, if (debtFirst) boughtCol else debtCol, statusCol];
     final totalBought = rows.fold<int>(0, (a, p) => a + (((p['purchasesPiasters'] as num?) ?? 0).toInt()));
     final totalDebt = rows.fold<int>(0, (a, p) => a + ((balances[p['id']] ?? 0) > 0 ? (balances[p['id']] ?? 0) : 0));
     // الأرقام اللي فوق الجدول بتحسب على كل الحسابات، مش على نتيجة البحث: دي صورة المحل مش صورة البحث
@@ -452,12 +397,10 @@ class _PartiesScreenState extends State<PartiesScreen> {
         style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: headFg(context), fontFeatures: const [FontFeature.tabularFigures()]));
     final footer = narrow
         ? <Widget>[Text('الإجمالي (${rows.length})', style: _totalStyle), total(fmtMoney(debtFirst ? totalDebt : totalBought))]
-        : (tab == 'installment'
-            ? <Widget>[Text('الإجمالي (${rows.length})', style: _totalStyle), total(fmtMoney(rows.fold<int>(0, (a, p) => a + ((((plans[p['id']]?['nextPiasters'] as num?) ?? 0)).toInt())))), total(fmtMoney(totalDebt)), const SizedBox()]
-            : <Widget>[Text('الإجمالي (${rows.length})', style: _totalStyle),
-                total(fmtMoney(debtFirst ? totalDebt : totalBought)),
-                total(fmtMoney(debtFirst ? totalBought : totalDebt)),
-                const SizedBox()]);
+        : <Widget>[Text('الإجمالي (${rows.length})', style: _totalStyle),
+            total(fmtMoney(debtFirst ? totalDebt : totalBought)),
+            total(fmtMoney(debtFirst ? totalBought : totalDebt)),
+            const SizedBox()];
     return Column(children: [
       // سطر واحد: العنوان والعدد والبحث وزرار الإضافة
       Row(children: [
@@ -486,7 +429,6 @@ class _PartiesScreenState extends State<PartiesScreen> {
           _chip('tabAll', 'الكل', tab == 'all', () => setState(() => tab = 'all')),
           _chip('tabDue', 'عليهم باقي', tab == 'due', () => setState(() => tab = 'due')),
           _chip('tabPaid', 'مسددين', tab == 'paid', () => setState(() => tab = 'paid')),
-          _chip('tabInstallment', 'تقسيط', tab == 'installment', () => setState(() => tab = 'installment')),
           const SizedBox(width: 6),
         ],
         _chip('viewBuy', isSupplier ? 'المشتريات' : 'المشتريات', view == 'buy', () => setState(() => view = 'buy')),
@@ -512,7 +454,7 @@ class _PartiesScreenState extends State<PartiesScreen> {
         rowKeys: [for (final p in rows) Key('party-${p['id']}')],
         selectedIndex: st == null ? -1 : rows.indexWhere((p) => p['id'] == st!['party']['id']),
         onTap: (i) => _open(rows[i]['id'] as int),
-        emptyText: tab == 'installment' ? 'مفيش عملاء تقسيط.' : (tab == 'due' ? 'مفيش عملاء عليهم باقي.' : (tab == 'paid' ? 'مفيش عملاء مسددين.' : 'مفيش $kindWord بالاسم ده.')),
+        emptyText: tab == 'due' ? 'مفيش عملاء عليهم باقي.' : (tab == 'paid' ? 'مفيش عملاء مسددين.' : 'مفيش $kindWord بالاسم ده.'),
         footer: footer,
       ))),
     ]);
@@ -558,8 +500,6 @@ class _PartiesScreenState extends State<PartiesScreen> {
 
   List<Widget> _cells(dynamic p, {required bool narrow, required bool debtFirst}) {
     final debt = balances[p['id']] ?? 0;
-    final plan = plans[p['id']];
-    final late = (plan?['lateCount'] as int? ?? 0) > 0;
     final bought = ((p['purchasesPiasters'] as num?) ?? 0).toInt();
     final owes = debt > 0;
     final phoneLine = '${p['phone'] ?? ''}${(p['discountPct'] as int? ?? 0) > 0 ? '  -  خصم ${p['discountPct']}%' : ''}';
@@ -578,22 +518,10 @@ class _PartiesScreenState extends State<PartiesScreen> {
               style: TextStyle(fontSize: 11, color: toneColorOf(context, Tone.ok))),
           ])
         : MoneyCell(fmtMoney(debt), key: Key('partyBalance-${p['id']}'), bold: true, tone: owes ? Tone.bad : Tone.ok);
-    final status = Center(child: tab == 'installment' && plan != null
-        ? StatusBadge(late ? 'متأخر' : 'لسه', late ? Tone.bad : Tone.ok, dense: true)
-        : credit > 0
-            ? StatusBadge('له عندنا', Tone.ok, dense: true)
-            : StatusBadge(owes ? (isSupplier ? 'لينا' : 'عليه') : 'مسدد', owes ? Tone.bad : Tone.ok, dense: true));
+    final status = Center(child: credit > 0
+        ? StatusBadge('له عندنا', Tone.ok, dense: true)
+        : StatusBadge(owes ? (isSupplier ? 'لينا' : 'عليه') : 'مسدد', owes ? Tone.bad : Tone.ok, dense: true));
     if (narrow) return [name, debtFirst ? debtCell : boughtCell];
-    if (tab == 'installment') {
-      final next = plan?['nextDueAt'];
-      final nextCell = Center(child: next == null
-          ? const Text('—')
-          : Column(key: Key('partyNext-${p['id']}'), mainAxisAlignment: MainAxisAlignment.center, children: [
-              Text('${'$next'.substring(5, 10)}', style: TextStyle(fontSize: 12, color: late ? toneColorOf(context, Tone.bad) : mutedText(context))),
-              Text(fmtMoney(((plan['nextPiasters'] as num?) ?? 0).toInt()), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: late ? toneColorOf(context, Tone.bad) : null)),
-            ]));
-      return [name, nextCell, debtCell, status];
-    }
     return debtFirst ? [name, debtCell, boughtCell, status] : [name, boughtCell, debtCell, status];
   }
 
@@ -792,11 +720,10 @@ class _PartiesScreenState extends State<PartiesScreen> {
           icon: const Icon(Icons.print_outlined, size: 15), label: const Text('طباعة PDF')),
       ]))),
       const SizedBox(height: 8),
-      // فواتير العميل الأول، وبعدها تفصيل التقسيط، وبعدهم دفتر الحركات
+      // فواتير العميل الأول، وبعدهم دفتر الحركات
       if (!supplier) _invoicesTable((s['invoices'] as List?) ?? const []),
       if (!supplier && (s['party']['discountPct'] as int? ?? 0) > 0) Text('خصم ثابت: ${s['party']['discountPct']}% (بيتحسب لوحده في شاشة البيع)', key: const Key('partyDiscountLine'), style: const TextStyle(fontWeight: FontWeight.bold)),
       if (!supplier) _loyaltyBlock(s),
-      if (!supplier) KeyedSubtree(key: _instKey, child: _instalmentsBlock()),
       const SizedBox(height: 8),
 
       _balanceBanner('رصيد أول المدة', opening, supplier: supplier, keyName: 'openingBalance'),
@@ -940,15 +867,6 @@ class _PartiesScreenState extends State<PartiesScreen> {
     return '${l.year}-${l.month.toString().padLeft(2, '0')}-${l.day.toString().padLeft(2, '0')}';
   }
 
-  /// الدوس على فاتورة آجلة بيختار تابها في قسم التقسيط وينزل عليه
-  void _selectPlanForInvoice(int saleNumber) {
-    final i = stPlans.indexWhere((p) => (p['saleNumber'] as num?)?.toInt() == saleNumber);
-    if (i < 0) return;
-    setState(() => stPlanTab = i);
-    final ctx = _instKey.currentContext;
-    if (ctx != null) Scrollable.ensureVisible(ctx, duration: const Duration(milliseconds: 300), alignment: 0.05);
-  }
-
   Widget _invFigure(String label, String value, {required String keyName, Tone? tone}) => Column(
         crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
           Text(label, style: TextStyle(fontSize: 11, color: mutedText(context))),
@@ -958,24 +876,10 @@ class _PartiesScreenState extends State<PartiesScreen> {
 
   /// فواتير العميل: كل فاتورة سطر — رقمها وتاريخها وإجماليها ومدفوعها ومتبقيها.
   /// الفاتورة الكاش مش على الحساب، فمكانها هنا مش في دفتر الحركات: عميل دفع كاش لازم يلاقي فاتورته.
-  /// وفوق الجدول: المتبقي على الحساب، أقرب قسط جاي، والمتأخرات. وتحت الفاتورة الآجلة ملخص صغير بس —
-  /// التفصيل الكامل (بنود الفاتورة وكل قسط) في قسم التقسيط تحت، مش في مكانين.
+  /// وفوق الجدول: المتبقي على الحساب والباقي كله.
   Widget _invoicesTable(List invoices) {
     final rows = invoices.whereType<Map>().toList();
     if (rows.isEmpty) return const SizedBox.shrink();
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final nextDue = DateTime.tryParse('${st?['nextDueAt'] ?? ''}');
-    final nextMoney = ((st?['nextPiasters'] as num?) ?? 0).toInt();
-    final lateCount = ((st?['lateCount'] as num?) ?? 0).toInt();
-    final lateMoney = ((st?['latePiasters'] as num?) ?? 0).toInt();
-    int daysLateOf(Map plan) {
-      final late = ((plan['installments'] as List?) ?? const []).whereType<Map>()
-          .where((i) => i['paidAt'] == null && i['status'] == 'LATE').toList();
-      if (late.isEmpty) return 0;
-      final d = DateTime.tryParse('${late.first['dueAt']}')?.toLocal();
-      return d == null ? 0 : today.difference(DateTime(d.year, d.month, d.day)).inDays;
-    }
     Widget cell(String t, {int flex = 2, TextAlign align = TextAlign.center, Color? color, bool bold = false}) =>
         Expanded(flex: flex, child: Text(t, textAlign: align, maxLines: 1, overflow: TextOverflow.ellipsis,
           style: TextStyle(fontSize: 12, color: color, fontWeight: bold ? FontWeight.w700 : null,
@@ -986,17 +890,13 @@ class _PartiesScreenState extends State<PartiesScreen> {
       decoration: BoxDecoration(border: Border.all(color: Theme.of(context).dividerColor), borderRadius: BorderRadius.circular(8)),
       clipBehavior: Clip.antiAlias,
       child: Column(children: [
-        // اللي بيتقرا الأول: المتبقي على الحساب، أقرب قسط جاي، والمتأخر
+        // اللي بيتقرا الأول: المستحق على الحساب دلوقتي، والباقي كله
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
           color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
           child: Wrap(spacing: 18, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
-            // المستحق: اللي حل ميعاده + القسط الجاي (نفس تعريف شاشة الأقساط بالظبط)
             _invFigure('المستحق الآن', fmtMoney(dueNowOfSummary(st).piasters), keyName: 'stmtDueNow'),
             _invFigure('الباقي كله', fmtMoney((st?['remainingPiasters'] as num?)?.toInt() ?? 0), keyName: 'stmtRemaining'),
-            _invFigure('أقرب قسط جاي', nextDue == null ? '—' : '${_day(nextDue)} — ${fmtMoney(nextMoney)}', keyName: 'stmtNextInstalment'),
-            if (lateCount > 0)
-              _invFigure('متأخر', '$lateCount ${lateCount == 1 ? 'قسط' : 'أقساط'} — ${fmtMoney(lateMoney)}', keyName: 'stmtLate', tone: Tone.bad),
           ]),
         ),
         Container(height: 30, color: headBg(context), padding: const EdgeInsets.symmetric(horizontal: 8), child: Row(children: [
@@ -1005,29 +905,20 @@ class _PartiesScreenState extends State<PartiesScreen> {
           cell('الإجمالي', flex: 3, color: headFg(context), bold: true),
           cell('المدفوع', flex: 3, color: headFg(context), bold: true),
           cell('المتبقي', flex: 3, color: headFg(context), bold: true),
-          cell('الأقساط', flex: 5, color: headFg(context), bold: true),
         ])),
-        for (var i = 0; i < rows.length; i++) _invoiceRow(rows[i], i, daysLateOf),
+        for (var i = 0; i < rows.length; i++) _invoiceRow(rows[i], i),
       ]),
     );
   }
 
-  Widget _invoiceRow(Map inv, int i, int Function(Map) daysLateOf) {
-    final plan = inv['plan'] as Map?;
+  Widget _invoiceRow(Map inv, int i) {
     final due = ((inv['remainingPiasters'] as num?) ?? 0).toInt();
-    final inst = ((plan?['installments'] as List?) ?? const []).whereType<Map>().toList();
-    final paid = inst.where((r) => r['paidAt'] != null).length;
-    final late = plan == null ? 0 : daysLateOf(plan);
-    final nextDue = plan?['nextDueAt'];
-    final summary = plan == null ? 'كاش — مفيش أقساط'
-        : '${inst.isEmpty ? 0 : paid} من ${inst.length} مدفوع · ${nextDue == null ? 'خلصت' : 'القسط الجاي ${_day(nextDue)}'}${late > 0 ? ' · متأخر $late يوم' : ''}';
     Widget cell(String t, {int flex = 2, TextAlign align = TextAlign.center, Color? color, bool bold = false}) =>
         Expanded(flex: flex, child: Text(t, textAlign: align, maxLines: 1, overflow: TextOverflow.ellipsis,
           style: TextStyle(fontSize: 12, color: color, fontWeight: bold ? FontWeight.w700 : null,
             fontFeatures: const [FontFeature.tabularFigures()])));
-    return InkWell(
+    return Container(
       key: Key('stmtInvoice-${inv['number']}'),
-      onTap: plan == null ? null : () => _selectPlanForInvoice((inv['number'] as num).toInt()),
       child: Container(
         color: rowBg(context, i),
         height: 34,
@@ -1038,296 +929,8 @@ class _PartiesScreenState extends State<PartiesScreen> {
           cell(fmtMoney(((inv['totalPiasters'] as num?) ?? 0).toInt()), flex: 3),
           cell(fmtMoney(((inv['paidPiasters'] as num?) ?? 0).toInt()), flex: 3, color: toneColorOf(context, Tone.ok)),
           cell(fmtMoney(due), flex: 3, bold: true, color: due > 0 ? toneColorOf(context, Tone.bad) : null),
-          Expanded(flex: 5, child: Text(summary, maxLines: 1, overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 11, color: plan == null ? mutedText(context) : null,
-              fontWeight: plan == null ? null : FontWeight.w600))),
         ]),
       ),
-    );
-  }
-
-  /// التقسيط في كشف العميل: كل قسط بمبلغه واستحقاقه وسداده وحالته، وفوقهم ملخص واحد.
-  /// الأرقام بتيجي من نفس مسار شاشة التقسيط (/installments) — مفيش حساب تاني هنا.
-  /// قسم التقسيط: كل فاتورة آجلة بلوك لوحدها (بتاريخها وفاتورتها وأقساطها وحالتها)،
-  /// وفوقهم إجمالي واحد ثابت بيجمع كل الخطط — مهما كان عدد الخطط.
-  Widget _instalmentsBlock() {
-    final plans = stPlans.whereType<Map>().toList();
-    if (plans.isEmpty) return const SizedBox.shrink();
-    final today = DateTime.now();
-
-    List<Map> rowsOf(Map plan) => ((plan['installments'] as List?) ?? const []).cast<Map>().toList()
-      ..sort((a, b) => (a['seq'] as int? ?? 0).compareTo(b['seq'] as int? ?? 0));
-
-    // المبلغ والمتأخر بيتحسبوا من سطور الخطة نفسها، عشان الرقم اللي فوق يطابق الجدول اللي تحته بالظبط
-    int unpaidMoney(Map plan) => rowsOf(plan).where((r) => r['paidAt'] == null)
-        .fold<int>(0, (a, r) => a + ((r['amountPiasters'] as num?)?.toInt() ?? 0));
-    int lateOf(Map plan) => rowsOf(plan).where((r) => r['paidAt'] == null && (r['late'] == true ||
-        (DateTime.tryParse('${r['dueAt']}')?.isBefore(today) ?? false))).length;
-    int unpaidRows(Map plan) => rowsOf(plan).where((r) => r['paidAt'] == null).length;
-    int monthlyOf(Map plan) {
-      final r = rowsOf(plan);
-      return r.isEmpty ? 0 : ((r.first['amountPiasters'] as num?)?.toInt() ?? 0);
-    }
-    DateTime? paidAtOf(Map plan) {
-      final ds = rowsOf(plan).where((r) => r['paidAt'] != null)
-        .map((r) => DateTime.tryParse('${r['paidAt']}')).whereType<DateTime>().toList()..sort();
-      return ds.isEmpty ? null : ds.last;
-    }
-
-    // «المستحق» اللي أحمد بيقراه: اللي حل ميعاده + القسط الجاي، من نفس السطور اللي تحت
-    final dueNow = dueNowOfRows([for (final p in plans) ...rowsOf(p)]);
-    final totalRemaining = plans.fold<int>(0, (a, p) => a + unpaidMoney(p));
-    final totalLate = plans.fold<int>(0, (a, p) => a + lateOf(p));
-    final totalUnpaidRows = plans.fold<int>(0, (a, p) => a + unpaidRows(p));
-    final paidDates = plans.map(paidAtOf).whereType<DateTime>().toList()..sort();
-    final accountRemaining = ((st?['remainingPiasters'] as num?) ?? 0).toInt();
-    final single = plans.length == 1;
-    // التاب الافتراضي: أول خطة فيها قسط متأخر، وإلا أحدث خطة (السيرفر بيرجعهم من الأحدث)
-    final firstLate = plans.indexWhere((p) => lateOf(p) > 0);
-    final fallback = firstLate >= 0 ? firstLate : 0;
-    final selectedPlan = (stPlanTab != null && stPlanTab! >= 0 && stPlanTab! < plans.length) ? stPlanTab! : fallback;
-
-    String day(dynamic iso) { final d = DateTime.tryParse('${iso ?? ''}'); return d == null ? '—' : '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}'; }
-
-    Widget cell(String text, {int flex = 2, TextAlign align = TextAlign.center, Color? color, bool bold = false}) =>
-        Expanded(flex: flex, child: Text(text, textAlign: align, maxLines: 1, overflow: TextOverflow.ellipsis,
-          style: TextStyle(fontSize: 12, color: color, fontWeight: bold ? FontWeight.w700 : null, fontFeatures: const [FontFeature.tabularFigures()])));
-
-    // تاب الفاتورة: رقمها (٨ أرقام) وحالتها
-    Widget planTab(int i) {
-      final plan = plans[i];
-      final late = lateOf(plan);
-      final unpaid = unpaidRows(plan);
-      final sel = i == selectedPlan;
-      final status = unpaid == 0 ? 'مدفوع' : late > 0 ? 'فيه متأخر' : 'جاي';
-      final tone = unpaid == 0 ? Tone.ok : late > 0 ? Tone.bad : Tone.mute;
-      return InkWell(
-        key: Key('instTab-$i'),
-        onTap: () => setState(() => stPlanTab = i),
-        borderRadius: BorderRadius.circular(8),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-          decoration: BoxDecoration(
-            color: sel ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.surface,
-            border: Border.all(color: sel ? Theme.of(context).colorScheme.primary : Theme.of(context).dividerColor),
-            borderRadius: BorderRadius.circular(8)),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Text(plan['saleNumber'] == null ? 'خطة تقسيط' : 'فاتورة ${fmtInvNo((plan['saleNumber'] as num).toInt())}',
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700,
-                color: sel ? Theme.of(context).colorScheme.onPrimary : null)),
-            const SizedBox(width: 6),
-            StatusBadge(status, tone, dense: true),
-          ]),
-        ),
-      );
-    }
-
-    /// أصناف الفاتورة اللي الخطة اتعملت عليها: الصنف والكمية والسعر وإجمالي السطر.
-    /// من نفس بيانات الفاتورة، وبسكرول صغير لو الأصناف كتير عشان ما يزحمش الأقساط.
-    /// الحسبة هي حسبة البرنامج نفسها: الصنف الموزون سعره بالكيلو والكمية بالجرام،
-    /// وخصم الفاتورة بيتخصم من مجموع الأصناف — عشان الرقم يطابق إجمالي الفاتورة بالقرش.
-    Widget planItems(Map plan, int index) {
-      final saleNo = (plan['saleNumber'] as num).toInt();
-      final sale = stPlanSales[saleNo];
-      if (sale == null) {
-        return Padding(padding: const EdgeInsets.only(top: 4), child: Text('بيتحمّل أصناف الفاتورة…',
-          key: Key('instItemsLoading-$index'), style: TextStyle(fontSize: 11, color: mutedText(context))));
-      }
-      final lines = ((sale['lines'] as List?) ?? const []);
-      int lineTotal(Map l) {
-        final price = (l['unitPricePiasters'] as num?)?.toInt() ?? 0;
-        final qty = (l['qty'] as num?)?.toInt() ?? 0;
-        // الصنف الموزون نوعه على الصنف نفسه، والكمية بالجرام والسعر بالكيلو
-        final weighed = ((l['item'] as Map?)?['unitType'] ?? l['unitType']) == 'WEIGHT';
-        final gross = weighed ? ((price * qty) / 1000).round() : price * qty;
-        return gross - ((l['lineDiscountPiasters'] as num?)?.toInt() ?? 0);
-      }
-      final sum = lines.whereType<Map>().fold<int>(0, (a, l) => a + lineTotal(l));
-      final invoiceDiscount = ((sale['discountPiasters'] as num?)?.toInt() ?? 0);
-      final invoiceTotal = ((plan['totalPiasters'] as num?)?.toInt() ?? 0);
-      final net = sum - invoiceDiscount;
-      Widget cell(String text, {int flex = 2, TextAlign align = TextAlign.center, Color? color, bool bold = false}) =>
-          Expanded(flex: flex, child: Text(text, textAlign: align, maxLines: 1, overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 11, color: color, fontWeight: bold ? FontWeight.w700 : null,
-              fontFeatures: const [FontFeature.tabularFigures()])));
-      return Container(
-        key: Key('instItems-$index'),
-        margin: const EdgeInsets.only(top: 4),
-        padding: const EdgeInsets.all(6),
-        decoration: BoxDecoration(border: Border.all(color: Theme.of(context).dividerColor), borderRadius: BorderRadius.circular(6)),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Row(children: [
-            Text('أصناف الفاتورة ${fmtInvNo(saleNo)} (${lines.length})', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
-            const Spacer(),
-            Text('إجمالي الأصناف ${fmtMoney(sum)}', key: Key('instItemsTotal-$index'),
-              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800,
-                color: net == invoiceTotal ? Brand.ok : Brand.danger, fontFeatures: const [FontFeature.tabularFigures()])),
-          ]),
-          if (invoiceDiscount != 0)
-            Row(children: [
-              const Spacer(),
-              Text('خصم الفاتورة ${fmtMoney(invoiceDiscount)}', key: Key('instItemsDiscount-$index'),
-                style: TextStyle(fontSize: 11, color: mutedText(context), fontFeatures: const [FontFeature.tabularFigures()])),
-              const SizedBox(width: 6),
-              Text('= ${fmtMoney(net)}', key: Key('instItemsNet-$index'),
-                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800,
-                  color: net == invoiceTotal ? Brand.ok : Brand.danger, fontFeatures: const [FontFeature.tabularFigures()])),
-            ]),
-          if (lines.isNotEmpty) ...[
-            const SizedBox(height: 2),
-            Container(height: 20, color: headBg(context), padding: const EdgeInsets.symmetric(horizontal: 4), child: Row(children: [
-              cell('الصنف', flex: 5, align: TextAlign.start, color: headFg(context), bold: true),
-              cell('الكمية', flex: 2, color: headFg(context), bold: true),
-              cell('السعر', flex: 3, color: headFg(context), bold: true),
-              cell('الإجمالي', flex: 3, color: headFg(context), bold: true),
-            ])),
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxHeight: 66),
-              child: SingleChildScrollView(child: Column(children: [
-                for (var i = 0; i < lines.length; i++)
-                  Container(
-                    key: Key('instItem-$index-$i'),
-                    height: 22, padding: const EdgeInsets.symmetric(horizontal: 4),
-                    decoration: BoxDecoration(border: Border(bottom: BorderSide(color: Theme.of(context).dividerColor.withValues(alpha: 0.4)))),
-                    child: Row(children: [
-                      cell('${(lines[i] as Map)['item']?['name'] ?? 'صنف'}', flex: 5, align: TextAlign.start),
-                      cell('${(lines[i] as Map)['qty'] ?? 0}${(lines[i] as Map)['unitName'] == null ? '' : ' ${(lines[i] as Map)['unitName']}'}', flex: 2),
-                      cell(fmtMoney(((lines[i] as Map)['unitPricePiasters'] as num?)?.toInt() ?? 0), flex: 3),
-                      cell(fmtMoney(lineTotal(lines[i] as Map)), flex: 3, bold: true),
-                    ]),
-                  ),
-              ])),
-            ),
-          ],
-        ]),
-      );
-    }
-
-    // بلوك خطة واحدة: فاتورتها وتاريخها وحالتها، وتحتها أقساطها
-    Widget planBlock(Map plan, int index) {
-      final rows = rowsOf(plan);
-      final late = lateOf(plan);
-      final unpaid = unpaidRows(plan);
-      final monthly = monthlyOf(plan);
-      final total = ((plan['totalPiasters'] as num?)?.toInt() ?? 0);
-      return Container(
-        key: Key('instPlan-$index'),
-        margin: const EdgeInsets.only(top: 8),
-        padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface, border: Border.all(color: Theme.of(context).dividerColor),
-          borderRadius: BorderRadius.circular(8)),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Row(children: [
-            Text(plan['saleNumber'] == null ? 'خطة تقسيط' : 'فاتورة ${fmtInvNo((plan['saleNumber'] as num).toInt())}',
-              key: Key('instPlanNo-$index'),
-              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
-            if (plan['at'] != null) ...[
-              const SizedBox(width: 8),
-              Text(day(plan['at']), style: TextStyle(fontSize: 12, color: mutedText(context))),
-            ],
-            const Spacer(),
-            StatusBadge(unpaid == 0 ? 'خلصت' : late > 0 ? '$late متأخر' : 'منتظم', unpaid == 0 ? Tone.ok : late > 0 ? Tone.bad : Tone.ok, dense: true),
-          ]),
-          const SizedBox(height: 2),
-          Wrap(spacing: 12, runSpacing: 2, children: [
-            Text('القسط الشهري ${fmtMoney(monthly)}', key: Key('instPlanMonthly-$index'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-            Text('فاضل ${unpaid} من ${rows.length}', style: TextStyle(fontSize: 12, color: mutedText(context))),
-            Text('المتبقي ${fmtMoney(unpaidMoney(plan))}', key: Key('instPlanRemaining-$index'),
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: unpaidMoney(plan) > 0 ? Brand.danger : Brand.ok)),
-            if (total > 0) Text('إجمالي الفاتورة ${fmtMoney(total)}', style: TextStyle(fontSize: 11, color: mutedText(context))),
-          ]),
-          if ((plan['saleNumber'] as num?) != null) planItems(plan, index),
-          const SizedBox(height: 4),
-          Container(height: 24, padding: const EdgeInsets.symmetric(horizontal: 6), decoration: BoxDecoration(color: headBg(context), borderRadius: BorderRadius.circular(6)),
-            child: Row(children: [
-              cell('#', flex: 1, color: headFg(context), bold: true),
-              cell('المبلغ', flex: 3, color: headFg(context), bold: true),
-              cell('الاستحقاق', flex: 3, color: headFg(context), bold: true),
-              cell('اتدفع في', flex: 3, color: headFg(context), bold: true),
-              cell('الحالة', flex: 2, color: headFg(context), bold: true),
-            ])),
-          for (final r in rows) Container(
-            key: Key(single ? 'instRow-${r['seq']}' : 'instRow-$index-${r['seq']}'),
-            height: 26, padding: const EdgeInsets.symmetric(horizontal: 6),
-            decoration: BoxDecoration(border: Border(bottom: BorderSide(color: Theme.of(context).dividerColor.withValues(alpha: 0.5)))),
-            child: Row(children: [
-              cell('${r['seq']}', flex: 1),
-              cell(fmtMoney((r['amountPiasters'] as num?)?.toInt() ?? 0), flex: 3, bold: true),
-              cell(day(r['dueAt']), flex: 3),
-              cell(day(r['paidAt']), flex: 3, color: r['paidAt'] == null ? mutedText(context) : Brand.ok),
-              Expanded(flex: 2, child: Center(child: r['paidAt'] != null
-                ? const StatusBadge('مدفوع', Tone.ok, dense: true)
-                : (r['status'] == 'LATE' || r['late'] == true || (DateTime.tryParse('${r['dueAt']}')?.isBefore(today) ?? false))
-                  ? const StatusBadge('متأخر', Tone.bad, dense: true)
-                  : const StatusBadge('مستحق', Tone.mute, dense: true))),
-            ])),
-        ]),
-      );
-    }
-
-    return Container(
-      key: const Key('instalmentsBlock'),
-      margin: const EdgeInsets.only(top: 10),
-      padding: const EdgeInsets.all(8),
-      decoration: BoxDecoration(color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.35), borderRadius: BorderRadius.circular(8)),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        // الإجمالي ثابت فوق: مش بيتحرك مع سكرول الخطط
-        Row(children: [
-          const Text('التقسيط', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
-          const SizedBox(width: 8),
-          if (!single) StatusBadge('${plans.length} خطط', Tone.mute, dense: true),
-          const SizedBox(width: 6),
-          if (totalUnpaidRows > 0) StatusBadge(totalLate > 0 ? 'فيه $totalLate متأخر' : 'منتظم', totalLate > 0 ? Tone.bad : Tone.ok, dense: true)
-          else const StatusBadge('خلصت', Tone.ok, dense: true),
-        ]),
-        const SizedBox(height: 6),
-        // العنوان: المستحق على العميل دلوقتي — اللي حل ميعاده + القسط الجاي. الرقم اللي تحته هو الباقي كله.
-        Container(
-          key: const Key('instDueNow'),
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface,
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: dueNow.empty ? Theme.of(context).dividerColor : Brand.danger.withValues(alpha: 0.5)),
-          ),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-            Expanded(child: Text('المستحق الآن', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800,
-              color: dueNow.empty ? null : Brand.danger))),
-            Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-              Text(fmtMoney(dueNow.piasters), key: const Key('instDueNowMoney'),
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: dueNow.empty ? Brand.ok : Brand.danger)),
-              Text(dueNowCaption(dueNow), key: const Key('instDueNowCaption'),
-                style: TextStyle(fontSize: 11, color: mutedText(context))),
-            ]),
-          ]),
-        ),
-        const SizedBox(height: 6),
-        Wrap(spacing: 14, runSpacing: 4, children: [
-          if (single) Text('القسط الشهري ${fmtMoney(monthlyOf(plans.first))}',
-            key: const Key('instMonthly'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-          Text('آخر قسط اتدفع ${paidDates.isEmpty ? '—' : '${paidDates.last.year}-${paidDates.last.month.toString().padLeft(2, '0')}-${paidDates.last.day.toString().padLeft(2, '0')}'}',
-            key: const Key('instLastPaid'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-          Text('فاضل $totalUnpaidRows ${totalUnpaidRows == 1 ? 'قسط' : 'أقساط'}', key: const Key('instRemainingMonths'),
-            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-          Text(single ? 'الباقي كله من التقسيط ${fmtMoney(totalRemaining)}' : 'الباقي كله في كل الخطط ${fmtMoney(totalRemaining)}',
-            key: const Key('instRemainingMoney'), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800,
-              color: totalRemaining > 0 ? Brand.danger : Brand.ok)),
-          if (!single) Text('متأخر $totalLate', key: const Key('instLateCount'),
-            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: totalLate > 0 ? Brand.danger : Brand.ok)),
-          // لو حساب العميل فيه أكتر من الخطط (رصيد افتتاحي أو فواتير نقدي) بنقولها صريحة
-          if (accountRemaining != totalRemaining)
-            Text('الحساب كله ${fmtMoney(accountRemaining)}', key: const Key('instAccountRemaining'), style: TextStyle(fontSize: 11, color: mutedText(context))),
-        ]),
-        // تاب لكل فاتورة آجلة: رقمها وحالتها. اختيار تاب بيعرض أقساط الفاتورة دي بس،
-        // والإجمالي فوق ثابت ما بيتأثرش بالتاب المختار.
-        if (!single) ...[
-          SizedBox(height: 32, child: SingleChildScrollView(scrollDirection: Axis.horizontal, child: Row(children: [
-            for (var i = 0; i < plans.length; i++) Padding(padding: const EdgeInsetsDirectional.only(end: 6), child: planTab(i)),
-          ]))),
-          const SizedBox(height: 2),
-        ],
-        planBlock(plans[selectedPlan], selectedPlan),
-      ]),
     );
   }
 

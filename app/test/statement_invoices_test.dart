@@ -89,41 +89,19 @@ void main() {
     expect(find.byKey(const Key('stmtInvoice-41')), findsOneWidget);
     expect(find.byKey(const Key('stmtInvoice-42')), findsOneWidget);
     expect(find.byKey(const Key('stmtInvoice-43')), findsOneWidget);
-    // الفاتورة الكاش مكتوب عليها إنها كاش، مش صف فاضي
-    expect(find.textContaining('كاش'), findsWidgets);
-    // وفوق: أقرب قسط جاي والمتأخر
-    expect(find.byKey(const Key('stmtNextInstalment')), findsOneWidget);
-    expect(t.widget<Text>(find.byKey(const Key('stmtNextInstalment'))).data, contains('2026-12-01'));
-    expect(t.widget<Text>(find.byKey(const Key('stmtNextInstalment'))).data, contains('270.83'));
-    expect(find.byKey(const Key('stmtLate')), findsOneWidget);
+    // وفوق: المستحق الآن والباقي كله — من غير أي حاجة للأقساط
+    expect(find.byKey(const Key('stmtDueNow')), findsOneWidget);
+    expect(find.byKey(const Key('stmtRemaining')), findsOneWidget);
+    expect(find.byKey(const Key('stmtNextInstalment')), findsNothing);
+    expect(find.byKey(const Key('stmtLate')), findsNothing);
   });
 
-  testWidgets('الدوس على فاتورة آجلة بيفتح تابها في قسم التقسيط', (t) async {
+  testWidgets('مفيش قسم تقسيط في الكشف: البرنامج كاش، والكشف فواتير وأرقام بس', (t) async {
     await pump(t);
-    expect(find.byKey(const Key('instalmentsBlock')), findsOneWidget);
-    // تابين: فاتورتين آجلتين
-    expect(find.byKey(const Key('instTab-0')), findsOneWidget);
-    expect(find.byKey(const Key('instTab-1')), findsOneWidget);
-
-    // البلوك اللي تحت التابات بيعرض فاتورة واحدة بس: اللي تابها مختار
-    bool blockShows(String no) => find.byWidgetPredicate((w) =>
-        w is Text && w.key is ValueKey<String> &&
-        (w.key as ValueKey<String>).value.startsWith('instPlanNo') && (w.data ?? '').contains(no)).evaluate().isNotEmpty;
-
-    // الدوس على 42 بيعرض أقساطها، والدوس على 43 بيعرض أقساطها — الاتجاهين بيشتغلوا
-    // السطر ممكن يبقى تحت الطية في شاشة صغيرة: بننزّل عليه الأول وبعدين بندوس
-    await t.ensureVisible(find.byKey(const Key('stmtInvoice-42')));
-    await t.pumpAndSettle();
-    await t.tap(find.byKey(const Key('stmtInvoice-42')));
-    await t.pumpAndSettle();
-    expect(blockShows('00000042'), isTrue);
-    expect(blockShows('00000043'), isFalse);
-    await t.ensureVisible(find.byKey(const Key('stmtInvoice-43')));
-    await t.pumpAndSettle();
-    await t.tap(find.byKey(const Key('stmtInvoice-43')));
-    await t.pumpAndSettle();
-    expect(blockShows('00000043'), isTrue);
-    expect(blockShows('00000042'), isFalse);
+    // القسم اللي كان تحت الفواتير (تابات الخطط والأقساط) اتشال من البرنامج
+    expect(find.byKey(const Key('instalmentsBlock')), findsNothing);
+    expect(find.textContaining('تقسيط'), findsNothing);
+    expect(find.textContaining('قسط'), findsNothing);
   });
 
   test('فاتورة قسم بتطبع اسمها ولوجوها، مش براند القسم المفتوح وقت الطباعة', () {

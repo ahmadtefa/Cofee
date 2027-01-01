@@ -52,7 +52,7 @@ describe('ready restaurant menu loads by itself on first run', () => {
     const acts = (await request(h).get('/activities').set(A(owner)).expect(200)).body.activities;
     const first = acts[0].id as number;
     await db.item.deleteMany({ where: { activityId: first } });
-    await request(h).get('/items').set(A(owner)).header('x-activity', String(first)).expect(200);
+    await request(h).get('/items').set(A(owner)).set('x-activity', String(first)).expect(200);
     expect(await db.item.count({ where: { activityId: first } })).toBe(0);
   });
 });
