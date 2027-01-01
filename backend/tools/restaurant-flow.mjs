@@ -290,18 +290,24 @@ async function main() {
 
   await step('مصروف جديد ← تعديل ← حذف', async () => {
     const cats = await req('GET', '/expenses/categories', { token });
-    const e = await req('POST', '/expenses', { token, body: { amountPiasters: 5000, note: 'تمرين', categoryId: Array.isArray(cats) && cats[0] ? cats[0].id : undefined } });
+    const catId = Array.isArray(cats) && cats[0] ? cats[0].id : undefined;
+    const e = await req('POST', '/expenses', { token, body: { amountPiasters: 5000, note: 'تمرين', categoryId: catId } });
     const id = e.id ?? e?.expense?.id;
     must(id, `المصروف ماتعملش: ${JSON.stringify(e).slice(0, 160)}`);
-    const raw = await req('GET', '/expenses', { token });
-    const rows = Array.isArray(raw) ? raw : (raw?.rows ?? raw?.expenses ?? []);
-    const listed = rows.find((x) => x.id === id);
-    must(listed, 'المصروف مش في القايمة');
+    const listOf = async () => {
+      const r = await req('GET', '/expenses', { token });
+      return Array.isArray(r) ? r : (r?.rows ?? r?.expenses ?? []);
+    };
+    must((await listOf()).some((x) => x.id === id), 'المصروف مش في القايمة بعد ما اتضاف');
+    // التعديل: المبلغ والملاحظة، وبعدها القايمة لازم تقرا الجديد
+    const edited = await req('PUT', `/expenses/${id}`, { token, body: { amountPiasters: 7500, note: 'بعد التعديل' } });
+    must(edited?.amountPiasters === 7500, `التعديل مرجعش المبلغ الجديد: ${JSON.stringify(edited).slice(0, 160)}`);
+    const after = (await listOf()).find((x) => x.id === id);
+    must(after?.amountPiasters === 7500, 'القايمة لسه بالمبلغ القديم بعد التعديل');
+    must(after?.note === 'بعد التعديل', 'الملاحظة ماتعدلتش');
     await req('DELETE', `/expenses/${id}`, { token });
-    const raw2 = await req('GET', '/expenses', { token });
-    const rows2 = Array.isArray(raw2) ? raw2 : (raw2?.rows ?? raw2?.expenses ?? []);
-    must(!rows2.some((x) => x.id === id), 'المصروف لسه موجود');
-    return 'اتضاف واتشال';
+    must(!(await listOf()).some((x) => x.id === id), 'المصروف لسه موجود بعد الحذف');
+    return 'اتضاف واتعدل واتشال';
   });
 
   await step('شراء بضاعة ← استلام مخزون', async () => {
