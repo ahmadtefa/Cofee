@@ -280,14 +280,27 @@ void main() {
         await tester.tap(row.first, warnIfMissed: false);
         await tester.pumpAndSettle(const Duration(seconds: 3));
         await _shot(tester, 'restaurant-30-recipe-edit');
-        await tester.pageBack();
+        // رجوع لشاشة الوصفات: زرار الرجوع في الـAppBar (pageBack مش مضمون على ويندوز)
+        if (find.byType(BackButton).evaluate().isNotEmpty) {
+          await tester.tap(find.byType(BackButton).first, warnIfMissed: false);
+        } else {
+          await tester.pageBack();
+        }
         await tester.pumpAndSettle(const Duration(seconds: 2));
+        // لازم نكون رجعنا لشاشة الوصفات فعلاً، وإلا باقي الصور هتطلع كلها لنفس الشاشة
+        if (find.byKey(const Key('recipesCount')).evaluate().isEmpty) {
+          throw StateError('شاشة الوصفات ما رجعتش بعد قفل تعديل الوصفة');
+        }
       }
       if (find.byKey(const Key('newRecipe')).evaluate().isNotEmpty) {
         await tester.tap(find.byKey(const Key('newRecipe')), warnIfMissed: false);
         await tester.pumpAndSettle(const Duration(seconds: 3));
         await _shot(tester, 'restaurant-31-new-recipe');
-        await tester.pageBack();
+        if (find.byType(BackButton).evaluate().isNotEmpty) {
+          await tester.tap(find.byType(BackButton).first, warnIfMissed: false);
+        } else {
+          await tester.pageBack();
+        }
         await tester.pumpAndSettle(const Duration(seconds: 2));
       }
     } catch (e) {
