@@ -187,6 +187,8 @@ model Item {
   units                  ItemUnit[]
   // المطعم: المحطة اللي الطلب بيتبعت لها (مطبخ / مشروبات / لا شيء)، ونوع الصنف (يباع / مادة خام / تذكرة لعب)
   station                Station           @default(NONE)
+  // وقت تحضير الصنف بالدقايق (فاضي = وقت المحطة من الإعدادات): بيظهر على تذكرة المحطة وفي عدّاد العميل
+  prepMinutes            Int?
   kind                   String            @default("SOLD")
   optionGroups           ItemOptionGroup[] @relation("OptionGroups")
   recipeOf               RecipeComponent[] @relation("RecipeOf")

@@ -15,6 +15,13 @@ import { catalogNeedsReview } from './needs-review';
  * القائمة بتتحمّل لوحدها من غير ما صاحب المحل يدوس أي حاجة — مرة واحدة بس، ومن غير ما تلمس
  * أي صنف أدخله هو (لو النشاط فيه أي صنف، بنسيب حاله وبنعلّم إننا جرّبنا).
  */
+/** وقت التحضير الافتراضي لكل قسم في القائمة الجاهزة (بالدقايق) — أرقام مطعم حقيقي. */
+const PREP_BY_SECTION: Record<string, number> = {
+  'مشروبات ساخنة': 5, 'مشروبات باردة': 5, 'مشروبات غازية': 2, 'عصائر': 5,
+  'فطار': 10, 'ساندوتشات': 10, 'بيتزا ومعجنات': 15, 'مشويات': 20,
+  'مقبلات وسلطات': 5, 'حلويات': 5, 'تذاكر لعب': 1,
+};
+
 @Injectable()
 export class CatalogService {
   constructor(private db: PrismaService) {}
@@ -143,10 +150,15 @@ export class CatalogService {
       if (found) {
         // نسخة قديمة اتحمّلت قبل ما الأسماء الإنجليزية تتضاف: بنكمّلها لو فاضية (وما بنلمسش
         // اسم كتبه صاحب المحل بنفسه)
-        if (!found.nameEn && it.nameEn) await this.db.item.update({ where: { id: found.id }, data: { nameEn: it.nameEn } });
+        // وقت التحضير الافتراضي كمان بيتكمّل للأصناف اللي اتحمّلت قبل ما الخانة تتوجد
+        const patch: any = {};
+        if (!found.nameEn && it.nameEn) patch.nameEn = it.nameEn;
+        if (found.prepMinutes == null && PREP_BY_SECTION[it.category] != null) patch.prepMinutes = PREP_BY_SECTION[it.category];
+        if (Object.keys(patch).length) await this.db.item.update({ where: { id: found.id }, data: patch });
         idOf.set(it.name, found.id); skipped++; continue;
       }
       const created = await this.db.item.create({ data: { activityId: act(), name: it.name, nameEn: it.nameEn || null, kind: it.kind ?? 'SOLD', station: it.station,
+        prepMinutes: PREP_BY_SECTION[it.category] ?? null,
         pricePiasters: it.pricePiasters, costPiasters: it.costPiasters, categoryId: cat.get(it.category) ?? null } });
       idOf.set(it.name, created.id); items++;
     }

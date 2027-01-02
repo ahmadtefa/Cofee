@@ -5,7 +5,9 @@
     "unitType": "PIECE",
     "costPiasters": 1740,
     "pricePiasters": 3500,
-    "kind": "SOLD"
+    "kind": "SOLD",
+    "station": "DRINKS",
+    "prepMinutes": 5
   },
   "parts": [
     {

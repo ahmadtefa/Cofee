@@ -119,8 +119,21 @@ export class MenuController {
     // عدّاد لكل جولة طلب لوحدها: الجولة بتبدأ من وقت قبولها، والمدة = أطول وقت تحضير في محطاتها
     const byRound = new Map<number, typeof tickets>();
     for (const t of tickets) { const k = t.roundId ?? 0; byRound.set(k, [...(byRound.get(k) ?? []), t]); }
+    // وقت الطلب = أطول وقت تحضير بين أصنافه؛ والصنف اللي ملوش وقت بياخد وقت محطته
+    const roundItems = await this.db.orderLine.findMany({
+      where: { roundId: { in: [...byRound.keys()] } },
+      select: { roundId: true, itemId: true, station: true },
+    });
+    // وقت التحضير المسجل على الصنف نفسه (لو موجود)، وإلا وقت محطته من الإعدادات
+    const prepRows = await this.db.item.findMany({ where: { id: { in: [...new Set(roundItems.map(r => r.itemId))] } }, select: { id: true, prepMinutes: true } });
+    const prepById = new Map(prepRows.map(i => [i.id, i.prepMinutes]));
+    const prepOfRound = (roundId: number) => {
+      const rows = roundItems.filter(r => r.roundId === roundId);
+      const mins = rows.map(r => prepById.get(r.itemId) ?? limits[(r.station === 'DRINKS' ? 'DRINKS' : 'KITCHEN') as 'KITCHEN' | 'DRINKS'] ?? limits.KITCHEN);
+      return mins.length ? Math.max(...mins) : 0;
+    };
     const rounds = [...byRound.entries()].map(([roundId, ts]) => {
-      const expected = Math.max(...ts.map(t => limits[t.station as 'KITCHEN' | 'DRINKS'] ?? limits.KITCHEN));
+      const expected = prepOfRound(roundId) || Math.max(...ts.map(t => limits[t.station as 'KITCHEN' | 'DRINKS'] ?? limits.KITCHEN));
       const at = ts.reduce((min, t) => (t.createdAt < min ? t.createdAt : min), ts[0].createdAt);
       const elapsed = Math.max(0, Math.round((now - at.getTime()) / 60000));
       const ready = ts.every(t => t.status === 'READY' || t.status === 'SERVED');

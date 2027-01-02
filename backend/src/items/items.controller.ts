@@ -20,6 +20,8 @@ const withV = (i: any) => { const { image, ...rest } = i; return { ...rest, imag
 const IMG = { select: { updatedAt: true } };
 // المطعم: محطة الطلب (مطبخ / مشروبات / لا شيء) ونوع الصنف (يباع / مادة خام / تذكرة لعب)
 const stationOf = (v: any) => (v === 'KITCHEN' || v === 'DRINKS' ? v : 'NONE');
+/** وقت التحضير بالدقايق: من ١ لـ٢٤٠، وأي حاجة تانية = فاضي (بياخد وقت المحطة). */
+const prepOf = (v: any) => { const n = Number(v); return Number.isInteger(n) && n >= 1 && n <= 240 ? n : null; };
 const kindOf = (v: any) => (v === 'RAW' || v === 'PLAY_TICKET' ? v : 'SOLD');
 const UNITS = { select: { id: true, name: true, factor: true, pricePiasters: true, barcode: true }, orderBy: { factor: 'asc' as const } };
 
@@ -306,7 +308,7 @@ export class ItemsController {
       minStock: b.minStock ?? 0, hasExpiry: b.hasExpiry === true, shelf: this.shelf(b.shelf), scaleCode, supplierId: supplierId ?? null,
       marginSalePct: this.marginPct(b.marginSalePct) ?? null, marginWholesalePct: this.marginPct(b.marginWholesalePct) ?? null,
       marginInstMonthlyPct: this.marginPct(b.marginInstMonthlyPct) ?? null, priceSource: this.priceSource(b.priceSource) ?? 'MANUAL',
-      station: stationOf(b.station), kind: kindOf(b.kind) } });
+      station: stationOf(b.station), prepMinutes: prepOf(b.prepMinutes), kind: kindOf(b.kind) } });
   }
   /**
    * The code printed on a label. An item that already has a barcode keeps it untouched, so every label already
@@ -374,7 +376,7 @@ export class ItemsController {
       minStock: b.minStock, active: b.active, ...(b.hasExpiry === undefined ? {} : { hasExpiry: b.hasExpiry === true }), shelf: this.shelf(b.shelf), scaleCode, supplierId,
       marginSalePct: this.marginPct(b.marginSalePct), marginWholesalePct: this.marginPct(b.marginWholesalePct), marginInstMonthlyPct: this.marginPct(b.marginInstMonthlyPct),
       priceSource: this.priceSource(b.priceSource),
-      ...(b.station === undefined ? {} : { station: stationOf(b.station) }), ...(b.kind === undefined ? {} : { kind: kindOf(b.kind) }) } });
+      ...(b.station === undefined ? {} : { station: stationOf(b.station) }), ...(b.prepMinutes === undefined ? {} : { prepMinutes: prepOf(b.prepMinutes) }), ...(b.kind === undefined ? {} : { kind: kindOf(b.kind) }) } });
     const parts: string[] = [];
     if (priceMoved) parts.push(`السعر من ${before!.pricePiasters / 100} لـ ${b.pricePiasters / 100}`);
     if (costMoved) parts.push(`التكلفة من ${before!.costPiasters / 100} لـ ${b.costPiasters / 100}`);

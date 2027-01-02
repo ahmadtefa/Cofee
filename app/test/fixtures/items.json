@@ -26,6 +26,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -63,6 +64,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "DRINKS",
+    "prepMinutes": 5,
     "kind": "SOLD",
     "category": {
       "id": 9,
@@ -100,6 +102,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "DRINKS",
+    "prepMinutes": 5,
     "kind": "SOLD",
     "category": {
       "id": 2,
@@ -137,6 +140,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "DRINKS",
+    "prepMinutes": 5,
     "kind": "SOLD",
     "category": {
       "id": 2,
@@ -174,6 +178,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -211,6 +216,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "DRINKS",
+    "prepMinutes": 5,
     "kind": "SOLD",
     "category": {
       "id": 1,
@@ -248,6 +254,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -285,6 +292,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "DRINKS",
+    "prepMinutes": 5,
     "kind": "SOLD",
     "category": {
       "id": 1,
@@ -322,6 +330,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "DRINKS",
+    "prepMinutes": 5,
     "kind": "SOLD",
     "category": {
       "id": 1,
@@ -359,6 +368,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "KITCHEN",
+    "prepMinutes": 5,
     "kind": "SOLD",
     "category": {
       "id": 9,
@@ -396,6 +406,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -433,6 +444,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -470,6 +482,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -507,6 +520,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -544,6 +558,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -581,6 +596,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -618,6 +634,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -655,6 +672,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "KITCHEN",
+    "prepMinutes": 5,
     "kind": "SOLD",
     "category": {
       "id": 8,
@@ -692,6 +710,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -729,6 +748,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -766,6 +786,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -803,6 +824,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -840,6 +862,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -877,6 +900,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -914,6 +938,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "KITCHEN",
+    "prepMinutes": 15,
     "kind": "SOLD",
     "category": {
       "id": 6,
@@ -951,6 +976,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "KITCHEN",
+    "prepMinutes": 15,
     "kind": "SOLD",
     "category": {
       "id": 6,
@@ -988,6 +1014,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "KITCHEN",
+    "prepMinutes": 15,
     "kind": "SOLD",
     "category": {
       "id": 6,
@@ -1025,6 +1052,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -1062,6 +1090,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "KITCHEN",
+    "prepMinutes": 10,
     "kind": "SOLD",
     "category": {
       "id": 4,
@@ -1099,6 +1128,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": 1,
     "kind": "PLAY_TICKET",
     "category": {
       "id": 10,
@@ -1136,6 +1166,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": 1,
     "kind": "PLAY_TICKET",
     "category": {
       "id": 10,
@@ -1173,6 +1204,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": 1,
     "kind": "PLAY_TICKET",
     "category": {
       "id": 10,
@@ -1210,6 +1242,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "KITCHEN",
+    "prepMinutes": 5,
     "kind": "SOLD",
     "category": {
       "id": 9,
@@ -1247,6 +1280,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -1284,6 +1318,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -1321,6 +1356,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -1358,6 +1394,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -1395,6 +1432,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -1432,6 +1470,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -1469,6 +1508,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -1506,6 +1546,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -1543,6 +1584,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -1580,6 +1622,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -1617,6 +1660,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -1654,6 +1698,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -1691,6 +1736,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -1728,6 +1774,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -1765,6 +1812,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -1802,6 +1850,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -1839,6 +1888,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -1876,6 +1926,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -1913,6 +1964,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -1950,6 +2002,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -1987,6 +2040,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "KITCHEN",
+    "prepMinutes": 20,
     "kind": "SOLD",
     "category": {
       "id": 7,
@@ -2024,6 +2078,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -2061,6 +2116,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -2098,6 +2154,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -2135,6 +2192,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -2172,6 +2230,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -2209,6 +2268,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -2246,6 +2306,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -2283,6 +2344,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -2320,6 +2382,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -2357,6 +2420,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "KITCHEN",
+    "prepMinutes": 10,
     "kind": "SOLD",
     "category": {
       "id": 5,
@@ -2394,6 +2458,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "KITCHEN",
+    "prepMinutes": 10,
     "kind": "SOLD",
     "category": {
       "id": 5,
@@ -2431,6 +2496,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "KITCHEN",
+    "prepMinutes": 10,
     "kind": "SOLD",
     "category": {
       "id": 5,
@@ -2468,6 +2534,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "KITCHEN",
+    "prepMinutes": 10,
     "kind": "SOLD",
     "category": {
       "id": 5,
@@ -2505,6 +2572,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "KITCHEN",
+    "prepMinutes": 10,
     "kind": "SOLD",
     "category": {
       "id": 5,
@@ -2542,6 +2610,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "KITCHEN",
+    "prepMinutes": 10,
     "kind": "SOLD",
     "category": {
       "id": 5,
@@ -2579,6 +2648,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "KITCHEN",
+    "prepMinutes": 10,
     "kind": "SOLD",
     "category": {
       "id": 5,
@@ -2616,6 +2686,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "KITCHEN",
+    "prepMinutes": 10,
     "kind": "SOLD",
     "category": {
       "id": 5,
@@ -2653,6 +2724,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -2690,6 +2762,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "KITCHEN",
+    "prepMinutes": 20,
     "kind": "SOLD",
     "category": {
       "id": 7,
@@ -2727,6 +2800,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "DRINKS",
+    "prepMinutes": 5,
     "kind": "SOLD",
     "category": {
       "id": 1,
@@ -2764,6 +2838,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -2801,6 +2876,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -2838,6 +2914,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "KITCHEN",
+    "prepMinutes": 5,
     "kind": "SOLD",
     "category": {
       "id": 8,
@@ -2875,6 +2952,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "DRINKS",
+    "prepMinutes": 5,
     "kind": "SOLD",
     "category": {
       "id": 2,
@@ -2912,6 +2990,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -2949,6 +3028,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "DRINKS",
+    "prepMinutes": 5,
     "kind": "SOLD",
     "category": {
       "id": 1,
@@ -2986,6 +3066,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "DRINKS",
+    "prepMinutes": 5,
     "kind": "SOLD",
     "category": {
       "id": 1,
@@ -3023,6 +3104,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "DRINKS",
+    "prepMinutes": 5,
     "kind": "SOLD",
     "category": {
       "id": 1,
@@ -3060,6 +3142,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "DRINKS",
+    "prepMinutes": 5,
     "kind": "SOLD",
     "category": {
       "id": 2,
@@ -3097,6 +3180,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -3134,6 +3218,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -3171,6 +3256,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "KITCHEN",
+    "prepMinutes": 20,
     "kind": "SOLD",
     "category": {
       "id": 7,
@@ -3208,6 +3294,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -3245,6 +3332,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": 2,
     "kind": "SOLD",
     "category": {
       "id": 3,
@@ -3282,6 +3370,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -3319,6 +3408,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -3356,6 +3446,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -3393,6 +3484,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "KITCHEN",
+    "prepMinutes": 10,
     "kind": "SOLD",
     "category": {
       "id": 4,
@@ -3430,6 +3522,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -3467,6 +3560,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "KITCHEN",
+    "prepMinutes": 10,
     "kind": "SOLD",
     "category": {
       "id": 4,
@@ -3504,6 +3598,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -3541,6 +3636,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -3578,6 +3674,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -3615,6 +3712,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "DRINKS",
+    "prepMinutes": 5,
     "kind": "SOLD",
     "category": {
       "id": 2,
@@ -3652,6 +3750,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "DRINKS",
+    "prepMinutes": 5,
     "kind": "SOLD",
     "category": {
       "id": 2,
@@ -3689,6 +3788,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "DRINKS",
+    "prepMinutes": 5,
     "kind": "SOLD",
     "category": {
       "id": 2,
@@ -3726,6 +3826,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "DRINKS",
+    "prepMinutes": 5,
     "kind": "SOLD",
     "category": {
       "id": 2,
@@ -3763,6 +3864,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "DRINKS",
+    "prepMinutes": 5,
     "kind": "SOLD",
     "category": {
       "id": 2,
@@ -3800,6 +3902,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "DRINKS",
+    "prepMinutes": 5,
     "kind": "SOLD",
     "category": {
       "id": 2,
@@ -3837,6 +3940,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -3874,6 +3978,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -3911,6 +4016,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -3948,6 +4054,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -3985,6 +4092,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "KITCHEN",
+    "prepMinutes": 10,
     "kind": "SOLD",
     "category": {
       "id": 4,
@@ -4022,6 +4130,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "KITCHEN",
+    "prepMinutes": 15,
     "kind": "SOLD",
     "category": {
       "id": 6,
@@ -4059,6 +4168,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "KITCHEN",
+    "prepMinutes": 15,
     "kind": "SOLD",
     "category": {
       "id": 6,
@@ -4096,6 +4206,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -4133,6 +4244,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -4170,6 +4282,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -4207,6 +4320,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "KITCHEN",
+    "prepMinutes": 10,
     "kind": "SOLD",
     "category": {
       "id": 4,
@@ -4244,6 +4358,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "DRINKS",
+    "prepMinutes": 5,
     "kind": "SOLD",
     "category": {
       "id": 1,
@@ -4281,6 +4396,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -4318,6 +4434,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "DRINKS",
+    "prepMinutes": 5,
     "kind": "SOLD",
     "category": {
       "id": 1,
@@ -4355,6 +4472,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -4392,6 +4510,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "DRINKS",
+    "prepMinutes": 5,
     "kind": "SOLD",
     "category": {
       "id": 1,
@@ -4429,6 +4548,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "DRINKS",
+    "prepMinutes": 5,
     "kind": "SOLD",
     "category": {
       "id": 1,
@@ -4466,6 +4586,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -4503,6 +4624,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": 5,
     "kind": "SOLD",
     "category": {
       "id": 8,
@@ -4540,6 +4662,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -4577,6 +4700,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -4614,6 +4738,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -4651,6 +4776,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -4688,6 +4814,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -4725,6 +4852,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "KITCHEN",
+    "prepMinutes": 15,
     "kind": "SOLD",
     "category": {
       "id": 6,
@@ -4762,6 +4890,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -4799,6 +4928,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -4836,6 +4966,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "KITCHEN",
+    "prepMinutes": 20,
     "kind": "SOLD",
     "category": {
       "id": 7,
@@ -4873,6 +5004,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -4910,6 +5042,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -4947,6 +5080,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -4984,6 +5118,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "KITCHEN",
+    "prepMinutes": 5,
     "kind": "SOLD",
     "category": {
       "id": 8,
@@ -5021,6 +5156,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "DRINKS",
+    "prepMinutes": 2,
     "kind": "SOLD",
     "category": {
       "id": 3,
@@ -5058,6 +5194,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": 2,
     "kind": "SOLD",
     "category": {
       "id": 3,
@@ -5095,6 +5232,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -5132,6 +5270,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -5169,6 +5308,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "DRINKS",
+    "prepMinutes": 5,
     "kind": "SOLD",
     "category": {
       "id": 1,
@@ -5206,6 +5346,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -5243,6 +5384,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -5280,6 +5422,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -5317,6 +5460,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -5354,6 +5498,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -5391,6 +5536,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -5428,6 +5574,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "DRINKS",
+    "prepMinutes": 5,
     "kind": "SOLD",
     "category": {
       "id": 2,
@@ -5465,6 +5612,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -5502,6 +5650,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -5539,6 +5688,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -5576,6 +5726,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -5613,6 +5764,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -5650,6 +5802,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": 5,
     "kind": "SOLD",
     "category": {
       "id": 8,
@@ -5687,6 +5840,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -5724,6 +5878,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -5761,6 +5916,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -5798,6 +5954,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -5835,6 +5992,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -5872,6 +6030,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -5909,6 +6068,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -5946,6 +6106,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "DRINKS",
+    "prepMinutes": 5,
     "kind": "SOLD",
     "category": {
       "id": 1,
@@ -5983,6 +6144,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -6020,6 +6182,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": 2,
     "kind": "SOLD",
     "category": {
       "id": 3,
@@ -6057,6 +6220,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -6094,6 +6258,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "DRINKS",
+    "prepMinutes": 5,
     "kind": "SOLD",
     "category": {
       "id": 2,
@@ -6131,6 +6296,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "DRINKS",
+    "prepMinutes": 5,
     "kind": "SOLD",
     "category": {
       "id": 1,
@@ -6168,6 +6334,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "NONE",
+    "prepMinutes": null,
     "kind": "RAW",
     "category": {
       "id": 11,
@@ -6205,6 +6372,7 @@
     "priceChangedAt": null,
     "scaleCode": null,
     "station": "DRINKS",
+    "prepMinutes": 5,
     "kind": "SOLD",
     "category": {
       "id": 1,

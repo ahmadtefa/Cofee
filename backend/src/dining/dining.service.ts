@@ -529,7 +529,7 @@ export class DiningService {
 
   // ---------- الوصفات ----------
   async recipe(itemId: number) {
-    const item = await this.db.item.findFirst({ where: { id: itemId }, select: { id: true, name: true, unitType: true, costPiasters: true, pricePiasters: true, kind: true } });
+    const item = await this.db.item.findFirst({ where: { id: itemId }, select: { id: true, name: true, unitType: true, costPiasters: true, pricePiasters: true, kind: true, station: true, prepMinutes: true } });
     if (!item) fail('الصنف مش موجود.', 'اختار صنف من قائمة الأصناف.');
     const parts = await this.db.recipeComponent.findMany({ where: { itemId }, include: { component: { select: { id: true, name: true, unitType: true, costPiasters: true, stock: true } } } });
     const cost = parts.reduce((sum, p) => sum + (p.component.unitType === 'WEIGHT'

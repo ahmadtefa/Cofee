@@ -33,6 +33,8 @@ class _RecipeScreenState extends State<RecipeScreen> {
   bool saving = false;
   // المحطة: نفس حقل الصنف `station` — بتتغير من هنا ومن شاشة الأصناف، ومصدر واحد للحقيقة
   String station = 'NONE';
+  // وقت تحضير الصنف بالدقايق (فاضي = وقت المحطة من إعدادات المطعم)
+  final prep = TextEditingController();
   int cost = 0;
   int profit = 0;
   int price = 0;
@@ -44,6 +46,7 @@ class _RecipeScreenState extends State<RecipeScreen> {
 
   @override
   void dispose() {
+    prep.dispose();
     for (final r in rows) { r.qty.dispose(); }
     super.dispose();
   }
@@ -58,6 +61,7 @@ class _RecipeScreenState extends State<RecipeScreen> {
       if (!mounted) return;
       setState(() {
         station = '${item['station'] ?? 'NONE'}';
+        prep.text = item['prepMinutes'] == null ? '' : '${item['prepMinutes']}';
         price = (item['pricePiasters'] as num?)?.toInt() ?? 0;
         cost = (r['costPiasters'] as num?)?.toInt() ?? 0;
         profit = (r['profitPiasters'] as num?)?.toInt() ?? 0;
@@ -94,7 +98,8 @@ class _RecipeScreenState extends State<RecipeScreen> {
       }
       // المحطة بتتحفظ على الصنف نفسه (مش حقل تاني في الوصفة) عشان تبان في شاشة الأصناف وكارت الصنف
       if (widget.api.can('items_edit')) {
-        await widget.api.put('/items/${widget.itemId}', {'station': station});
+        final pm = int.tryParse(prep.text.trim());
+        await widget.api.put('/items/${widget.itemId}', {'station': station, 'prepMinutes': (pm != null && pm > 0) ? pm : null});
       }
       final r = await widget.api.put('/items/${widget.itemId}/recipe', {'parts': parts}) as Map<String, dynamic>;
       if (!mounted) return;
@@ -141,6 +146,9 @@ class _RecipeScreenState extends State<RecipeScreen> {
             ],
             onChanged: saving ? null : (v) => setState(() => station = v ?? 'NONE'),
           ),
+          const SizedBox(height: 8),
+          TextField(key: const Key('recipePrep'), controller: prep, keyboardType: TextInputType.number,
+            decoration: const InputDecoration(labelText: 'وقت التحضير (دقايق)', helperText: 'فاضي = وقت المحطة من الإعدادات', isDense: true)),
         ]))),
         const SizedBox(height: 12),
         Card(child: Padding(padding: const EdgeInsets.all(14), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
