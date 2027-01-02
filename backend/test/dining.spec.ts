@@ -233,7 +233,7 @@ describe('المطعم: ترابيزات وطلبات ومطبخ ووصفات و
     expect(wasted!.note ?? '').toContain('العميل غيّر رأيه');
     const logged = await db.auditLog.findFirst({ where: { action: 'order_cancel_after_prep' }, orderBy: { id: 'desc' } });
     expect(logged!.detail).toContain('العميل غيّر رأيه');
-    await request(h).post(`/dining/sessions/${s.id}/cancel`).set(auth()).send({}).expect(201);
+    await request(h).post(`/dining/sessions/${s.id}/cancel`).set(auth()).send({ reason: 'العميل غيّر رأيه' }).expect(201);
   });
 
   it('طلب الـQR المكرر خلال دقيقتين بيترفض', async () => {
@@ -435,7 +435,7 @@ describe('المطعم: ترابيزات وطلبات ومطبخ ووصفات و
     expect(again.status).toBe('PREPARING'); expect(again.readyAt).toBeNull();
     const logged = await db.auditLog.findFirst({ where: { action: 'kitchen_back' }, orderBy: { id: 'desc' } });
     expect(logged).toBeTruthy();
-    await request(h).post(`/dining/sessions/${s.id}/cancel`).set(auth()).send({}).expect(201);
+    await request(h).post(`/dining/sessions/${s.id}/cancel`).set(auth()).send({ reason: 'تنظيف الاختبار' }).expect(201);
   });
 
   it('صفحة منيو العميل بتفتح من الـQR، وكروت الترابيزات فيها QR الطلب وQR الواي فاي', async () => {
