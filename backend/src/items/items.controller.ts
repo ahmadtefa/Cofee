@@ -54,7 +54,7 @@ export class ItemsController {
     const items = await this.db.item.findMany({ where: { active: true }, include: { category: true }, orderBy: { name: 'asc' } });
     const rows: (string | number | null)[][] = [withCost ? HEADERS_AR : HEADERS_AR.filter(h => h !== 'التكلفة')];
     for (const i of items) {
-      const row: (string | number | null)[] = [i.name, i.barcode ?? '', i.category?.name ?? '', (i.pricePiasters / 100).toFixed(2)];
+      const row: (string | number | null)[] = [i.name, i.nameEn ?? '', i.barcode ?? '', i.category?.name ?? '', (i.pricePiasters / 100).toFixed(2)];
       if (withCost) row.push((i.costPiasters / 100).toFixed(2));
       row.push(i.stock, i.minStock, i.unitType === 'WEIGHT' ? 'كيلو' : 'قطعة', i.shelf ?? '');
       rows.push(row);
@@ -105,7 +105,7 @@ export class ItemsController {
         const cost = withCost && row.costPiasters !== null ? row.costPiasters : existing?.costPiasters ?? 0;
         if (existing) {
           await tx.item.update({ where: { id: existing.id }, data: {
-            name: row.name, barcode: row.barcode ?? existing.barcode, categoryId,
+            name: row.name, ...(row.nameEn ? { nameEn: row.nameEn } : {}), barcode: row.barcode ?? existing.barcode, categoryId,
             ...(withCost ? { costPiasters: cost } : {}), pricePiasters: row.pricePiasters!, minStock: row.minStock, shelf: row.shelf,
           } });
           if (row.stock !== null && row.stock !== existing.stock)
@@ -113,7 +113,7 @@ export class ItemsController {
           updated++;
         } else {
           const it = await tx.item.create({ data: { activityId: act(), 
-            name: row.name, barcode: row.barcode, categoryId, unitType: row.unitType, unit: row.unitType === 'WEIGHT' ? 'كجم' : 'قطعة',
+            name: row.name, nameEn: row.nameEn, barcode: row.barcode, categoryId, unitType: row.unitType, unit: row.unitType === 'WEIGHT' ? 'كجم' : 'قطعة',
             costPiasters: cost, pricePiasters: row.pricePiasters!, minStock: row.minStock, shelf: row.shelf,
           } });
           if (row.stock && row.stock > 0) await this.stock.move(tx, it.id, 'RECEIVE', row.stock, userId, 'رصيد أول المدة');

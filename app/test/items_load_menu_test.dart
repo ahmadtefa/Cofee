@@ -49,17 +49,18 @@ void main() {
 
     expect(calls, contains('POST /catalog/seed'));
     expect(t.widget<Text>(find.byKey(const Key('itemsCount'))).data, contains('2'));
-    // بعد ما الأصناف نزلت، ملاحظة «مفيش أصناف» والزرار بيختفوا
+    // بعد ما الأصناف نزلت، ملاحظة «مفيش أصناف» بتختفي، والزرار بيفضل موجود (شغال في أي وقت)
     expect(find.byKey(const Key('itemsEmptyNote')), findsNothing);
-    expect(find.byKey(const Key('loadReadyMenu')), findsNothing);
+    expect(find.byKey(const Key('loadReadyMenu')), findsOneWidget);
     expect(t.takeException(), isNull);
   });
 
-  testWidgets('شاشة فيها أصناف: مفيش زرار تحميل ولا ملاحظة فاضي', (t) async {
+  testWidgets('شاشة فيها أصناف: الزرار لسه موجود، وما بيدوسش لوحده', (t) async {
     final calls = <String>[];
     await open(t, startWith: menu, calls: calls);
     expect(t.widget<Text>(find.byKey(const Key('itemsCount'))).data, contains('2'));
-    expect(find.byKey(const Key('loadReadyMenu')), findsNothing);
+    // الزرار شغال في أي وقت (أحمد، ٢ يناير: عايز زرار واضح يحمّل الأصناف الجاهزة في أي وقت)
+    expect(find.byKey(const Key('loadReadyMenu')), findsOneWidget);
     expect(find.byKey(const Key('itemsEmptyNote')), findsNothing);
     expect(calls.where((c) => c.startsWith('POST /catalog/seed')), isEmpty);
   });

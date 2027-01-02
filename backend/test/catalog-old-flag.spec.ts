@@ -49,6 +49,47 @@ describe('ready menu: an old "already loaded" flag does not leave the shop empty
     expect((await db.setting.findUnique({ where: { key: key() } }))!.value).toBe(`2:${total}`);
   });
 
+  it('صنف واحد عمله صاحب المحل + علامة «2:1»: القايمة الجاهزة بتتكمّل والصنف بتاعه ما بيتلمسش', async () => {
+    // نفس حالة جهاز أحمد بعد الترقية: صنف واحد (شاي خفيف بدون باركود) وعلامة بتقول «اتحمّل خلاص»
+    await db.recipeComponent.deleteMany({ where: { activityId: act } });
+    await db.itemOption.deleteMany({ where: { activityId: act } });
+    await db.itemOptionGroup.deleteMany({ where: { activityId: act } });
+    await db.itemUnit.deleteMany({ where: { activityId: act } });
+    await db.item.deleteMany({ where: { activityId: act } });
+    await db.category.deleteMany({ where: { activityId: act } });
+    const mine = await db.item.create({ data: { activityId: act, name: 'شاي خفيف بدون باركود', pricePiasters: 1000, unitType: 'PIECE', unit: 'قطعة' } });
+    await db.setting.deleteMany({ where: { key: key() } });
+    await db.setting.create({ data: { key: key(), value: '2:1' } });
+
+    const r = await request(h).get('/items').set(A1(owner)).expect(200);
+    expect(r.body.length).toBe(total + 1);
+    // الصنف اللي عمله صاحب المحل زي ما هو بالسعر والاسم
+    const after = await db.item.findUnique({ where: { id: mine.id } });
+    expect(after?.name).toBe('شاي خفيف بدون باركود');
+    expect(after?.pricePiasters).toBe(1000);
+    // والعلامة اتكتبت بعدد الأصناف الحقيقي
+    expect((await db.setting.findUnique({ where: { key: key() } }))!.value).toBe(`2:${total + 1}`);
+  });
+
+  it('زرار «حمّل القائمة الجاهزة»: بيضيف الناقص، وما بيلمسش صنف عدّله صاحب المحل', async () => {
+    // صاحب المحل عدّل سعر صنف من القايمة وضاف صنف عنده
+    const latte = (await db.item.findFirst({ where: { activityId: act, name: 'لاتيه' } }))!;
+    await db.item.update({ where: { id: latte.id }, data: { pricePiasters: 9999 } });
+    const custom = await db.item.create({ data: { activityId: act, name: 'صنف المحل', pricePiasters: 700, unitType: 'PIECE', unit: 'قطعة' } });
+    // ونشيل صنفين من القايمة عشان الزرار يرجّعهم
+    const tea = (await db.item.findFirst({ where: { activityId: act, name: 'شاي أخضر' } }))!;
+    await db.item.delete({ where: { id: tea.id } });
+
+    const before = await db.item.count({ where: { activityId: act } });
+    const r = await request(h).post('/catalog/seed').set(A1(owner)).send({ template: 'RESTAURANT' }).expect(201);
+    expect(r.body.items).toBe(1); // الصنف اللي اتشال رجع
+    expect(r.body.skipped).toBeGreaterThan(50); // والباقي موجود فمااتلمسش
+    expect(await db.item.count({ where: { activityId: act } })).toBe(before + 1);
+    // السعر اللي عدّله صاحب المحل ما اتغيرش، وصنفه لسه موجود
+    expect((await db.item.findUnique({ where: { id: latte.id } }))!.pricePiasters).toBe(9999);
+    expect(await db.item.findUnique({ where: { id: custom.id } })).toBeTruthy();
+  });
+
   it('بعد التحميل الناجح، مسح الأصناف قرار صاحب المحل ومش بنرجّعها', async () => {
     await db.recipeComponent.deleteMany({ where: { activityId: act } });
     await db.itemOption.deleteMany({ where: { activityId: act } });

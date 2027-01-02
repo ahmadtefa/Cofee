@@ -44,16 +44,22 @@ export class CatalogService {
     const key = `catalogSeeded:${id}`;
     const flagged = (await this.db.setting.findUnique({ where: { key } }))?.value;
     const items = await this.db.item.count({ where: { activityId: id } });
-    // العلامة الجديدة بتحمل عدد الأصناف اللي اتحمّلت (`2:<العدد>`)، والقديمة كانت '1'.
-    // الفرقتين مهمين: علامة '1' ونشاط مفيهوش ولا صنف معناها إن التحميل فشل في نسخة قديمة
-    // كانت بتكتب العلامة قبل التحميل — والمنيو يفضل فاضي للأبد (ده اللي حصل عند أحمد).
-    // علامة بالشكل الجديد وعدد أصناف صفر معناها إن صاحب المحل مسحهم بنفسه، وده حقه، مانرجّعهمش.
     const markedWithCount = typeof flagged === 'string' && flagged.startsWith('2:');
+    // الحكم من الأصناف نفسها مش من العلامة: العلامة في نسخ قديمة كانت بتتكتب قبل التحميل،
+    // فبقت تقول «اتحمّل خلاص» والمنيو فاضي (عيب أحمد: صنف واحد والقايمة الجاهزة مش موجودة).
+    const fromCatalog = await runInActivity(id, () => this.catalogPresentCount());
+    if (items > 0 && fromCatalog === 0) {
+      console.warn(`[catalog] النشاط ${id} فيه ${items} صنف ومفيش ولا صنف من القائمة الجاهزة — بنكمّل التحميل`);
+      const r = await runInActivity(id, () => this.load('RESTAURANT'));
+      const after = await this.db.item.count({ where: { activityId: id } });
+      await this.db.setting.upsert({ where: { key }, create: { key, value: `2:${after}` }, update: { value: `2:${after}` } });
+      return { loaded: true as const, reason: 'catalog-missing', ...r };
+    }
     if (items > 0) {
       // الأسماء الإنجليزية بتتضاف للقايمة اللي اتحمّلت قبل كده (مرة واحدة، ولو فاضية بس)
       const filled = await runInActivity(id, () => this.fillEnglishNames()).catch(() => 0);
       if (!markedWithCount) await this.db.setting.upsert({ where: { key }, create: { key, value: `2:${items}` }, update: { value: `2:${items}` } });
-      return { loaded: false as const, reason: 'has-items', englishNames: filled };
+      return { loaded: false as const, reason: 'has-catalog', englishNames: filled };
     }
     if (markedWithCount) return { loaded: false as const, reason: 'owner-emptied' };
     if (flagged != null) {
@@ -65,6 +71,12 @@ export class CatalogService {
     const after = await this.db.item.count({ where: { activityId: id } });
     await this.db.setting.upsert({ where: { key }, create: { key, value: `2:${after}` }, update: { value: `2:${after}` } });
     return { loaded: true as const, ...r };
+  }
+
+  /** كام صنف في النشاط اسمه من أسماء القائمة الجاهزة (أصناف البيع أو المواد الخام). */
+  private async catalogPresentCount() {
+    const names = [...RESTAURANT_ITEMS.map(i => i.name), ...RESTAURANT_RAW.map(r => r.name)];
+    return this.db.item.count({ where: { name: { in: names } } });
   }
 
   /** الأسماء الإنجليزية للقايمة الجاهزة على الأصناف اللي لسه فاضية (ما بنلمسش اسم كتبه المحل). */

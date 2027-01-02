@@ -97,13 +97,20 @@ class _ItemsScreenState extends State<ItemsScreen> {
   }
 
   /// المنيو الجاهز من الشاشة نفسها (مش من السيرفر بس): صاحب المحل بيدوس ويشوف الأصناف.
+  /// شغال في أي وقت: بيضيف الناقص بالاسم، وما بيلمسش صنف موجود ولا سعر عدّله هو.
   Future<void> _loadReadyMenu() async {
     setState(() => loadingMenu = true);
     try {
-      final r = await guard(context, () => widget.api.post('/catalog/seed', {'template': 'RESTAURANT'}));
+      final r = await guard(context, () => widget.api.post('/catalog/seed', {'template': 'RESTAURANT'})) as Map<String, dynamic>?;
       if (r == null) return;
       await _load();
-      if (mounted) toast(context, 'المنيو اتحمّل — ${items.length} صنف في الشاشة');
+      final added = (r['items'] ?? 0) + (r['raw'] ?? 0);
+      final skipped = r['skipped'] ?? 0;
+      final recipes = r['recipes'] ?? 0;
+      if (!mounted) return;
+      toast(context, added == 0
+          ? 'كل أصناف القائمة الجاهزة موجودة ($skipped صنف) — مفيش حاجة اتضافت'
+          : 'اتضاف $added صنف ($recipes وصفة) — $skipped صنف موجود ما اتلمسش');
     } finally {
       if (mounted) setState(() => loadingMenu = false);
     }
@@ -179,6 +186,8 @@ class _ItemsScreenState extends State<ItemsScreen> {
       if (!priceTouched) price.text = fmtMoney(priceFromCost(c, _pctOf(mSale.text, setSale))).replaceAll(',', '');
       refresh?.call();
     }
+    // المحطة: هي اللي بتحدد الصنف بيروح لتذاكر المطبخ ولا البار ولا مفيش تذكرة خالص
+    var station = '${it?['station'] ?? 'NONE'}';
     var units = <Map<String, dynamic>>[for (final u in (it?['units'] as List? ?? [])) Map<String, dynamic>.from(u as Map)];
     var unitsChanged = false;
     Uint8List? newPic; // picked, already shrunk
@@ -271,6 +280,17 @@ class _ItemsScreenState extends State<ItemsScreen> {
                 Text('سعر البيع: ${fmtMoney(saleNow())}', key: const Key('autoSalePrice')),
               ])),
           ],
+          DropdownButtonFormField<String>(
+            key: const Key('stationField'),
+            initialValue: station,
+            decoration: const InputDecoration(labelText: 'المحطة (بتحدد تذاكر المطبخ ولا البار)'),
+            items: const [
+              DropdownMenuItem<String>(value: 'NONE', child: Text('بدون محطة (مفيش تذكرة)')),
+              DropdownMenuItem<String>(value: 'KITCHEN', child: Text('مطبخ')),
+              DropdownMenuItem<String>(value: 'DRINKS', child: Text('بار')),
+            ],
+            onChanged: (v) => setD(() => station = v ?? 'NONE'),
+          ),
           TextField(controller: min, decoration: InputDecoration(labelText: weight ? 'حد الطلب (جرام)' : 'حد الطلب (تنبيه نقص)')),
           TextField(key: const Key('shelfField'), controller: shelf, decoration: const InputDecoration(labelText: 'المكان (رف / درج - اختياري)')),
           // The code is what matches this item to the office's item when it has
@@ -289,7 +309,7 @@ class _ItemsScreenState extends State<ItemsScreen> {
     if (ok != true || !mounted) return;
     final p = parseMoney(price.text), c = parseMoney(cost.text.isEmpty ? '0' : cost.text);
     if (p == null || c == null) { toast(context, 'السعر غير صحيح. اكتب أرقام فقط مثل 25 أو 25.50.', error: true); return; }
-    final body = {'name': name.text, 'nameEn': nameEn.text.trim(), 'code': code.text.trim(), 'barcode': bc.text.trim(), 'pricePiasters': p, 'costPiasters': c, 'minStock': int.tryParse(min.text) ?? 0,
+    final body = {'name': name.text, 'nameEn': nameEn.text.trim(), 'code': code.text.trim(), 'barcode': bc.text.trim(), 'pricePiasters': p, 'costPiasters': c, 'minStock': int.tryParse(min.text) ?? 0, 'station': station,
       'hasExpiry': expiry, 'categoryId': cat, 'shelf': shelf.text.trim(), if (suppliers != null) 'supplierId': supplier, if (weight) 'scaleCode': scaleCode.text.trim(), if (it == null) 'unitType': weight ? 'WEIGHT' : 'PIECE',
       // النسب اللي الصنف اتعمل بيها؛ فاضية = ياخد نسبة الإعدادات
       // مصدر السعر: محسوب من النسبة (AUTO) أو محدد بإيد (MANUAL). أي تعديل يدوي على السعر يخليه MANUAL.
@@ -439,7 +459,12 @@ class _ItemsScreenState extends State<ItemsScreen> {
       Color moveC(String t) => (t == 'SALE' || t == 'RETURN') ? saleC : (t == 'PURCHASE' || t == 'PURCHASE_RETURN' || t == 'RECEIVE') ? buyC : (dark ? Colors.grey.shade400 : Colors.grey.shade700);
       Widget dot(Color c, String label) => Row(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.circle, size: 10, color: c), const SizedBox(width: 4), Text(label, style: TextStyle(fontSize: 12, color: c))]);
       return AlertDialog(scrollable: true,
-        title: Text('كارت الصنف: ${c['item']['name']}'),
+        title: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+          Text('كارت الصنف: ${c['item']['name']}'),
+          // المحطة: من هنا بيتعرف الصنف بيروح لتذاكر المطبخ ولا البار (أو مفيش تذكرة)
+          Text('المحطة: ${c['item']['station'] == 'KITCHEN' ? 'مطبخ' : (c['item']['station'] == 'DRINKS' ? 'بار' : 'بدون محطة (مفيش تذكرة)')}',
+            key: const Key('cardStation'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500)),
+        ]),
         // كارت أكبر وخط أوضح (أحمد ٢١:٠٢)
         content: SizedBox(width: 820, height: 620, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('الرصيد الحالي: ${fmtQty(w, c['item']['stock'])}${c['item']['shelf'] != null ? '  -  ${c['item']['shelf']}' : ''}  -  الفترة: ${c['from']} إلى ${c['to']}', key: const Key('cardHead'), style: const TextStyle(fontSize: 16)),
@@ -703,6 +728,11 @@ class _ItemsScreenState extends State<ItemsScreen> {
             if (edit && !paired) TextButton.icon(key: const Key('bulkPrice'), onPressed: items.isEmpty ? null : () async { if (await showBulkPrice(context, widget.api, [for (final i in items) i['id'] as int])) _load(); }, icon: const Icon(Icons.price_change_outlined), label: const Text('الأسعار')),
             if (edit) TextButton(key: const Key('templateItems'), onPressed: _template, child: const Text('قالب فاضي')),
             if (edit && !paired) FilledButton.icon(key: const Key('addItem'), onPressed: () => _edit(), icon: const Icon(Icons.add), label: const Text('صنف جديد')),
+            // الزرار ده في أي وقت مش بس لما الشاشة تبقى فاضية: الترقية من نسخة قديمة سابت
+            // أصناف ناقصة عند أحمد، وهو محتاج مخرج واضح من غير ما يستنى حد.
+            if (!paired) TextButton.icon(key: const Key('loadReadyMenu'), onPressed: loadingMenu ? null : _loadReadyMenu,
+              icon: const Icon(Icons.download_for_offline_outlined, size: 18),
+              label: Text(loadingMenu ? 'بيحمّل...' : 'حمّل الأصناف الجاهزة')),
           ];
           if (MediaQuery.sizeOf(context).width < 700) { // phone: search on its own line, buttons wrap under it
             return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [search, Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: tools)]);
@@ -715,20 +745,8 @@ class _ItemsScreenState extends State<ItemsScreen> {
         // على الموبايل الزرار بينزل تحت النص بعرض الشاشة: الصف الأفقي كان بيعمل overflow في ٣٦٠.
         if (items.isEmpty && !paired) Padding(
           padding: const EdgeInsets.symmetric(vertical: 6),
-          child: LayoutBuilder(builder: (context, box) {
-            final note = const Text('مفيش أصناف في الشاشة. حمّل منيو المطعم والكافيه الجاهز وتقدر تعدّله بعد كده.',
-              key: Key('itemsEmptyNote'), style: TextStyle(fontSize: 12));
-            final button = FilledButton.icon(
-              key: const Key('loadReadyMenu'),
-              onPressed: loadingMenu ? null : _loadReadyMenu,
-              icon: const Icon(Icons.download_for_offline_outlined),
-              label: Text(loadingMenu ? 'بيحمّل...' : 'حمّل المنيو الجاهز'),
-            );
-            if (box.maxWidth < 600) {
-              return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [note, const SizedBox(height: 6), button]);
-            }
-            return Row(children: [Expanded(child: note), const SizedBox(width: 8), button]);
-          }),
+          child: const Text('مفيش أصناف في الشاشة. دوس «حمّل الأصناف الجاهزة» فوق وتقدر تعدّلها بعد كده.',
+            key: Key('itemsEmptyNote'), style: TextStyle(fontSize: 12)),
         ),
         Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: Text('عدد الأصناف المعروضة: ${items.length}', key: const Key('itemsCount'), style: const TextStyle(fontSize: 12))),
         Expanded(child: LayoutBuilder(builder: (context, box) {

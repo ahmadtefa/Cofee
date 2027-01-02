@@ -130,6 +130,7 @@ export class DiningController {
   }
 
   // ---- الوصفات ----
+  @NeedAny('sell', 'items_edit', 'cost', 'reports') @Get('recipes') recipes(@Query('all') all?: string) { return this.d.recipes(all === '1' || all === 'true'); }
   @NeedAny('sell', 'items_edit', 'cost') @Get('items/:id/recipe') recipe(@Param('id', ParseIntPipe) id: number) { return this.d.recipe(id); }
   @Need('items_edit') @Put('items/:id/recipe') saveRecipe(@Param('id', ParseIntPipe) id: number, @Body() b: any) {
     return this.d.saveRecipe(id, b?.parts ?? []);

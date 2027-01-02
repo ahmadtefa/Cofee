@@ -223,6 +223,6 @@ export class MenuController {
       throw e;
     }
     const sent = await this.dining.send(0, session.id, added.roundId);
-    return { ok: true, tableNumber: table.number, sessionId: session.id, lines: lines.length, tickets: sent.tickets };
+    return { ok: true, tableNumber: table.number, sessionId: session.id, lines: lines.length, tickets: sent.tickets, stations: sent.stations ?? [] };
   }
 }

@@ -224,7 +224,16 @@ function flush(){
       q('send').disabled=false;
       if(x.j&&x.j.duplicate){drop('pending');cart=[];sync();toast('طلبك وصل خلاص.');q('status').hidden=false;poll();return;}
       if(!x.ok){drop('pending');toast(x.j.message||'مش قادر أبعت الطلب');return;}
-      drop('pending');cart=[];sync();toast('وصل طلبك للمطبخ.');q('status').hidden=false;poll();
+      drop('pending');cart=[];sync();
+      // الرسالة بتقول اللي حصل فعلًا: المطبخ ولا البار، ولا الاتنين، ولا الطلب ما اترسلش لأي محطة
+      const st=(x.j&&x.j.stations)||[];
+      const has=(s)=>st.indexOf(s)>=0;
+      toast(has('KITCHEN')&&has('DRINKS')?'طلبك اترسل للمطبخ والبار.'
+        :has('KITCHEN')?'طلبك اترسل للمطبخ.'
+        :has('DRINKS')?'طلبك اترسل للبار.'
+        :(x.j&&x.j.tickets>0)?'طلبك اترسل.'
+        :'طلبك اتسجل بس ما اترسلش لأي محطة — كلّم الكاشير.');
+      q('status').hidden=false;poll();
     }).catch(function(){q('send').disabled=false;q('offline').hidden=false;toast('الطلب محفوظ على الموبايل، هيتصرف أول ما النت يرجع.');});
 }
 function poll(){

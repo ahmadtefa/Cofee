@@ -40,6 +40,7 @@ import { LoyaltyService } from './loyalty/loyalty.service';
 import { DisplayController, TvController } from './display/display.controller';
 import { KayanController } from './kayan/kayan.controller';
 import { KayanService } from './kayan/kayan.service';
+import { StationController } from './station/station.controller';
 import { DataVersionController } from './common/data-version.controller';
 import { AuditLockService } from './common/audit-lock';
 import { AccountsController } from './accounts/accounts.controller';
@@ -63,7 +64,7 @@ export { jwtSecret };
 
 @Module({
   imports: [JwtModule.registerAsync({ global: true, useFactory: () => ({ secret: jwtSecret(), signOptions: { expiresIn: '12h' } }) })],
-  controllers: [CatalogController, ScreensController, MenuPageController, CardsAssetController, CardsController, DiningController, KitchenController, MenuController, AccountsController, StocktakesController, PingController, AuthController, UsersController, ProfileController, ItemsController, CategoriesController, StockController, SalesController, ReportsController, ExpensesController, PartiesController, NetworkController, CertificateController, SettingsController, LicenseController, BackupController, PurchasesController, AlertsController, SetupController, LoyaltyController, ActivitiesController, AuditController, KayanController, DisplayController, TvController, DataVersionController],
+  controllers: [StationController, CatalogController, ScreensController, MenuPageController, CardsAssetController, CardsController, DiningController, KitchenController, MenuController, AccountsController, StocktakesController, PingController, AuthController, UsersController, ProfileController, ItemsController, CategoriesController, StockController, SalesController, ReportsController, ExpensesController, PartiesController, NetworkController, CertificateController, SettingsController, LicenseController, BackupController, PurchasesController, AlertsController, SetupController, LoyaltyController, ActivitiesController, AuditController, KayanController, DisplayController, TvController, DataVersionController],
   providers: [CatalogService, DiningService, VarianceService, KitchenService, AuditLockService, AccountsService, KayanService, LoyaltyService, PrismaService, LicenseService, BackupService, AuthService, StockService, SalesService, PurchasesService, ShiftsService, DrawerService, { provide: APP_FILTER, useClass: DbErrorsFilter }, { provide: APP_GUARD, useClass: AuthGuard }, { provide: APP_INTERCEPTOR, useClass: ActivityInterceptor }, { provide: APP_INTERCEPTOR, useClass: HideCostInterceptor }],
 })
 export class AppModule {}

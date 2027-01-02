@@ -333,15 +333,20 @@ export class DiningService {
       // إعداد أحمد: التحصيل والإرسال ما يتوقفوش أبدًا عشان المخزون (افتراضي: مسموح بالسالب)
       const blockShort = String((await tx.setting.findUnique({ where: { key: 'blockSettleOnShortStock' } }))?.value ?? '') === '1';
       const allowShort = !blockShort;
+      // المحطة الافتراضية: الصنف اللي محطته «بدون» بيروح للمطبخ (أو اللي صاحب المحل يختاره في الإعدادات)
+      // بدل ما تذكرة الطلب تضيع وما حدش يشوفها (أحمد: الشاي لازم يطلع تذكرة).
+      const defRaw = String((await tx.setting.findUnique({ where: { key: 'defaultStation' } }))?.value ?? '');
+      const defStation = defRaw === 'DRINKS' ? 'DRINKS' : defRaw === 'NONE' ? 'NONE' : 'KITCHEN';
       const tickets = new Map<string, number>();
       for (const l of drafts) {
-        if (l.station === 'NONE') continue;
-        const key = `${l.roundId}:${l.station}`;
+        const st = l.station === 'NONE' ? defStation : l.station;
+        if (st === 'NONE') continue;
+        const key = `${l.roundId}:${st}`;
         if (!tickets.has(key)) {
-          const t = await tx.kitchenTicket.create({ data: { activityId: act(), sessionId, roundId: l.roundId, station: l.station } });
+          const t = await tx.kitchenTicket.create({ data: { activityId: act(), sessionId, roundId: l.roundId, station: st } });
           tickets.set(key, t.id);
         }
-        await tx.orderLine.update({ where: { id: l.id }, data: { ticketId: tickets.get(key)! } });
+        await tx.orderLine.update({ where: { id: l.id }, data: { ticketId: tickets.get(key)!, station: st } });
       }
       for (const l of drafts) {
         // تذكرة اللعب ملهاش مخزون: بتتسجل في الدخل بس
@@ -360,7 +365,8 @@ export class DiningService {
         }
         await tx.orderLine.update({ where: { id: l.id }, data: { status: 'SENT', sentAt: new Date() } });
       }
-      return { tickets: tickets.size, lines: drafts.length };
+      const stations = [...new Set([...tickets.keys()].map((k) => k.split(':').pop()!))];
+      return { tickets: tickets.size, lines: drafts.length, stations };
     });
     // بعد خصم مكوّنات الوصفة: أي صنف مكوّناته خلصت بيتقفل من المنيو لوحده
     let closed: { id: number; name: string }[] = [];
@@ -487,6 +493,29 @@ export class DiningService {
     const cost = parts.reduce((sum, p) => sum + (p.component.unitType === 'WEIGHT'
       ? Math.round((p.component.costPiasters * p.qtyPerUnit) / 1000) : p.component.costPiasters * p.qtyPerUnit), 0);
     return { item, parts, costPiasters: cost, profitPiasters: item.pricePiasters - (parts.length ? cost : item.costPiasters) };
+  }
+
+  /** كل الوصفات في قايمة واحدة: شاشة «الوصفات» بتقرا من هنا بدل ما تنده على كل صنف لوحده. */
+  async recipes(includeEmpty = false) {
+    const items = await this.db.item.findMany({
+      where: { kind: { not: 'RAW' }, active: true },
+      select: { id: true, name: true, nameEn: true, station: true, pricePiasters: true, costPiasters: true, category: { select: { id: true, name: true } } },
+      orderBy: { name: 'asc' },
+    });
+    const parts = await this.db.recipeComponent.findMany({
+      where: { itemId: { in: items.map(i => i.id) } },
+      include: { component: { select: { id: true, name: true, unitType: true, costPiasters: true, stock: true } } },
+    });
+    const byItem = new Map<number, typeof parts>();
+    for (const p of parts) { const a = byItem.get(p.itemId) ?? []; a.push(p); byItem.set(p.itemId, a); }
+    const rows = items.map(i => {
+      const own = byItem.get(i.id) ?? [];
+      const cost = own.reduce((sum, p) => sum + (p.component.unitType === 'WEIGHT'
+        ? Math.round((p.component.costPiasters * p.qtyPerUnit) / 1000) : p.component.costPiasters * p.qtyPerUnit), 0);
+      return { id: i.id, name: i.name, nameEn: i.nameEn, station: i.station, category: i.category?.name ?? null, categoryId: i.category?.id ?? null,
+        parts: own.length, costPiasters: own.length ? cost : (i.costPiasters ?? 0), pricePiasters: i.pricePiasters, profitPiasters: i.pricePiasters - (own.length ? cost : (i.costPiasters ?? 0)) };
+    });
+    return { rows: includeEmpty ? rows : rows.filter(r => r.parts > 0), total: rows.length };
   }
 
   /** حفظ وصفة الصنف كاملة (بتمسح القديمة وتكتب الجديدة في نفس المعاملة). */

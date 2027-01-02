@@ -9,6 +9,7 @@ import '../images.dart';
 import '../api.dart';
 import 'cashier.dart';
 import 'home.dart';
+import 'recipes.dart';
 import 'items.dart';
 import 'stock.dart';
 import 'shift.dart';
@@ -250,6 +251,8 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       if (api.can('sell') || api.can('dining_serve')) ('المطبخ', Icons.soup_kitchen_outlined, KitchenScreen(api: api, station: 'KITCHEN')),
       if (api.can('sell') || api.can('dining_serve')) ('البار', Icons.local_cafe_outlined, KitchenScreen(api: api, station: 'DRINKS')),
       if (api.can('items_edit')) ('الأصناف', Icons.inventory_2, ItemsScreen(api: api)),
+      // الوصفات في مكانها الخاص (أحمد: عايزها في القايمة مش جوه كارت الصنف)
+      if (api.can('items_edit') || api.can('cost')) ('الوصفات', Icons.restaurant_menu, RecipesScreen(api: api)),
       // A tab for each store; only once the till is paired with the office, since before that there is one shop store.
       if (api.can('sell') && _kayan.state.configured) ('المخازن', Icons.warehouse_outlined, StoresScreen(api: api)),
       if (api.can('stock_manage')) ('المخزون', Icons.warehouse, StockScreen(api: api,

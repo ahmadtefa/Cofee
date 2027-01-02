@@ -4,7 +4,9 @@ import { runInActivity } from './activity-context';
 import { PrismaService } from '../prisma.service';
 
 /** Routes that run before an activity is chosen (login, setup, the activity list itself, the licence). */
-const OPEN = [/^\/auth\b/, /^\/setup\b/, /^\/ping\b/, /^\/activities\b/, /^\/license\b/, /^\/profile\/login\b/, /^\/server\.crt$/]; // الشهادة بيفتحها متصفح الموبايل من غير حساب ولا نشاط
+const OPEN = [/^\/auth\b/, /^\/setup\b/, /^\/ping\b/, /^\/activities\b/, /^\/license\b/, /^\/profile\/login\b/, /^\/server\.crt$/,
+  // شاشة المحطة (مطبخ/بار) على تابلت في الشبكة: مفيش حساب ولا نشاط في المتصفح — التوكن `?k=` هو الحارس
+  /^\/kitchen$/, /^\/bar$/, /^\/station\/tickets(\/\d+\/ready)?$/]; // الشهادة بيفتحها متصفح الموبايل من غير حساب ولا نشاط
 
 /**
  * The customer screen opens in a browser that has no account and no activity switcher:

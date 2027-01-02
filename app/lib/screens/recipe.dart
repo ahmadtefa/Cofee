@@ -31,6 +31,8 @@ class _RecipeScreenState extends State<RecipeScreen> {
   List<Map<String, dynamic>> raw = const [];
   bool loading = true;
   bool saving = false;
+  // المحطة: نفس حقل الصنف `station` — بتتغير من هنا ومن شاشة الأصناف، ومصدر واحد للحقيقة
+  String station = 'NONE';
   int cost = 0;
   int profit = 0;
   int price = 0;
@@ -55,6 +57,7 @@ class _RecipeScreenState extends State<RecipeScreen> {
       final all = await widget.api.get('/items');
       if (!mounted) return;
       setState(() {
+        station = '${item['station'] ?? 'NONE'}';
         price = (item['pricePiasters'] as num?)?.toInt() ?? 0;
         cost = (r['costPiasters'] as num?)?.toInt() ?? 0;
         profit = (r['profitPiasters'] as num?)?.toInt() ?? 0;
@@ -89,6 +92,10 @@ class _RecipeScreenState extends State<RecipeScreen> {
         }
         parts.add({'componentId': r.componentId, 'qtyPerUnit': q});
       }
+      // المحطة بتتحفظ على الصنف نفسه (مش حقل تاني في الوصفة) عشان تبان في شاشة الأصناف وكارت الصنف
+      if (widget.api.can('items_edit')) {
+        await widget.api.put('/items/${widget.itemId}', {'station': station});
+      }
       final r = await widget.api.put('/items/${widget.itemId}/recipe', {'parts': parts}) as Map<String, dynamic>;
       if (!mounted) return;
       setState(() {
@@ -120,6 +127,19 @@ class _RecipeScreenState extends State<RecipeScreen> {
             key: const Key('recipeTotals'), style: const TextStyle(fontWeight: FontWeight.w800)),
           const SizedBox(height: 6),
           const Text('الكمية بالوحدة الأساسية للمادة: جرام للموزون والسائل، وقطعة للقطعة.', style: TextStyle(fontSize: 12, color: Brand.textSecondary)),
+          const SizedBox(height: 10),
+          // المحطة اللي الوصفة بتروح عليها: بتحدد إذا كانت بتظهر في شاشة المطبخ ولا البار
+          DropdownButtonFormField<String>(
+            key: const Key('recipeStationField'),
+            initialValue: station,
+            decoration: const InputDecoration(labelText: 'المحطة (بتظهر في شاشة إيه)', isDense: true),
+            items: const [
+              DropdownMenuItem<String>(value: 'NONE', child: Text('بدون محطة (مفيش تذكرة)')),
+              DropdownMenuItem<String>(value: 'KITCHEN', child: Text('مطبخ')),
+              DropdownMenuItem<String>(value: 'DRINKS', child: Text('بار')),
+            ],
+            onChanged: saving ? null : (v) => setState(() => station = v ?? 'NONE'),
+          ),
         ]))),
         const SizedBox(height: 12),
         Card(child: Padding(padding: const EdgeInsets.all(14), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

@@ -1,7 +1,7 @@
 import { fail } from '../common/errors';
 
 /** CSV in and out for the items list: Excel's "Save as CSV UTF-8", comma or semicolon, Arabic digits. */
-export const HEADERS_AR = ['الاسم', 'الباركود', 'التصنيف', 'سعر البيع', 'التكلفة', 'الرصيد', 'حد الطلب', 'الوحدة', 'المكان'];
+export const HEADERS_AR = ['الاسم', 'الاسم بالإنجليزي', 'الباركود', 'التصنيف', 'سعر البيع', 'التكلفة', 'الرصيد', 'حد الطلب', 'الوحدة', 'المكان'];
 
 const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
 export const normalizeDigits = (v: string) => [...v].map(c => { const i = AR_DIGITS.indexOf(c); return i >= 0 ? `${i}` : c; }).join('');
@@ -53,6 +53,8 @@ export function parseQtyCell(v: string): number | null {
 export interface ImportRow {
   row: number; // the line in the file, for the message
   name: string;
+  /** الاسم الإنجليزي (اختياري): بيظهر تحت الاسم العربي في منيو العميل والبحث بيشتغل بيه. */
+  nameEn: string | null;
   barcode: string | null;
   category: string | null;
   pricePiasters: number | null;
@@ -68,6 +70,7 @@ export interface ImportRow {
 export function mapColumns(header: string[] | undefined): Record<string, number> {
   const names: Record<string, string[]> = {
     name: ['الاسم', 'اسم الصنف', 'name', 'item'],
+    nameEn: ['الاسم بالإنجليزي', 'الاسم الانجليزي', 'english name', 'nameen', 'name en'],
     barcode: ['الباركود', 'باركود', 'barcode'],
     category: ['التصنيف', 'الفئة', 'التصنيف/الفئة', 'category'],
     price: ['سعر البيع', 'السعر', 'price'],
@@ -87,7 +90,9 @@ export function mapColumns(header: string[] | undefined): Record<string, number>
     });
   }
   return { name: found.name ?? 0, barcode: found.barcode ?? 1, category: found.category ?? 2, price: found.price ?? 3,
-    cost: found.cost ?? 4, stock: found.stock ?? 5, minStock: found.minStock ?? 6, unit: found.unit ?? 7, shelf: found.shelf ?? 8 };
+    cost: found.cost ?? 4, stock: found.stock ?? 5, minStock: found.minStock ?? 6, unit: found.unit ?? 7, shelf: found.shelf ?? 8,
+    // الاسم الإنجليزي مالوش موضع ثابت في الملفات القديمة: بيتقرا بالعنوان بس
+    nameEn: found.nameEn ?? -1 };
 }
 
 const looksLikeHeader = (r: string[]) => `${r[0] ?? ''}`.trim() === HEADERS_AR[0] || `${r[0] ?? ''}`.trim().toLowerCase() === 'name';
@@ -106,7 +111,8 @@ export function readImportRows(rows: string[][]): ImportRow[] {
     const unitRaw = cell('unit');
     const isWeight = /كيلو|كجم|kg|kilo/i.test(unitRaw);
     const row: ImportRow = {
-      row: line, name, barcode: cell('barcode') || null, category: cell('category') || null,
+      row: line, name, nameEn: col.nameEn >= 0 ? (cell('nameEn') || null) : null,
+      barcode: cell('barcode') || null, category: cell('category') || null,
       pricePiasters: parseMoneyCell(cell('price')), costPiasters: cell('cost') === '' ? null : parseMoneyCell(cell('cost')),
       stock: cell('stock') === '' ? null : parseQtyCell(cell('stock')), minStock: parseQtyCell(cell('minStock')) ?? 0,
       unitType: isWeight ? 'WEIGHT' : 'PIECE', shelf: cell('shelf') || null,
