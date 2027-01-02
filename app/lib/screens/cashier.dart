@@ -82,6 +82,9 @@ class _CashierScreenState extends State<CashierScreen> {
   /// معامل بيع السطر: كرتونة = 12 قطعة مثلًا، فالكمية بتتحوّل للوحدة الأساسية قبل ما تتقارن بالرصيد.
   final Map<String, int> _factors = {};
   String? logoB64;
+  // طلبات عدّت وقتها المتوقع ولسه مش جاهزة: تنبيه ظاهر للكاشير، بيتشال لوحده لما المحطة تضغط «جاهز»
+  List<Map<String, dynamic>> _late = const [];
+  Timer? _lateTimer;
   PrintPrefs pp = PrintPrefs();
   ShopInfo get shopInfo => ShopInfo.fromSettings(shop, logoB64);
   /// طابور الفواتير اللي اتدفعت والسيرفر مكانش واصل. الكاشير بيكمل بيع عادي،
@@ -110,6 +113,9 @@ class _CashierScreenState extends State<CashierScreen> {
     widget.api.get('/settings/logo').then((s) { if (mounted && s is Map<String, dynamic>) setState(() => logoB64 = s['data'] as String?); }).catchError((_) {});
     PrintPrefs.load().then((v) { if (mounted) pp = v; });
     _loadQueue();
+    // تنبيه التأخير: كل ٣٠ ثانية نسأل السيرفر عن اللي عدّى وقته المتوقع
+    _lateTimer = Timer.periodic(const Duration(seconds: 30), (_) => _loadLate());
+    _loadLate();
     _loadTv();
   }
 
@@ -333,6 +339,7 @@ class _CashierScreenState extends State<CashierScreen> {
 
   void _startRetry() {
     _retryTimer?.cancel();
+    _lateTimer?.cancel();
     _retryTimer = Timer.periodic(const Duration(seconds: 15), (_) => _retryQueue());
   }
 
@@ -1138,6 +1145,7 @@ class _CashierScreenState extends State<CashierScreen> {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               if (_queue.isNotEmpty) _offlineBar(),
+              if (_late.isNotEmpty) _lateBar(cs),
               _topBar(cs),
               const SizedBox(height: 6),
               _catBar(),
@@ -1358,6 +1366,30 @@ class _CashierScreenState extends State<CashierScreen> {
   }
 
   /// الشريط اللي بيفضل ظاهر طول ما في فاتورة مستنية السيرفر.
+  /// طلبات متأخرة: رقم الترابيزة والأصناف والدقايق اللي عدّت فوق الوقت المتوقع.
+  Future<void> _loadLate() async {
+    if (!widget.api.can('sell')) return;
+    try {
+      final r = await widget.api.get('/kitchen/late');
+      final list = (r is Map ? (r['tickets'] as List?) : r as List?) ?? const [];
+      if (!mounted) return;
+      setState(() => _late = [for (final x in list) Map<String, dynamic>.from(x as Map)]);
+    } catch (_) { /* التنبيه مش أساسي: لو النت قطع بنكمل بيع */ }
+  }
+
+  Widget _lateBar(ColorScheme cs) => Container(
+    key: const Key('lateOrders'),
+    margin: const EdgeInsets.only(bottom: 6),
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+    decoration: BoxDecoration(color: const Color(0xFFFDECEC), borderRadius: BorderRadius.circular(8), border: Border.all(color: const Color(0xFFD93025))),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text('طلبات عدّت وقتها (${_late.length})', style: const TextStyle(fontWeight: FontWeight.w800, color: Color(0xFFB3261E), fontSize: 13)),
+      for (final t in _late.take(3))
+        Text('ترابيزة ${t['tableNumber']} — ${(t['items'] as List?)?.join('، ') ?? ''} — متأخر ${t['lateBy']} دقيقة',
+          style: const TextStyle(fontSize: 12, color: Color(0xFFB3261E))),
+    ]),
+  );
+
   Widget _offlineBar() {
     final cs = Theme.of(context).colorScheme;
     return Container(
