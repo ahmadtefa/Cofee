@@ -33,6 +33,9 @@ ReceiptData _receipt({String kind = 'ROLL', int mm = 80}) => ReceiptData(
     );
 
 void main() {
+  // مكتبات الطباعة بتقرا خطوط من assets، وده محتاج binding متفعل قبل أول PDF
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   test('أوراق الطباعة: إيصال رول ٨٠ مم + فاتورة ترابيزة + ملصق باركود', () async {
     final receipt = await buildReceiptPdf(_receipt());
     expect(receipt.length, greaterThan(1000));
