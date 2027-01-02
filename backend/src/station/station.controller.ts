@@ -53,8 +53,9 @@ export class StationController {
   @Public() @Get('station/tickets')
   async tickets(@Query('k') k: string) {
     const { activityId, station } = await this.activityOf(k ?? '');
-    // شاشة المحطة بتبيّن الشغل اللي لسه محتاج منها: الجاهز بيختفي منها (الكابتن هو اللي بيسلّمه)
-    return runInActivity(activityId, async () => (await this.kitchen.tickets(station)).filter((t: any) => t.status !== 'READY'));
+    // كل تذاكر المحطة: الجاهز يفضل ظاهر عليها بعلامة «جاهز» لحد ما الكابتن يسلّمه،
+    // عشان الكارت مايختفيش من قدام الطباخ وهو لسه بيبص عليه
+    return runInActivity(activityId, async () => await this.kitchen.tickets(station));
   }
 
   /** «جاهز» من جهاز المحطة نفسه. */
@@ -78,6 +79,7 @@ export class StationController {
  .card{background:#1e293b;border-radius:14px;padding:14px;border:2px solid #334155}
  .card.new{border-color:#f59e0b}
  .card.late{border-color:#ef4444}
+ .card.ready{border-color:#22c55e;opacity:.75}
  .table{font-size:26px;font-weight:800}
  .mins{font-size:13px;opacity:.8}
  ul{margin:10px 0;padding-inline-start:18px;font-size:17px;line-height:1.6}
@@ -89,20 +91,25 @@ export class StationController {
 <div id="empty" class="empty" hidden>مفيش تذاكر دلوقتي — الشاشة بتحدّث لوحدها.</div>
 <script>
 const K=${JSON.stringify(token)};
-let lastCount=-1;
+let lastCount=-1,lastJson='';
 function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)();const o=a.createOscillator();const g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=880;g.gain.value=.25;o.start();setTimeout(()=>{o.stop();a.close();},350);}catch(e){}}
 async function load(){
   try{
     const r=await fetch('/station/tickets?k='+encodeURIComponent(K),{cache:'no-store'});
     if(!r.ok){document.getElementById('state').textContent='اللينك مش شغال — خد لينك جديد من البرنامج';return;}
     const list=await r.json();
+    const json=JSON.stringify(list);
+    if(json===lastJson){document.getElementById('state').textContent='آخر تحديث '+new Date().toLocaleTimeString('ar-EG');return;}
+    lastJson=json;
     const grid=document.getElementById('grid');grid.innerHTML='';
     document.getElementById('empty').hidden=list.length>0;
     for(const t of list){
       const d=document.createElement('div');
-      d.className='card '+(t.minutes>=15?'late':'new');
+      const ready=t.status==='READY';
+      d.className='card '+(ready?'ready':(t.minutes>=15?'late':'new'));
       const lines=(t.lines||[]).map(l=>'<li>'+l.name+' × '+l.qty+'</li>').join('');
-      d.innerHTML='<div class="table">ترابيزة '+t.tableNumber+'</div><div class="mins">من '+t.minutes+' دقيقة</div><ul>'+(lines||'<li>—</li>')+'</ul>';
+      d.innerHTML='<div class="table">ترابيزة '+t.tableNumber+'</div><div class="mins">من '+t.minutes+' دقيقة'+(ready?' · جاهز ✓':'')+'</div><ul>'+(lines||'<li>—</li>')+'</ul>';
+      if(ready){grid.appendChild(d);continue;}
       const b=document.createElement('button');b.textContent='جاهز';
       b.onclick=async()=>{b.disabled=true;b.textContent='بيتحفظ…';
         await fetch('/station/tickets/'+t.id+'/ready',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({k:K})});load();};

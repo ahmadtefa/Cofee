@@ -515,6 +515,8 @@ class _KitchenScreenState extends State<KitchenScreen> {
   bool loading = true;
   String? error;
   Timer? _timer;
+  // رقم آخر طلب: رد قديم وصل متأخر مايمسحش قايمة أحدث منه
+  int _seq = 0;
 
   @override
   void initState() {
@@ -527,11 +529,13 @@ class _KitchenScreenState extends State<KitchenScreen> {
   void dispose() { _timer?.cancel(); super.dispose(); }
 
   Future<void> _load({bool quiet = false}) async {
+    final mine = ++_seq;
     if (!quiet) setState(() { loading = true; error = null; });
     try {
       final rows = await widget.api.get('/kitchen/tickets?station=${widget.station}') as List<dynamic>;
       Map<String, dynamic> c = const {};
       try { c = await widget.api.get('/kitchen/counter') as Map<String, dynamic>; } catch (_) { /* الشريط مش أساسي: التذاكر تفضل شغالة */ }
+      if (mine != _seq) return;   // فيه تحديث أحدث منه: سيبنا القايمة على حالها
       final limit = widget.station == 'DRINKS' ? 10 : 15;
       final ids = [for (final t in rows) (t as Map<String, dynamic>)['id'] as int];
       final lateIds = [for (final t in rows) if ((t as Map<String, dynamic>)['status'] != 'READY' && _minutes(t) >= limit) t['id'] as int];
@@ -624,10 +628,12 @@ class _KitchenScreenState extends State<KitchenScreen> {
                     const Spacer(),
                     Text('منذ $mins دقيقة${late ? ' — متأخر' : ''}', style: TextStyle(fontWeight: FontWeight.w700, color: late ? Brand.danger : Brand.textSecondary)),
                   ]),
-                  Text('${t['area']} · ${t['status'] == 'NEW' ? 'جديد' : (t['status'] == 'PREPARING' ? 'قيد التحضير' : 'جاهز')}', style: const TextStyle(fontSize: 12, color: Brand.textSecondary)),
+                  Text('${t['area']} · ${t['status'] == 'NEW' ? 'جديد' : (t['status'] == 'PREPARING' ? 'قيد التحضير' : 'جاهز')}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFF4B5563))),
                   const SizedBox(height: 6),
                   Expanded(child: ListView(children: [
-                    for (final l in lines) Text('${l['qty']} × ${l['name']}${(l['options'] ?? '') == '' ? '' : ' (${l['options']})'}', style: const TextStyle(fontSize: 14)),
+                    for (final l in lines) Padding(padding: const EdgeInsets.symmetric(vertical: 2),
+                      child: Text('${l['qty']} × ${l['name']}${(l['options'] ?? '') == '' ? '' : ' (${l['options']})'}',
+                        style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Brand.navyDeep))),
                   ])),
                   Row(children: [
                     if (!ready && (widget.api.can('sell'))) FilledButton(onPressed: () => _act(t['id'] as int, 'ready'), child: const Text('جاهز')),
