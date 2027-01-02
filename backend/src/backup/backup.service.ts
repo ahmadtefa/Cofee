@@ -35,7 +35,7 @@ const PLAIN = ['KayanItem', 'CompanyItem', 'CompanyCustomer', 'KayanCount', 'Kay
  *  the tables it does carry are replaced from it, and the ones it never knew about keep what this machine already
  *  has instead of being emptied behind the owner's back. */
 const MAY_BE_MISSING = ['ItemImage', 'ItemUnit', 'Party', 'PartyEntry', 'SaleReturn', 'SaleReturnLine', 'ExpenseCategory', 'Expense', 'Purchase', 'PurchaseLine', 'PurchaseReturn', 'PurchaseReturnLine', 'StockAlert', 'StockBatch', 'DrawerMove', 'ItemPriceLog', 'LoyaltyEvent', 'LoyaltyReset', 'KayanItem', 'CompanyItem', 'CompanyCustomer', 'KayanCount', 'KayanSale', 'KayanReturn', 'MoneyAccount', 'AccountTransfer', 'AccountMove', 'AuditLog', 'ActivityBrand', 'Stocktake', 'StocktakeLine', 'InstallmentPlan', 'Installment', 'KayanOp',
-  'DiningArea', 'DiningTable', 'TableSession', 'OrderRound', 'KitchenTicket', 'OrderLine', 'RecipeComponent', 'OrderComplaint'];
+  'DiningArea', 'DiningTable', 'TableSession', 'OrderRound', 'KitchenTicket', 'OrderLine', 'RecipeComponent', 'OrderComplaint', 'ItemOptionGroup', 'ItemOption'];
 /** Tables with no serial `id` column: their sequence is not reset after a restore. */
 const NO_ID = ['ItemImage', 'KayanItem', 'CompanyItem', 'CompanyCustomer', 'KayanSale', 'KayanReturn'];
 const COUNTERS = ['sale', 'return', 'purchase', 'purchase_return'];
