@@ -347,8 +347,13 @@ export class ItemsController {
   }
 
   @Need('items_edit') @Put(':id') async update(@Param('id', ParseIntPipe) id: number, @Body() b: any, @Req() r: any) {
-    await this.locked('priceEdit');
-    this.check(b);
+    // Partial edit: the recipe screen sends only station and prepMinutes, and no screen may be
+    // asked for a field it does not show. Every field left out stays as it is.
+    if (b.pricePiasters !== undefined || b.costPiasters !== undefined || b.wholesalePricePiasters !== undefined
+      || b.marginSalePct !== undefined || b.marginWholesalePct !== undefined || b.marginInstMonthlyPct !== undefined || b.priceSource !== undefined) {
+      await this.locked('priceEdit');
+    }
+    this.checkUpdate(b);
     // One barcode per activity: editing an item to a barcode another item or
     // unit already carries is refused here, with the same words as create,
     // instead of failing on the database rule with an unreadable error.
@@ -372,8 +377,8 @@ export class ItemsController {
     if (priceMoved) await this.db.itemPriceLog.create({ data: { activityId: act(), itemId: id, userId: r.user.sub, oldPiasters: before!.pricePiasters, newPiasters: b.pricePiasters, source: 'EDIT' } });
     const costMoved = before !== null && b.costPiasters !== undefined && before.costPiasters !== b.costPiasters;
     const done = await this.db.item.update({ where: { id }, data: { ...(priceMoved ? { priceChangedAt: new Date() } : {}), name: b.name, nameEn: b.nameEn === undefined ? undefined : ((b.nameEn ?? '').trim() || null), code: b.code === undefined ? undefined : ((b.code ?? '').trim() || null), barcode, unit: b.unitType === 'WEIGHT' ? 'كجم' : b.unit, unitType: b.unitType, categoryId: b.categoryId,
-      costPiasters: b.costPiasters, pricePiasters: b.pricePiasters, wholesalePricePiasters: this.wholesale(b.wholesalePricePiasters),
-      minStock: b.minStock, active: b.active, ...(b.hasExpiry === undefined ? {} : { hasExpiry: b.hasExpiry === true }), shelf: this.shelf(b.shelf), scaleCode, supplierId,
+      costPiasters: b.costPiasters, pricePiasters: b.pricePiasters, wholesalePricePiasters: b.wholesalePricePiasters === undefined ? undefined : this.wholesale(b.wholesalePricePiasters),
+      minStock: b.minStock, active: b.active, ...(b.hasExpiry === undefined ? {} : { hasExpiry: b.hasExpiry === true }), shelf: b.shelf === undefined ? undefined : this.shelf(b.shelf), scaleCode, supplierId,
       marginSalePct: this.marginPct(b.marginSalePct), marginWholesalePct: this.marginPct(b.marginWholesalePct), marginInstMonthlyPct: this.marginPct(b.marginInstMonthlyPct),
       priceSource: this.priceSource(b.priceSource),
       ...(b.station === undefined ? {} : { station: stationOf(b.station) }), ...(b.prepMinutes === undefined ? {} : { prepMinutes: prepOf(b.prepMinutes) }), ...(b.kind === undefined ? {} : { kind: kindOf(b.kind) }) } });
@@ -632,5 +637,11 @@ export class ItemsController {
   private check(b: any) {
     if (!b.name?.trim()) fail('اسم الصنف فاضي.', 'اكتب اسم الصنف.');
     if (!Number.isInteger(b.pricePiasters) || b.pricePiasters < 0) fail('سعر البيع غير صحيح.', 'اكتب سعر بيع صفر أو أكبر.');
+  }
+
+  /** تعديل جزء من الصنف: كل حقل مش موجود في الطلب يفضل زي ما هو، واللي موجود بيتحقق منه بس. */
+  private checkUpdate(b: any) {
+    if (b.name !== undefined && !String(b.name ?? '').trim()) fail('اسم الصنف فاضي.', 'اكتب اسم الصنف.');
+    if (b.pricePiasters !== undefined && (!Number.isInteger(b.pricePiasters) || b.pricePiasters < 0)) fail('سعر البيع غير صحيح.', 'اكتب سعر بيع صفر أو أكبر.');
   }
 }

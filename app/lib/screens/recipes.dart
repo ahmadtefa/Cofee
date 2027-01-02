@@ -72,36 +72,10 @@ class _RecipesScreenState extends State<RecipesScreen> {
     if (mounted) _load();
   }
 
-  /// «وصفة جديدة»: بنختار صنف بيتباع مالوش وصفة، وبعدين نفس شاشة الوصفة.
+  /// «وصفة جديدة»: شاشة وصفة فاضية — اكتب اسم الصنف وسعره ومكوناته، والصنف والوصفة
+  /// بيتعملوا مع بعض في خطوة واحدة. ولو الصنف موجود بالفعل فيه زرار يختاره من الأصناف.
   Future<void> _newRecipe() async {
-    final items = await widget.api.get('/items');
-    final list = (items is Map ? items['items'] : items) as List? ?? const [];
-    final withRecipe = {for (final r in all) r['id']};
-    final candidates = <Map<String, dynamic>>[];
-    for (final raw in list) {
-      final i = Map<String, dynamic>.from(raw as Map);
-      if ('${i['kind']}' == 'RAW') continue;      // المواد الخام مالهاش وصفة
-      if (withRecipe.contains(i['id'])) continue; // عندها وصفة خلاص
-      candidates.add(i);
-    }
-    if (!mounted) return;
-    final picked = await showDialog<Map<String, dynamic>>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('وصفة جديدة: اختار الصنف'),
-        content: SizedBox(width: 380, height: 420, child: candidates.isEmpty
-          ? const Text('كل الأصناف اللي بتتباع عندها وصفة خلاص. زوّد صنف من شاشة الأصناف الأول.')
-          : ListView(children: [
-              for (final c in candidates)
-                ListTile(key: Key('pickItem-${c['id']}'), title: Text('${c['name']}'), subtitle: Text('${fmtMoney((c['pricePiasters'] as num?)?.toInt() ?? 0)}'),
-                  onTap: () => Navigator.pop(ctx, c)),
-            ])),
-        actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إلغاء'))],
-      ),
-    );
-    if (picked == null || !mounted) return;
-    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => RecipeScreen(
-      api: widget.api, itemId: picked['id'] as int, itemName: '${picked['name']}')));
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => RecipeScreen(api: widget.api)));
     if (mounted) _load();
   }
 
