@@ -271,6 +271,8 @@ void main() {
     await _shot(tester, 'restaurant-11-sales-with-lines');
     // ١٢) الأصناف (وفيها المنيو الجاهز)
     await shootPage('الأصناف', 'restaurant-12-items', waitFor: find.byKey(const Key('addItem')));
+    // ١٢ب) شاشة الوصفات: كل وصفة بمحطتها وتكلفتها وربحها
+    await shootPage('الوصفات', 'restaurant-29-recipes', waitFor: find.byKey(const Key('recipesCount')));
     // ١٥) المخزون
     await shootPage('المخزون', 'restaurant-15-stock', waitFor: find.textContaining('المخزون'));
     // ١٦) الوردية
