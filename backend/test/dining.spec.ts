@@ -5,6 +5,7 @@ import { AppModule } from '../src/app.module';
 import { AuthService } from '../src/auth/auth.service';
 import { PrismaService } from '../src/prisma.service';
 import { RESTAURANT_ITEMS, RESTAURANT_RECIPES } from '../src/catalog/catalog-data';
+import { cardHost, cardPort, lanAddress } from '../src/dining/cards.controller';
 
 /** المطعم والكافيه: الترابيزة، الحساب المفتوح، إرسال للمطبخ، خصم الوصفة، التحصيل، ومنيو الـQR. */
 describe('المطعم: ترابيزات وطلبات ومطبخ ووصفات وQR', () => {
@@ -458,6 +459,28 @@ describe('المطعم: ترابيزات وطلبات ومطبخ ووصفات و
     expect(cards.text).toContain('Cafe-Guest');
     expect(cards.text).toContain(`/m/${tok}`);
     expect((await request(h).get('/cards/qr.js')).status).toBe(200);
+
+    // الكارت بيتطبع من جهاز السيرفر نفسه، وساعتها الـHost بيبقى localhost — والموبايل مش بيوصله.
+    // العنوان اللي في الـQR لازم يبقى عنوان الشبكة الداخلية.
+    const fake = (address: string) => ({ eth0: [{ address, family: 'IPv4', internal: false }] }) as any;
+    expect(lanAddress(fake('192.168.1.7'))).toBe('192.168.1.7');
+    expect(cardHost('localhost:3200', fake('192.168.1.7'))).toBe('192.168.1.7');
+    expect(cardHost('127.0.0.1:3200', fake('10.0.0.5'))).toBe('10.0.0.5');
+    expect(cardHost('192.168.1.7:3200', fake('10.0.0.5'))).toBe('192.168.1.7');
+    expect(cardHost('localhost:3200', {})).toBe('localhost'); // مفيش شبكة: بنسيب اللي إحنا عليه
+    expect(cardPort('localhost:3200', 'http')).toBe('3200');
+    expect(cardPort('localhost:3201', 'https')).toBe('3200'); // الكارت http دايماً: من غير تحذير شهادة
+    // صفحة الكروت لما تتفتح من السيرفر نفسه: الكارت جواه عنوان شبكة مش localhost
+    await db.setting.upsert({ where: { key: 'displayKey:1' }, create: { key: 'displayKey:1', value: key }, update: { value: key } });
+    const fromServer = await request(h).get(`/cards?k=${key}`).set('Host', 'localhost:3200');
+    expect(fromServer.status).toBe(200);
+    const lan = lanAddress();
+    if (lan) expect(fromServer.text).not.toContain('http://localhost:3200/m/');
+    // لينك الكروت اللي التطبيق بيفتحه: فيه مفتاح الشاشة وبيرجّع عدد الترابيزات
+    const link = (await request(h).get('/dining/cards-link').set(auth())).body;
+    expect(link.url).toContain('/cards?k=');
+    expect(link.tables).toBeGreaterThan(0);
+    expect([401, 403]).toContain((await request(h).get('/dining/cards-link')).status);
   });
 
   it('القائمة الجاهزة بتنزل بوصفات بالجرامات، والتحويل صح، والتحميل التاني مش بيكرر', async () => {

@@ -765,6 +765,44 @@ jobs:
           node backend/tools/restaurant-flow.mjs
           if ($LASTEXITCODE -ne 0) { throw "the restaurant flow failed on the installed program" }
 
+      - name: Photograph and print the QR table cards from the installed program
+        # اللي أحمد هيعمله بالحرف: يفتح صفحة الكروت من البرنامج المثبَّت ويطبعها. بناخد صورة من
+        # متصفح حقيقي وبـPDF بمقاس A4 (الـ@page بتاعة الصفحة)، والاتنين بيتحفظوا كأثر للمراجعة.
+        # ولو اللينك اللي في الكروت طلع localhost الجوب بيحمر: الموبايل على الشبكة مش بيوصله.
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $base = 'http://localhost:3200'
+          $out = 'C:\ProgramData\almarwa-cards-proof'
+          New-Item -ItemType Directory -Force -Path $out | Out-Null
+          $login = Invoke-RestMethod -Method Post -Uri "$base/auth/login" -ContentType 'application/json' -Body (@{ username = 'admin'; password = 'Shop-Pass-2026!' } | ConvertTo-Json)
+          $tok = $login.token
+          $acts = Invoke-RestMethod -Uri "$base/activities" -Headers @{ Authorization = "Bearer $tok" }
+          $act = $acts.current
+          if (-not $act) { $act = $acts.activities[0].id }
+          $h = @{ Authorization = "Bearer $tok"; 'x-activity' = "$act" }
+          $link = Invoke-RestMethod -Uri "$base/dining/cards-link" -Headers $h
+          Write-Host "cards link: $($link.url)"
+          if ($link.url -match 'localhost|127\.0\.0\.1') { throw "the cards link points at localhost: $($link.url)" }
+          $local = "$base/cards" + ($link.url -replace '^https?://[^/]+', '')
+          $page = Invoke-WebRequest -Uri $local -UseBasicParsing
+          Write-Host "cards page: status $($page.StatusCode), bytes $($page.RawContentLength)"
+          if ($page.Content -notmatch 'data-cards') { throw 'the cards page has no card data' }
+          $page.Content | Out-File -FilePath (Join-Path $out 'cards-page.html') -Encoding utf8
+          $edge = "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe"
+          if (-not (Test-Path $edge)) { $edge = "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe" }
+          & $edge --headless=new --disable-gpu --hide-scrollbars --window-size=1400,2400 --virtual-time-budget=10000 --screenshot="$(Join-Path $out 'cards-page.png')" $local
+          & $edge --headless=new --disable-gpu --no-pdf-header-footer --virtual-time-budget=10000 --print-to-pdf="$(Join-Path $out 'cards-print.pdf')" $local
+          Start-Sleep -Seconds 2
+          Get-ChildItem $out | ForEach-Object { Write-Host "proof: $($_.Name) $($_.Length) bytes" }
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: almarwa-cards-proof
+          path: C:\ProgramData\almarwa-cards-proof
+          if-no-files-found: warn
+
       - uses: actions/upload-artifact@v4
         with:
           name: almarwa-lite-setup

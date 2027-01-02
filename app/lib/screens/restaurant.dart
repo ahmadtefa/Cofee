@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show SystemSound, SystemSoundType;
+import 'package:url_launcher/url_launcher.dart';
 import '../kitchen_alerts.dart';
 import '../api.dart';
 import '../money.dart';
@@ -54,6 +55,23 @@ class _TablesScreenState extends State<TablesScreen> {
 
   /// إدارة الأقسام: نفس صلاحية شاشة إعدادات المطعم (مالك أو مين عنده تعديل الأصناف)
   bool get canManage => widget.api.can('items_edit');
+
+  /// كروت الترابيزات: السيرفر بيجهّز اللينك بعنوان الشبكة (مش localhost) وبمفتاح الشاشة،
+  /// وبنفتحه في المتصفح عشان يطبع. من غير الزرار ده الصفحة مالهاش طريق من البرنامج.
+  bool get canCards => widget.api.can('settings');
+
+  Future<void> _openCards() async {
+    try {
+      final r = await widget.api.get('/dining/cards-link') as Map<String, dynamic>;
+      final url = '${r['url'] ?? ''}';
+      if (url.isEmpty) throw 'السيرفر مرجّعش لينك';
+      final opened = await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+      if (!opened) throw 'المتصفح مفتحش اللينك';
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('مش قادر يفتح صفحة كروت الترابيزات: $e')));
+    }
+  }
 
   int _countOf(Map<String, dynamic> a) {
     final t = a['tables'];
@@ -130,6 +148,11 @@ class _TablesScreenState extends State<TablesScreen> {
               icon: const Icon(Icons.edit_outlined, size: 18)),
             TextButton.icon(key: const Key('addArea'), onPressed: () => _areaDialog(),
               icon: const Icon(Icons.add, size: 18), label: const Text('قسم جديد')),
+          ],
+          if (canCards) ...[
+            const SizedBox(width: 6),
+            TextButton.icon(key: const Key('printTableCards'), tooltip: 'كروت QR تتطبع وتتحط على الترابيزات',
+              onPressed: _openCards, icon: const Icon(Icons.qr_code_2, size: 18), label: const Text('كروت QR')),
           ],
         ])),
         const SizedBox(height: 12),

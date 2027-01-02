@@ -22,6 +22,10 @@ class _AreasApi extends Api {
 
   @override
   Future<dynamic> get(String p, {Duration? timeout}) async {
+    if (p == '/dining/cards-link') {
+      calls.add({'method': 'GET', 'path': p});
+      return {'url': 'http://192.168.1.7:3200/cards?k=cards-key-1', 'host': '192.168.1.7', 'port': 3200, 'tables': 6};
+    }
     if (p == '/dining/tables') {
       final rows = fixture('dining-tables') as List;
       if (!busyInFirstArea) {
@@ -74,6 +78,16 @@ void main() {
     ));
     await t.pumpAndSettle();
   }
+
+  testWidgets('زرار «كروت QR» بيجيب لينك الشبكة من السيرفر (مش localhost)', (t) async {
+    final api = _AreasApi();
+    await pump(t, api);
+    expect(find.byKey(const Key('printTableCards')), findsOneWidget);
+    await t.tap(find.byKey(const Key('printTableCards')));
+    await t.pumpAndSettle();
+    final got = api.calls.firstWhere((c) => c['method'] == 'GET' && c['path'] == '/dining/cards-link');
+    expect(got['path'], '/dining/cards-link');
+  });
 
   testWidgets('قسم جديد: الاسم وعدد الترابيزات بيتحفظوا من نفس الشاشة', (t) async {
     final api = _AreasApi();

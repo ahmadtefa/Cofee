@@ -1,8 +1,53 @@
 import { Body, Controller, Get, Header, Post, Query, Req } from '@nestjs/common';
+import { networkInterfaces } from 'node:os';
+import { randomBytes } from 'node:crypto';
 import { PrismaService } from '../prisma.service';
 import { activityId as act } from '../common/activity-context';
+import { isLocalAddress } from '../common/net';
+import { isPrivateAddress } from '../common/exposure';
 import { NeedAny, OwnerOnly, Public } from '../auth/guard';
 import { fail } from '../common/errors';
+
+/**
+ * عنوان الشبكة الداخلية اللي الموبايل يقدر يوصله. لو الجهاز واخد أكتر من عنوان، 192.168 الأول
+ * وبعده 10 وبعده 172.16-31، و169.254 (عنوان لينك محلي من غير راوتر) بيتشال.
+ */
+export function lanAddress(ifaces = networkInterfaces()): string | null {
+  const rank = (a: string) => a.startsWith('192.168.') ? 0 : a.startsWith('10.') ? 1
+    : /^172\.(1[6-9]|2\d|3[01])\./.test(a) ? 2 : 3;
+  const found: { address: string; rank: number }[] = [];
+  for (const list of Object.values(ifaces)) for (const i of list ?? []) {
+    if (i.internal) continue;
+    if (`${i.family}` !== 'IPv4' && `${i.family}` !== '4') continue;
+    const a = i.address;
+    if (!isPrivateAddress(a) || a.startsWith('169.254.')) continue;
+    found.push({ address: a, rank: rank(a) });
+  }
+  found.sort((x, y) => x.rank - y.rank);
+  return found[0]?.address ?? null;
+}
+
+/**
+ * العنوان اللي بيتحط في QR الكارت. الصفحة لما تتفتح من جهاز السيرفر نفسه الـHost بيبقى
+ * «localhost»، والموبايل على الشبكة مش بيوصله — فبنجيب عنوان الشبكة الداخلية بدله.
+ * (شاشة العرض في التطبيق بتعمل نفس الحاجة بلينك التلفزيون.)
+ */
+export function cardHost(hostHeader: string | undefined, ifaces = networkInterfaces()): string {
+  const host = String(hostHeader ?? '').trim().split(':')[0] || 'localhost';
+  return isLocalAddress(host) ? (lanAddress(ifaces) ?? host) : host;
+}
+
+/**
+ * البورت اللي الكارت بيشاور عليه: http دايماً، عشان الموبايل يفتح من غير تحذير شهادة.
+ * لو الصفحة نفسها اتفتحت على https (بورت البرنامج + 1)، الكارت بيرجع لبورت http.
+ */
+export function cardPort(hostHeader: string | undefined, protocol?: string): string {
+  const raw = String(hostHeader ?? '');
+  const fromHeader = raw.includes(':') ? raw.split(':').slice(-1)[0] : '';
+  const fallback = process.env.PORT ?? '3200';
+  if (!fromHeader || !/^\d+$/.test(fromHeader)) return fallback;
+  return protocol === 'https' ? String(Math.max(1, Number(fromHeader) - 1)) : fromHeader;
+}
 
 /**
  * كارت الترابيزة المطبوع: QR الطلب كبير + QR الواي فاي صغير + رقم الترابيزة والقسم.
@@ -72,9 +117,11 @@ export class CardsController {
   @Public() @Get('cards') @Header('Content-Security-Policy', CSP) @Header('Content-Type', 'text/html; charset=utf-8')
   async cards(@Query('k') key: string, @Query('areaId') areaId: string, @Req() req: any) {
     if (!key) fail('الرابط ده محتاج مفتاح الشاشة.', 'افتح الصفحة من زرار «كروت الترابيزات» في البرنامج.', 403);
-    // العنوان اللي المتصفح فتح بيه الصفحة (بالبورت) هو نفسه اللي بيتحط في الـQR
-    const host = String(req.headers?.host ?? '').split(':')[0];
-    const port = String(req.headers?.host ?? '').includes(':') ? String(req.headers.host).split(':')[1] : '3200';
+    // العنوان اللي الموبايل هيوصله: عنوان الشبكة الداخلية، مش localhost اللي المتصفح فتح بيه الصفحة
+    const hostHeader = String(req.headers?.host ?? '');
+    const protocol = req.secure || req.protocol === 'https' ? 'https' : 'http';
+    const host = cardHost(hostHeader);
+    const port = cardPort(hostHeader, protocol);
     const shopRow = await this.db.setting.findUnique({ where: { key: 'shopName' } });
     const wifiRow = await this.db.setting.findMany({ where: { key: { in: ['wifiSsid', 'wifiPass', 'wifiAuth'] } } });
     const wm = new Map(wifiRow.map(r => [r.key, r.value]));
@@ -86,6 +133,30 @@ export class CardsController {
     });
     return PAGE(tables.map(t => ({ number: t.number, area: t.area.name,
       orderUrl: `http://${host}:${port}/m/${t.token}`, wifi, ssid })), shopRow?.value ?? 'المطعم');
+  }
+
+  /**
+   * لينك صفحة الكروت جاهز للتطبيق: بعنوان الشبكة (مش localhost) وبمفتاح الشاشة بتاع النشاط.
+   * من غير الزرار ده الصفحة مالهاش طريق من البرنامج، وصاحب المحل مش هيعرف يطبع الكروت.
+   */
+  @NeedAny('settings') @Get('dining/cards-link') async cardsLink(@Req() req: any) {
+    const key = await this.displayKey();
+    const hostHeader = String(req.headers?.host ?? '');
+    const protocol = req.secure || req.protocol === 'https' ? 'https' : 'http';
+    const host = cardHost(hostHeader);
+    const port = cardPort(hostHeader, protocol);
+    return { url: `http://${host}:${port}/cards?k=${key}`, host, port: Number(port),
+      tables: await this.db.diningTable.count({ where: { active: true } }) };
+  }
+
+  /** مفتاح الشاشة بتاع النشاط: بيتولد لو مش موجود، ولو موجود بيتعاد زي ما هو (الشاشة والتلفزيون بيعتمدوا عليه). */
+  private async displayKey(): Promise<string> {
+    const k = `displayKey:${act()}`;
+    const row = await this.db.setting.findUnique({ where: { key: k } });
+    if (row?.value) return row.value;
+    const value = randomBytes(16).toString('hex');
+    await this.db.setting.upsert({ where: { key: k }, create: { key: k, value }, update: { value } });
+    return value;
   }
 
   @Public() @Get('cards/app.js') @Header('Content-Type', 'application/javascript; charset=utf-8')

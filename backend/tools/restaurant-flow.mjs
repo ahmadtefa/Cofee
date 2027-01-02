@@ -385,6 +385,46 @@ async function main() {
     return `المنيو اتفتح والطلب دخل (${order.lines ?? '؟'} سطر)`;
   });
 
+  // كروت الترابيزات: الصفحة اللي بتطبع QR، واللينك اللي جواها لازم يوصل من موبايل على الشبكة.
+  // الصفحة لما تتفتح من جهاز السيرفر الـHost بيبقى localhost، ولازم الكارت ما يطلعش بيه.
+  let cardOrderUrl = '';
+  await step('كروت QR: كارت لكل ترابيزة بعنوان شبكة مش localhost', async () => {
+    const link = await req('GET', '/dining/cards-link', { token });
+    must(link?.url && String(link.url).includes('/cards?k='), `مفيش لينك كروت: ${JSON.stringify(link).slice(0, 140)}`);
+    const linkUrl = new URL(link.url);
+    must(!['localhost', '127.0.0.1', '::1'].includes(linkUrl.hostname), `لينك الكروت عنوانه مش شبكة: ${link.url}`);
+    const res = await fetch(`${BASE}${linkUrl.pathname}${linkUrl.search}`);
+    must(res.ok, `صفحة الكروت ما فتحتش (${res.status})`);
+    const html = await res.text();
+    must(html.includes('data-cards'), 'الصفحة مفيهاش بيانات الكروت');
+    must(html.includes('اطبع الكروت'), 'مفيش زرار طباعة في الصفحة');
+    const m = /data-cards='([\s\S]*?)'/.exec(html);
+    must(m, 'بيانات الكروت مش مقروءة من الصفحة');
+    const cards = JSON.parse(m[1].replace(/&#39;/g, "'"));
+    must(Array.isArray(cards) && cards.length > 0, 'مفيش ولا كارت في الصفحة');
+    const grid = await req('GET', '/dining/tables', { token });
+    const tableCount = grid.reduce((n, a) => n + ((a.tables ?? []).length), 0);
+    must(cards.length === tableCount, `عدد الكروت ${cards.length} مش عدد الترابيزات ${tableCount}`);
+    for (const c of cards) {
+      must(c.number && c.area, 'كارت من غير رقم ترابيزة أو قسم');
+      const cu = new URL(c.orderUrl);
+      must(!['localhost', '127.0.0.1', '::1'].includes(cu.hostname), `QR الترابيزة ${c.number} عنوانه ${cu.hostname}`);
+      must(cu.pathname.startsWith('/m/'), `QR الترابيزة ${c.number} مش على /m/: ${c.orderUrl}`);
+    }
+    cardOrderUrl = cards[0].orderUrl;
+    return `${cards.length} كارت، أول عنوان ${new URL(cardOrderUrl).host}`;
+  });
+
+  await step('QR الكارت بيفتح منيو الترابيزة من غير دخول', async () => {
+    must(cardOrderUrl, 'مفيش لينك كارت من الخطوة اللي قبلها');
+    const path = new URL(cardOrderUrl).pathname;
+    const res = await fetch(`${BASE}${path}`);            // من غير توكن دخول
+    must(res.ok, `منيو الكارت ما فتحتش (${res.status})`);
+    const html = await res.text();
+    must(html.includes('المنيو'), 'الصفحة اللي فتحت مش صفحة منيو');
+    return `فتح ${path} من غير توكن`;
+  });
+
   await step('تذكرة لعب كصنف ← تقرير التذاكر', async () => {
     const items = await req('GET', '/items', { token });
     const ticket = items.find((i) => i.kind === 'PLAY_TICKET');
