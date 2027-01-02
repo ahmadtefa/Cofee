@@ -89,7 +89,7 @@ void main() {
     addTearDown(t.view.reset);
     await t.pumpWidget(MaterialApp(locale: const Locale('ar'), supportedLocales: const [Locale('ar')], localizationsDelegates: GlobalMaterialLocalizations.delegates, home: Shell(api: api, onLogout: () {})));
     await t.pumpAndSettle();
-    await t.tap(find.byKey(const Key('nav-البيع')));
+    await t.tap(find.byKey(const Key('nav-بيع سريع')));
     await t.pumpAndSettle();
     await t.enterText(find.byKey(const Key('scan')), '2000123012507');
     await t.testTextInput.receiveAction(TextInputAction.done);
@@ -110,7 +110,7 @@ void main() {
     addTearDown(t.view.reset);
     await t.pumpWidget(MaterialApp(locale: const Locale('ar'), supportedLocales: const [Locale('ar')], localizationsDelegates: GlobalMaterialLocalizations.delegates, home: Shell(api: api, onLogout: () {})));
     await t.pumpAndSettle();
-    await t.tap(find.byKey(const Key('nav-البيع')));
+    await t.tap(find.byKey(const Key('nav-بيع سريع')));
     await t.pumpAndSettle();
     await t.enterText(find.byKey(const Key('scan')), '2999999012507');
     await t.testTextInput.receiveAction(TextInputAction.done);

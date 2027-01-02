@@ -49,7 +49,7 @@ void main() {
     await t.tap(find.byKey(const Key('menuBtn')));
     await t.pumpAndSettle();
     expect(find.byKey(const Key('nav-الأصناف')), findsOneWidget);
-    expect(find.byKey(const Key('nav-البيع')), findsOneWidget);
+    expect(find.byKey(const Key('nav-بيع سريع')), findsOneWidget);
 
     await t.tap(find.byKey(const Key('nav-الأصناف')));
     await t.pumpAndSettle();

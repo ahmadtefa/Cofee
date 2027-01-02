@@ -106,9 +106,9 @@ void main() {
     await t.sendKeyEvent(LogicalKeyboardKey.enter);
     await t.pumpAndSettle();
     expect(badge, '9912345678');
-    expect(find.byKey(const Key('nav-البيع')), findsOneWidget);
+    expect(find.byKey(const Key('nav-بيع سريع')), findsOneWidget);
     expect(find.byKey(const Key('nav-الوردية')), findsOneWidget);
-    await t.tap(find.byKey(const Key('nav-البيع')));
+    await t.tap(find.byKey(const Key('nav-بيع سريع')));
     await t.pumpAndSettle();
     for (final n in ['الأصناف', 'المخزون', 'التقارير', 'المستخدمون', 'الإعدادات', 'المرتجعات']) { expect(find.byKey(Key('nav-$n')), findsNothing); }
     expect(find.text('مرتجع بالرقم'), findsOneWidget);

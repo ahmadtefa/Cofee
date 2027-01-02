@@ -91,7 +91,7 @@ void main() {
     expect(find.text('بيع سريع'), findsWidgets);
     // the program opens on the home page: one tap takes the till
     expect(find.byKey(const Key('newSaleBig')), findsOneWidget);
-    await t.tap(find.byKey(const Key('nav-البيع')));
+    await t.tap(find.byKey(const Key('nav-بيع سريع')));
     await t.pumpAndSettle();
     expect(find.byKey(const Key('scan')), findsOneWidget);
   });
