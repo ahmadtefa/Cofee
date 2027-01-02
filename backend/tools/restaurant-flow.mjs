@@ -432,22 +432,26 @@ async function main() {
   await step('صورة الصنف والاسم الإنجليزي بيوصلوا لمنيو العميل', async () => {
     must(cardOrderUrl, 'مفيش توكن ترابيزة من خطوة الكروت');
     const menuToken = new URL(cardOrderUrl).pathname.split('/').pop();
-    const items = await req('GET', '/items', { token });
-    const it = items.find((i) => i.kind === 'SOLD' && i.pricePiasters > 0);
-    must(it, 'مفيش صنف بيع' );
+    // صنف مؤقت: بنجرّب المسار كامل وبعدين بنوقفه، عشان ما نوسخش قايمة المحل باسم ولا صورة تجريبية
+    const made = await req('POST', '/items', { token, body: { name: 'صنف تجربة الصورة', nameEn: 'Photo test item', pricePiasters: 100, unitType: 'PIECE', kind: 'SOLD' } });
+    const id = made?.id;
+    must(id, `الصنف المؤقت ماتعملش: ${JSON.stringify(made).slice(0, 140)}`);
     // أصغر PNG صالح (1×1): السيرفر بيرفض أي حاجة مش PNG/JPG
     const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
-    await req('PUT', `/items/${it.id}/image`, { token, body: { data: png } });
-    await req('PUT', `/items/${it.id}`, { token, body: { ...it, nameEn: 'Test Item EN' } });
+    await req('PUT', `/items/${id}/image`, { token, body: { data: png } });
     const menu = await fetch(`${BASE}/menu/${menuToken}`).then(j);
-    const inMenu = (menu.groups ?? []).flatMap((g) => g.items ?? []).find((x) => x.id === it.id);
-    must(inMenu, 'الصنف مش في منيو العميل');
+    const inMenu = (menu.groups ?? []).flatMap((g) => g.items ?? []).find((x) => x.id === id);
+    must(inMenu, 'الصنف المؤقت مش في منيو العميل');
     must(inMenu.imageV, 'صورة الصنف مش واصلة للمنيو (imageV فاضي)');
-    must(inMenu.nameEn === 'Test Item EN', `الاسم الإنجليزي مش واصل (${inMenu.nameEn})`);
-    const img = await fetch(`${BASE}/menu/${menuToken}/image/${it.id}`);
+    must(inMenu.nameEn === 'Photo test item', `الاسم الإنجليزي مش واصل (${inMenu.nameEn})`);
+    const img = await fetch(`${BASE}/menu/${menuToken}/image/${id}`);
     must(img.ok, `صورة المنيو مش بتترجع (${img.status})`);
     must(String(img.headers.get('content-type') ?? '').startsWith('image/'), `نوع الصورة غلط (${img.headers.get('content-type')})`);
-    return `«${it.name}» عليها صورة في المنيو (${img.headers.get('content-type')})`;
+    // نقفل الصنف المؤقت: ميفضلش في منيو المحل
+    await req('PUT', `/items/${id}`, { token, body: { name: 'صنف تجربة الصورة', pricePiasters: 100, unitType: 'PIECE', active: false } });
+    const after = await fetch(`${BASE}/menu/${menuToken}`).then(j);
+    must(!(after.groups ?? []).flatMap((g) => g.items ?? []).some((x) => x.id === id), 'الصنف المؤقت فضل في المنيو بعد إيقافه');
+    return `الصنف المؤقت اتشاف بصورة واسم إنجليزي، وبعدين اتوقف (${img.headers.get('content-type')})`;
   });
 
   await step('تذكرة لعب كصنف ← تقرير التذاكر', async () => {

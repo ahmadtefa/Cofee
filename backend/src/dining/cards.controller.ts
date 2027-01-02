@@ -73,12 +73,16 @@ const CSS = `@page{size:A4;margin:8mm}
 .wifiwrap{display:flex;align-items:center;gap:3mm;margin-top:auto;border-top:1px dashed #c9d3e0;padding-top:3mm;width:100%;justify-content:center}
 .wifiwrap .t{font-size:12px;color:#5b6b80;text-align:start}
 .wifiwrap .s{font-size:13px;font-weight:700}
-@media print{.noprint{display:none}}`;
+@media print{.noprint{display:none}}
+/* شريط الطباعة: مسافة فوق ومحاذاة في الوسط — الزرار كان بيتقطع من حد الشاشة */
+.noprint{display:flex;align-items:center;gap:10px;padding:6mm 4mm 0}
+.noprint button{font:700 16px system-ui;padding:10px 18px;border:0;border-radius:8px;background:#203B60;color:#fff;cursor:pointer}
+.noprint span{color:#5b6b80;font-size:13px}`;
 
 const PAGE = (cards: { number: number; area: string; orderUrl: string; wifi: string | null; ssid: string | null }[], shop: string) => `<!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>كروت الترابيزات</title>
 <link rel="stylesheet" href="/cards/app.css"></head><body>
-<div class="noprint" style="padding:4mm 4mm 0"><button onclick="window.print()" style="font:700 16px system-ui;padding:10px 18px;border:0;border-radius:8px;background:#203B60;color:#fff">اطبع الكروت</button><span style="margin-inline-start:10px;color:#5b6b80;font-size:13px">A4 — كروت الترابيزات وواي فاي المكان</span></div>
+<div class="noprint"><button onclick="window.print()">اطبع الكروت</button><span>A4 — كروت الترابيزات وواي فاي المكان</span></div>
 <div class="grid" id="grid" data-cards='${JSON.stringify(cards).replace(/&/g, '&amp;').replace(/'/g, '&#39;')}' data-shop="${attr(shop)}"></div>
 <script src="/cards/qr.js"></script><script src="/cards/app.js"></script>
 </body></html>`;

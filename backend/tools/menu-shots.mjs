@@ -14,7 +14,6 @@ import { spawn } from 'node:child_process';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { deflateSync } from 'node:zlib';
 
 const BASE = (process.env.SHOTS_BASE ?? 'http://localhost:3200').replace(/\/$/, '');
 const OUT = process.env.SHOTS_OUT ?? join(tmpdir(), 'menu-shots');
@@ -42,48 +41,6 @@ async function api(path, { token, activity, method = 'GET', body } = {}) {
   const data = await json(r);
   if (!r.ok) throw new Error(`${method} ${path} -> ${r.status}: ${typeof data === 'string' ? data.slice(0, 160) : JSON.stringify(data).slice(0, 160)}`);
   return data;
-}
-
-/** PNG صغير بصورة حقيقية (مربع بلونين) عشان نثبت إن الصورة بتوصل للمنيو وبتترسم. */
-function samplePng(size = 96) {
-  const raw = Buffer.alloc((size * 3 + 1) * size);
-  let p = 0;
-  for (let y = 0; y < size; y++) {
-    raw[p++] = 0; // filter: none
-    for (let x = 0; x < size; x++) {
-      const warm = (x + y) % (size * 2) < size;
-      raw[p++] = warm ? 0xE8 : 0x20;
-      raw[p++] = warm ? 0xA8 : 0x3B;
-      raw[p++] = warm ? 0x4C : 0x60;
-    }
-  }
-  const chunk = (type, data) => {
-    const len = Buffer.alloc(4); len.writeUInt32BE(data.length);
-    const body = Buffer.concat([Buffer.from(type, 'ascii'), data]);
-    const crc = Buffer.alloc(4); crc.writeUInt32BE(crc32(body) >>> 0);
-    return Buffer.concat([len, body, crc]);
-  };
-  const ihdr = Buffer.alloc(13);
-  ihdr.writeUInt32BE(size, 0); ihdr.writeUInt32BE(size, 4);
-  ihdr[8] = 8; ihdr[9] = 2; ihdr[10] = 0; ihdr[11] = 0; ihdr[12] = 0;
-  return Buffer.concat([
-    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
-    chunk('IHDR', ihdr), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0)),
-  ]).toString('base64');
-}
-let crcTable = null;
-function crc32(buf) {
-  if (!crcTable) {
-    crcTable = new Int32Array(256);
-    for (let n = 0; n < 256; n++) {
-      let c = n;
-      for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
-      crcTable[n] = c;
-    }
-  }
-  let c = -1;
-  for (const b of buf) c = crcTable[(c ^ b) & 0xff] ^ (c >>> 8);
-  return c ^ -1;
 }
 
 /** عميل صغير لبروتوكول DevTools: كل أمر بيرجع promise، والأحداث بتتسجل. */
@@ -170,23 +127,9 @@ async function main() {
   const sugarIdx = () => flat().findIndex((it) => (it.optionGroups ?? []).some((g) => String(g.name).includes('سكر')));
   const plainIdx = () => flat().map((it, i) => ({ it, i })).filter(({ it }) => !(it.optionGroups ?? []).length).slice(0, 2).map(({ i }) => i);
 
-  // صورة صنف + اسم إنجليزي: بنرفعهم قبل التصوير عشان الصورة تبان في أول صورة للمنيو
-  const shotItem = flat().find((it) => it.pricePiasters > 0 && it.kind !== 'PLAY_TICKET') ?? flat()[0];
-  if (shotItem) {
-    try {
-      await api(`/items/${shotItem.id}/image`, { token, activity, method: 'PUT', body: { data: samplePng() } });
-      await api(`/items/${shotItem.id}`, {
-        token, activity, method: 'PUT',
-        body: { ...shotItem, nameEn: shotItem.nameEn || 'Iced Coffee Large' },
-      });
-      menu = await readMenu();
-      const after = flat().find((it) => it.id === shotItem.id);
-      note('صورة الصنف في المنيو', !!after?.imageV, after?.imageV ? `«${after.name}» لها صورة (نسخة ${after.imageV})` : 'الصورة مش واصلة للمنيو');
-      note('الاسم الإنجليزي', !!after?.nameEn, after?.nameEn ? after.nameEn : 'مش واصل');
-    } catch (e) {
-      note('صورة الصنف في المنيو', false, String(e.message ?? e).slice(0, 160));
-    }
-  }
+  // ملاحظة مقصودة: مابنحطش صورة ولا اسم إنجليزي على أي صنف حقيقي أثناء التصوير.
+  // القايمة الجاهزة مالهاش صور ولا أسماء إنجليزية، والمحل هو اللي بيضيفهم — فالصور بتطلع
+  // بمكان فاضي مرتب. المسار نفسه (رفع صورة → imageV → صورة من السيرفر) بيتأكد في التمرين.
 
   // ---- المتصفح ----
   const { child, wsUrl, headless } = await launchBrowser();
@@ -233,12 +176,12 @@ async function main() {
     if (!items) throw new Error('المنيو مافتحش: مفيش أصناف في الصفحة');
     const heading = await evaluate("document.getElementById('shop').textContent + ' | ' + document.getElementById('table').textContent");
     const cats = await evaluate("[].slice.call(document.querySelectorAll('main h3')).map(function(h){return h.textContent;}).join(' / ')");
-    const pics = await evaluate("(function(){var i=document.querySelectorAll('.item img.th');var ok=0;i.forEach(function(x){if(x.naturalWidth>0)ok++;});return i.length+'|'+ok;})()");
-    const [imgCount, imgLoaded] = String(pics).split('|');
+    const pics = await evaluate("(function(){var i=document.querySelectorAll('.item img.th');var bad=0;i.forEach(function(x){if(!x.complete||x.naturalWidth===0)bad++;});return i.length+'|'+bad;})()");
+    const [imgCount, imgBroken] = String(pics).split('|');
     await shot('menu-mobile.png');
     note('المنيو', true, `${items} صنف ظاهر — ${heading}`);
     note('التصنيفات', cats.length > 0, cats.slice(0, 160));
-    note('صور الأصناف في الصفحة', Number(imgLoaded) > 0, `${imgCount} صورة، اتحمّل منها ${imgLoaded}`);
+    note('صور مكسورة في المنيو', Number(imgBroken) === 0, `${imgCount} صورة، منها مكسور ${imgBroken}`);
 
     // ---- الشريط الثابت وهو بتنزل ----
     await evaluate("window.scrollTo(0, Math.min(1200, document.body.scrollHeight/3)); 'ok'");
@@ -293,19 +236,47 @@ async function main() {
 
     // ---- إرسال الطلب من الموبايل (زي العميل بالحرف) ----
     await evaluate("(function(){var b=document.getElementById('send'); if(b) b.click(); return 'ok';})()");
-    let stage = '';
+    // الدليل الحقيقي إن الطلب اتبعت: السلة بتفضى. لو اترفض (مكرر/شبكة) بتفضل زي ما هي.
+    let cleared = false;
     for (let i = 0; i < 40; i++) {
+      cleared = await evaluate("document.getElementById('cartBar').hidden").catch(() => false);
+      if (cleared) break;
+      await sleep(250);
+    }
+    const toastText = await evaluate("(function(){var n=document.getElementById('note'); return (n && !n.hidden) ? n.textContent : '';})()");
+    let stage = '';
+    for (let i = 0; i < 20; i++) {
       stage = await evaluate("(function(){var s=document.getElementById('status'); return (s && !s.hidden) ? document.getElementById('stage').textContent : '';})()").catch(() => '');
       if (stage) break;
       await sleep(250);
     }
-    await sleep(400);
+    await sleep(300);
     await evaluate("(function(){var s=document.getElementById('status'); if(s && !s.hidden) s.scrollIntoView({block:'center'}); return 'ok';})()");
-    await sleep(400);
+    await sleep(300);
     await shot('menu-sent.png');
-    note('إرسال الطلب', !!stage, stage ? `حالة الطلب عند العميل: ${stage}` : 'شاشة الحالة مش ظاهرة بعد الإرسال');
+    note('إرسال الطلب', cleared, cleared ? `السلة فضيت — حالة الطلب عند العميل: ${stage || '—'}` : `الطلب ماتبعتش: ${toastText || 'مفيش رسالة'}`);
 
     // ---- البحث (عربي وإنجليزي) ----
+    // القايمة الجاهزة مالهاش أسماء إنجليزية (المحل هو اللي بيكتبها)، فبنجرب الاسم الإنجليزي
+    // على صنف واحد ونرجّعه فاضي بعد الصورة — من غير ما نسيب أي بيانات تجريبية.
+    const enItem = flat().find((it) => it.nameEn) ?? flat().find((it) => /لاتيه|قهوة|كوفي/.test(it.name)) ?? flat()[0];
+    let enName = '';
+    if (enItem && !enItem.nameEn) {
+      enName = 'Latte';
+      try {
+        await api(`/items/${enItem.id}`, { token, activity, method: 'PUT', body: { ...enItem, nameEn: enName } });
+      } catch (e) {
+        note('الاسم الإنجليزي للبحث', false, String(e.message ?? e).slice(0, 140));
+        enName = '';
+      }
+    } else if (enItem?.nameEn) {
+      enName = enItem.nameEn;
+    }
+    await goto(`${BASE}${menuPath}`);
+    for (let i = 0; i < 40; i++) {
+      if (await evaluate("document.querySelectorAll('.item').length").catch(() => 0) > 0) break;
+      await sleep(200);
+    }
     const search = await evaluate(`(function(){
       var q=document.getElementById('q'); if(!q) return 'مفيش خانة بحث';
       function tryTerm(t){
@@ -313,20 +284,23 @@ async function main() {
         return document.querySelectorAll('.item').length;
       }
       var ar=tryTerm('بيتزا');
-      var en=tryTerm('coffee');
-      q.value=''; q.dispatchEvent(new Event('input',{bubbles:true}));
+      var en=tryTerm(${JSON.stringify(String(enName || 'zzzz').toLowerCase())});
       return ar+'|'+en;
     })()`);
     const [arHits, enHits] = String(search).split('|');
-    await evaluate("(function(){var q=document.getElementById('q');q.value='بيتزا';q.dispatchEvent(new Event('input',{bubbles:true}));return 'ok';})()");
+    await evaluate(`(function(){var q=document.getElementById('q');q.value=${JSON.stringify(String(enName || 'بيتزا').toLowerCase())};q.dispatchEvent(new Event('input',{bubbles:true}));return 'ok';})()`);
     await sleep(400);
     await shot('menu-search.png');
     await evaluate("(function(){var q=document.getElementById('q');q.value='';q.dispatchEvent(new Event('input',{bubbles:true}));return 'ok';})()");
-    note('البحث', Number(arHits) > 0 && Number(enHits) > 0, `«بيتزا»: ${arHits} نتيجة، «coffee»: ${enHits} نتيجة`);
+    note('البحث', Number(arHits) > 0 && Number(enHits) > 0, `«بيتزا»: ${arHits} نتيجة، «${enName || '—'}»: ${enHits} نتيجة`);
+    if (enName && enItem && !enItem.nameEn) {
+      await api(`/items/${enItem.id}`, { token, activity, method: 'PUT', body: { ...enItem, nameEn: '' } }).catch(() => {});
+    }
 
     // ---- صفحة الكروت + PDF ----
     await viewport(1400, 1000, false);
     await goto(`${BASE}${linkPath}`);
+    await evaluate("window.scrollTo(0,0); 'ok'");
     let drawn = 0;
     for (let i = 0; i < 60; i++) {
       drawn = await evaluate("document.querySelectorAll('.grid .card').length").catch(() => 0);
