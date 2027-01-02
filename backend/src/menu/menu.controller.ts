@@ -116,9 +116,25 @@ export class MenuController {
       minutes: elapsed(t.readyAt ?? t.startedAt ?? t.createdAt), expected: limits[t.station as 'KITCHEN' | 'DRINKS'] ?? limits.KITCHEN }));
     const expectedMinutes = lines.length ? Math.max(...lines.map(l => l.expected)) : 0;
     const done = lines.length > 0 && lines.every(l => l.status === 'READY' || l.status === 'SERVED');
+    // عدّاد لكل جولة طلب لوحدها: الجولة بتبدأ من وقت قبولها، والمدة = أطول وقت تحضير في محطاتها
+    const byRound = new Map<number, typeof tickets>();
+    for (const t of tickets) { const k = t.roundId ?? 0; byRound.set(k, [...(byRound.get(k) ?? []), t]); }
+    const rounds = [...byRound.entries()].map(([roundId, ts]) => {
+      const expected = Math.max(...ts.map(t => limits[t.station as 'KITCHEN' | 'DRINKS'] ?? limits.KITCHEN));
+      const at = ts.reduce((min, t) => (t.createdAt < min ? t.createdAt : min), ts[0].createdAt);
+      const elapsed = Math.max(0, Math.round((now - at.getTime()) / 60000));
+      const ready = ts.every(t => t.status === 'READY' || t.status === 'SERVED');
+      const preparing = ts.some(t => t.status === 'PREPARING' || t.status === 'READY' || t.status === 'SERVED');
+      const remaining = Math.max(0, expected - elapsed);
+      return { roundId, at, expectedMinutes: expected, elapsedMinutes: elapsed, remainingMinutes: remaining, ready, preparing,
+        stations: [...new Set(ts.map(t => t.station))],
+        // READY = خلص، COUNTDOWN = فاضل وقت، WORKING = الوقت خلص ولسه شغال
+        status: ready ? 'READY' : remaining > 0 ? 'COUNTDOWN' : 'WORKING' };
+    }).sort((a, b) => a.roundId - b.roundId);
+    const allReady = rounds.length > 0 && rounds.every(r => r.ready);
     const rated = !!(await this.db.tableRating.findUnique({ where: { activityId_sessionId: { activityId: act(), sessionId: session.id } }, select: { id: true } }));
     return {
-      tableNumber: table.number, sessionOpen: true, settled: false, rated,
+      tableNumber: table.number, sessionOpen: true, settled: false, rated, rounds, allReady,
       stages: { registered: lines.length > 0, preparing: lines.some(l => l.status === 'PREPARING' || l.status === 'READY' || l.status === 'SERVED'),
         ready: done, served: lines.length > 0 && lines.every(l => l.status === 'SERVED') },
       expectedMinutes, waitedMinutes: lines.length ? Math.max(...lines.map(l => l.minutes)) : 0, lines,

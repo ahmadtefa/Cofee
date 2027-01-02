@@ -28,6 +28,7 @@ const PAGE = `<!doctype html>
 <section id="status" class="card" hidden>
   <div class="row"><b>طلبك</b><span id="stage"></span></div>
   <div id="expected" class="sub"></div>
+  <div id="rounds" class="sub"></div>
   <button id="complain" class="ghost">طلبي اتأخر</button>
   <div id="complained" class="sub" hidden>وصلت شكوتك، الكاشيير جاي حالًا.</div>
 </section>
@@ -242,6 +243,22 @@ function poll(){
     q('status').hidden=false;
     var st=s.stages||{}; q('stage').textContent=st.served?'اتقدم':st.ready?'جاهز':st.preparing?'بيتجهز':'اتسجل';
     q('expected').textContent=(s.expectedMinutes?('الوقت المتوقع '+s.expectedMinutes+' دقيقة، عدّى '+s.waitedMinutes+' دقيقة'):'');
+    // عدّاد لكل جولة: الأقرب للجاهزية فوق، وتحته سطر لكل جولة بحالتها
+    var rs=s.rounds||[];
+    if(!rs.length){ q('rounds').textContent=''; }
+    else if(s.allReady){ q('rounds').textContent='كل طلباتك جاهزة.'; }
+    else {
+      var first=null; for(var i=0;i<rs.length;i++){ if(!rs[i].ready){ first=rs[i]; break; } }
+      var head='';
+      if(first){ head = first.status==='COUNTDOWN' ? ('طلبك جاهز خلال '+first.remainingMinutes+' دقيقة') : 'جارٍ التحضير، فاضل شوية'; }
+      var lines=[];
+      for(var j=0;j<rs.length;j++){
+        var r=rs[j];
+        var t=r.status==='READY' ? 'جاهز' : r.status==='COUNTDOWN' ? ('فاضل '+r.remainingMinutes+' دقيقة') : 'جارٍ التحضير، فاضل شوية';
+        lines.push('الطلب '+(j+1)+': '+t);
+      }
+      q('rounds').innerHTML='<b>'+head+'</b><br>'+lines.join('<br>');
+    }
   }).catch(function(){});
 }
 function load(){
