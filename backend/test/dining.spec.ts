@@ -206,7 +206,7 @@ describe('المطعم: ترابيزات وطلبات ومطبخ ووصفات و
     await request(h).post(`/dining/sessions/${s.id}/settle`).set(auth()).send({ cashPiasters: 3500 }).expect(201);
   });
 
-  it('إلغاء طلب بدأ تحضيره: الكاشيير ممنوع، والمدير بسبب مكتوب وبترجع المواد', async () => {
+  it('إلغاء طلب بدأ تحضيره: الكاشيير ممنوع، والمدير بسبب مكتوب وبيتسجل هالك', async () => {
     const h = app.getHttpServer();
     const s = (await request(h).post(`/dining/tables/${table.id}/open`).set(auth()).send({})).body;
     const added = (await request(h).post(`/dining/sessions/${s.id}/lines`).set(auth()).send({ lines: [{ itemId: coffee.id, qty: 2 }] })).body;
@@ -225,9 +225,12 @@ describe('المطعم: ترابيزات وطلبات ومطبخ ووصفات و
     expect(refused.status).toBe(403);
     // مدير من غير سبب: مرفوض
     await request(h).post(`/dining/lines/${line.id}/cancel`).set(auth()).send({}).expect(400);
-    // مدير بسبب: ينفع، والمواد بترجع، ويتسجل في السجل
+    // مدير بسبب: ينفع، والمواد ما بترجعش للمخزن لأن الطلب اتعمل — بتتسجل هالك بالتكلفة
     await request(h).post(`/dining/lines/${line.id}/cancel`).set(auth()).send({ reason: 'العميل غيّر رأيه' }).expect(201);
-    expect((await db.item.findUnique({ where: { id: bean.id } }))!.stock).toBe(beansAfterSend + 20);
+    expect((await db.item.findUnique({ where: { id: bean.id } }))!.stock).toBe(beansAfterSend);
+    const wasted = await db.stockMove.findFirst({ where: { itemId: bean.id, type: 'WRITE_OFF' }, orderBy: { id: 'desc' } });
+    expect(wasted).not.toBeNull();
+    expect(wasted!.note ?? '').toContain('العميل غيّر رأيه');
     const logged = await db.auditLog.findFirst({ where: { action: 'order_cancel_after_prep' }, orderBy: { id: 'desc' } });
     expect(logged!.detail).toContain('العميل غيّر رأيه');
     await request(h).post(`/dining/sessions/${s.id}/cancel`).set(auth()).send({}).expect(201);
