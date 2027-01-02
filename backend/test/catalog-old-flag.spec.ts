@@ -49,7 +49,7 @@ describe('ready menu: an old "already loaded" flag does not leave the shop empty
     expect((await db.setting.findUnique({ where: { key: key() } }))!.value).toBe(`2:${total}`);
   });
 
-  it('صنف واحد عمله صاحب المحل + علامة «2:1»: القايمة الجاهزة بتتكمّل والصنف بتاعه ما بيتلمسش', async () => {
+  it('صنف واحد عمله صاحب المحل + علامة «2:1»: الزرار بيحمّل القائمة والصنف بتاعه ما بيتلمسش', async () => {
     // نفس حالة جهاز أحمد بعد الترقية: صنف واحد (شاي خفيف بدون باركود) وعلامة بتقول «اتحمّل خلاص»
     await db.recipeComponent.deleteMany({ where: { activityId: act } });
     await db.itemOption.deleteMany({ where: { activityId: act } });
@@ -61,14 +61,16 @@ describe('ready menu: an old "already loaded" flag does not leave the shop empty
     await db.setting.deleteMany({ where: { key: key() } });
     await db.setting.create({ data: { key: key(), value: '2:1' } });
 
+    // مجرد فتح شاشة الأصناف مابيحمّلش القائمة لوحده — صاحب المحل هو اللي بيقرر بالزرار
     const r = await request(h).get('/items').set(A1(owner)).expect(200);
-    expect(r.body.length).toBe(total + 1);
-    // الصنف اللي عمله صاحب المحل زي ما هو بالسعر والاسم
+    expect(r.body.length).toBe(1);
+    // والزرار بيحمّل القائمة كلها ويسيب الصنف بتاعه زي ما هو
+    const seeded = await request(h).post('/catalog/seed').set(A1(owner)).send({ template: 'RESTAURANT' }).expect(201);
+    expect(seeded.body.items).toBeGreaterThan(0);
+    expect(await db.item.count({ where: { activityId: act } })).toBe(total + 1);
     const after = await db.item.findUnique({ where: { id: mine.id } });
     expect(after?.name).toBe('شاي خفيف بدون باركود');
     expect(after?.pricePiasters).toBe(1000);
-    // والعلامة اتكتبت بعدد الأصناف الحقيقي
-    expect((await db.setting.findUnique({ where: { key: key() } }))!.value).toBe(`2:${total + 1}`);
   });
 
   it('زرار «حمّل القائمة الجاهزة»: بيضيف الناقص، وما بيلمسش صنف عدّله صاحب المحل', async () => {
