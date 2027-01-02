@@ -258,6 +258,12 @@ async function main() {
       moved++;
     }
   }
+  // الوردية لازم تبان وردية حقيقية: من ١٢:٣٠ الضهر لحد ١١:٣٠ بالليل (مش ثانية واحدة)
+  for (const sh of snap.data.Shift ?? []) {
+    const open = new Date(sh.openedAt).getTime();
+    const close = sh.closedAt ? new Date(sh.closedAt).getTime() : null;
+    if (close != null) sh.closedAt = new Date(open + Math.max(3 * 3600000, (close - open) * STRETCH)).toISOString();
+  }
   console.log('صفوف اتأخرت تواريخها:', moved, '— شغل النهارده:', today);
 
   // «سجل العمليات» البرنامج مش بيرجّعه من النسخة أصلاً، فمش بنحطه في الملف
