@@ -388,11 +388,17 @@ export class DiningService {
         await audit(tx, { userId, action: 'order_cancel_after_prep', ref: String(line.id),
           detail: `إلغاء «${line.name}» (كمية ${line.qty}) بعد بدء التحضير: ${(opts.reason ?? '').trim()}`.slice(0, 200) });
       }
-      // إلغاء بعد ما الطلب اتصرف = هالك حقيقي: الخامات اتصرفت وما رجعتش للمخزن،
+      // إلغاء بعد ما المحطة بدأت التحضير = هالك حقيقي: الخامات اتصرفت وما رجعتش للمخزن،
       // وبتتسجل حركة «هالك» بالتكلفة والسبب عشان تبان في تقرير الهالك (مش في سماحية فروق الجرد).
+      // ولو لسه ما بدأش (التذكرة جديدة) المواد بترجع للمخزن زي الأول — مفيش حاجة اتعملت.
+      const started = !!ticket && ticket.status !== 'NEW';
       if (line.status === 'SENT') {
-        if (!(opts.reason ?? '').trim()) fail('إلغاء صنف اتصرف للمطبخ محتاج سبب.', 'اختار سبب الإلغاء: العميل غيّر رأيه / خطأ في الطلب / تأخير / غير ذلك.');
-        await this.wasteLine(tx, line, userId, `هالك إلغاء — ${(opts.reason ?? '').trim()} — ترابيزة ${line.round.session.table.number}`);
+        if (started) {
+          if (!(opts.reason ?? '').trim()) fail('إلغاء صنف بدأ تحضيره محتاج سبب.', 'اختار سبب الإلغاء: العميل غيّر رأيه / خطأ في الطلب / تأخير / غير ذلك.');
+          await this.wasteLine(tx, line, userId, `هالك إلغاء — ${(opts.reason ?? '').trim()} — ترابيزة ${line.round.session.table.number}`);
+        } else {
+          await this.returnStock(tx, line, userId, `إلغاء طلب ترابيزة ${line.round.session.table.number}`);
+        }
       }
       await tx.orderLine.update({ where: { id: line.id }, data: { status: 'CANCELLED', cancelledAt: new Date() } });
       await audit(tx, { userId, action: 'order_cancel', ref: String(line.id),
@@ -460,11 +466,15 @@ export class DiningService {
       const started = await tx.kitchenTicket.count({ where: { sessionId, status: { in: ['READY', 'SERVED'] } } });
       if (started) fail('في طلبات جاهزة أو اتقدمت على الحساب.', 'اعمل مرتجع بعد التحصيل بدل إلغاء الحساب.');
       const lines = await tx.orderLine.findMany({ where: { round: { sessionId }, status: { in: ['DRAFT', 'SENT'] } } });
-      if (lines.some((l: any) => l.status === 'SENT') && !(reason ?? '').trim())
-        fail('إلغاء حساب فيه أصناف اتصرفت محتاج سبب.', 'اختار سبب الإلغاء: العميل غيّر رأيه / خطأ في الطلب / تأخير / غير ذلك.');
+      // اللي المحطة بدأت تحضيره = هالك؛ اللي لسه ما بدأش بترجع مواده للمخزن
+      const startedIds = new Set((await tx.kitchenTicket.findMany({ where: { sessionId, status: { not: 'NEW' } }, select: { id: true } })).map((t: any) => t.id));
+      const anyStarted = lines.some((l: any) => l.status === 'SENT' && startedIds.has(l.ticketId));
+      if (anyStarted && !(reason ?? '').trim())
+        fail('إلغاء حساب فيه أصناف بدأت تتحضر محتاج سبب.', 'اختار سبب الإلغاء: العميل غيّر رأيه / خطأ في الطلب / تأخير / غير ذلك.');
       for (const l of lines) {
-        // اللي اتصرف للمطبخ بيبقى هالك (الخامات اتصرفت)، واللي لسه مسودة بيتلغي من غير أي حركة
-        if (l.status === 'SENT') await this.wasteLine(tx, l, userId, `هالك إلغاء حساب — ${(reason ?? '').trim()} — ترابيزة ${session.table.number}`);
+        if (l.status !== 'SENT') continue;
+        if (startedIds.has(l.ticketId)) await this.wasteLine(tx, l, userId, `هالك إلغاء حساب — ${(reason ?? '').trim()} — ترابيزة ${session.table.number}`);
+        else await this.returnStock(tx, l, userId, `إلغاء حساب ترابيزة ${session.table.number}`);
         await tx.orderLine.update({ where: { id: l.id }, data: { status: 'CANCELLED', cancelledAt: new Date() } });
       }
       await tx.kitchenTicket.updateMany({ where: { sessionId, status: { in: ['NEW', 'READY'] } }, data: { status: 'CANCELLED' } });

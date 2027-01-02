@@ -522,6 +522,10 @@ async function main() {
     ];
     const lineId = allLines.find((l) => l.status === 'SENT')?.id ?? allLines[0]?.id;
     must(lineId, `مفيش سطر في الحساب: ${Object.keys(bill ?? {}).join(',')}`);
+    // المحطة بتبدأ التحضير الأول — بعد كده الإلغاء هالك (قبل البدء المواد بترجع للمخزن)
+    const tickets = await req('GET', '/kitchen/tickets?station=KITCHEN', { token });
+    const mine = (Array.isArray(tickets) ? tickets : []).find((t) => t.sessionId === sid) ?? tickets[0];
+    if (mine) await req('POST', `/kitchen/tickets/${mine.id}/start`, { token, body: {} });
     const noReason = await req('POST', `/dining/lines/${lineId}/cancel`, { token, body: {} });
     must(noReason?.message, 'الإلغاء عدّى من غير سبب');
     const ok = await req('POST', `/dining/lines/${lineId}/cancel`, { token, body: { reason: 'العميل غيّر رأيه' } });
