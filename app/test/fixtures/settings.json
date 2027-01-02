@@ -26,6 +26,8 @@
   "prepMinutesKitchen": "15",
   "prepMinutesDrinks": "10",
   "defaultStation": "KITCHEN",
+  "wastePctKitchen": "0",
+  "wastePctBar": "0",
   "wasteApprovalAbove": "0",
   "stocktakeVarianceWarnPct": "5",
   "scalePrefix": "2",
