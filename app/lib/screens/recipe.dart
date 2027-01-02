@@ -132,7 +132,8 @@ class _RecipeScreenState extends State<RecipeScreen> {
           DropdownButtonFormField<String>(
             key: const Key('recipeStationField'),
             initialValue: station,
-            decoration: const InputDecoration(labelText: 'المحطة (بتظهر في شاشة إيه)', isDense: true),
+            isExpanded: true,
+            decoration: const InputDecoration(labelText: 'المحطة', helperText: 'بتظهر في شاشة إيه', isDense: true),
             items: const [
               DropdownMenuItem<String>(value: 'NONE', child: Text('بدون محطة (مفيش تذكرة)')),
               DropdownMenuItem<String>(value: 'KITCHEN', child: Text('مطبخ')),

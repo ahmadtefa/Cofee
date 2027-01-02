@@ -283,7 +283,8 @@ class _ItemsScreenState extends State<ItemsScreen> {
           DropdownButtonFormField<String>(
             key: const Key('stationField'),
             initialValue: station,
-            decoration: const InputDecoration(labelText: 'المحطة (بتحدد تذاكر المطبخ ولا البار)'),
+            isExpanded: true,
+            decoration: const InputDecoration(labelText: 'المحطة', helperText: 'بتحدد تذاكر المطبخ ولا البار'),
             items: const [
               DropdownMenuItem<String>(value: 'NONE', child: Text('بدون محطة (مفيش تذكرة)')),
               DropdownMenuItem<String>(value: 'KITCHEN', child: Text('مطبخ')),
