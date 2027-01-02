@@ -57,12 +57,18 @@ const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 's
 
 const CSS = `@page{size:A4;margin:8mm}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#12233A}
+/* المتصفح بيدي [hidden] واجهة المستخدم، وCSS بتاعنا بيعمل display على .grid/.card/.bar —
+   فكان شريط السلة بيبان فاضي قبل ما العميل يضيف أي حاجة. القاعدة دي بترجع hidden تشتغل. */
+[hidden]{display:none!important}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:6mm;padding:4mm}
 .card{border:2px solid #203B60;border-radius:6mm;padding:5mm;text-align:center;page-break-inside:avoid;height:125mm;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .shop{font-weight:800;font-size:18px;color:#203B60;margin-bottom:2mm}
 .num{font-size:44px;font-weight:900;line-height:1;margin:1mm 0}
 .area{font-size:15px;color:#5b6b80;margin-bottom:3mm}
 .qrbig{margin:2mm 0}
+/* SVG الـQR بيطلع بـviewBox من غير مقاس، ووسط flex بيموت لصفر — فبنحدد مقاسه هنا */
+.qrbig svg{width:44mm;height:44mm;display:block}
+.wifiwrap svg{width:16mm;height:16mm;display:block}
 .qrhint{font-size:13px;color:#203B60;margin-top:2mm}
 .wifiwrap{display:flex;align-items:center;gap:3mm;margin-top:auto;border-top:1px dashed #c9d3e0;padding-top:3mm;width:100%;justify-content:center}
 .wifiwrap .t{font-size:12px;color:#5b6b80;text-align:start}
@@ -73,9 +79,14 @@ const PAGE = (cards: { number: number; area: string; orderUrl: string; wifi: str
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>كروت الترابيزات</title>
 <link rel="stylesheet" href="/cards/app.css"></head><body>
 <div class="noprint" style="padding:4mm 4mm 0"><button onclick="window.print()" style="font:700 16px system-ui;padding:10px 18px;border:0;border-radius:8px;background:#203B60;color:#fff">اطبع الكروت</button><span style="margin-inline-start:10px;color:#5b6b80;font-size:13px">A4 — كروت الترابيزات وواي فاي المكان</span></div>
-<div class="grid" id="grid" data-cards='${JSON.stringify(cards).replace(/'/g, '&#39;')}' data-shop="${shop.replace(/"/g, '&quot;')}'></div>
+<div class="grid" id="grid" data-cards='${JSON.stringify(cards).replace(/&/g, '&amp;').replace(/'/g, '&#39;')}' data-shop="${attr(shop)}"></div>
 <script src="/cards/qr.js"></script><script src="/cards/app.js"></script>
 </body></html>`;
+
+/** قيمة جوه خاصية HTML: لازم تتقفل بنفس علامة اللي فتحتها، وإلا المتصفح بياكل اللي بعدها. */
+function attr(v: string): string {
+  return String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
 
 const JS = `(function(){
 var g=document.getElementById('grid'); if(!g) return;

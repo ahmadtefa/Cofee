@@ -43,6 +43,9 @@ const CSS = `:root{--navy:#203B60;--blue:#1D5CD6;--bg:#F6F8FB;--ink:#12233A}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);padding-bottom:88px}
 header{background:var(--navy);color:#fff;padding:14px 16px}header #shop{font-weight:700;font-size:18px}header .sub{opacity:.85;font-size:13px;margin-top:2px}
 main{padding:12px 12px 0}h3{margin:16px 4px 8px;font-size:15px;color:var(--navy)}
+/* المتصفح بيدي [hidden] واجهة المستخدم، وCSS بتاعنا بيعمل display على .bar/.sheet —
+   فشريط «أرسل الطلب» كان بيبان فاضي قبل ما العميل يضيف أي صنف. */
+[hidden]{display:none!important}
 .item{background:#fff;border-radius:12px;padding:12px;margin-bottom:8px;display:flex;align-items:center;gap:10px;box-shadow:0 1px 2px #0001}
 .item .nm{flex:1}.item .pr{font-weight:700;color:var(--blue)}
 .item button{border:0;background:var(--blue);color:#fff;border-radius:10px;width:36px;height:36px;font-size:20px;line-height:1}

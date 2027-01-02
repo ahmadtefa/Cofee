@@ -398,6 +398,10 @@ async function main() {
     const html = await res.text();
     must(html.includes('data-cards'), 'الصفحة مفيهاش بيانات الكروت');
     must(html.includes('اطبع الكروت'), 'مفيش زرار طباعة في الصفحة');
+    // مكتبة الـQR ملف ثابت جنب الكود: لو ماتنسخش مع البناء، الصفحة بتفتح والكروت بتطلع من غير QR.
+    const qrjs = await fetch(`${BASE}/cards/qr.js`);
+    must(qrjs.ok, `مكتبة الـQR مش على السيرفر (${qrjs.status}) — الكروت هتطلع من غير كود`);
+    must((await qrjs.text()).length > 1000, 'مكتبة الـQR فاضية');
     const m = /data-cards='([\s\S]*?)'/.exec(html);
     must(m, 'بيانات الكروت مش مقروءة من الصفحة');
     const cards = JSON.parse(m[1].replace(/&#39;/g, "'"));

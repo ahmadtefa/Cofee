@@ -42,6 +42,10 @@ jobs:
       - run: npm ci
       - run: npx prisma db push --skip-generate
       - run: npm run build
+      # tsc بينقل JavaScript بس: مكتبة الـQR ملف ثابت جنب الكود. لو مامشيتش مع البناء،
+      # صفحة الكروت بتطلب /cards/qr.js وترجع 500 فالكروت تتطبع من غير QR خالص.
+      - name: Static files travelled with the build (the QR library the cards page loads)
+        run: test -f dist/assets/qr.js
       # شكل ردود السيرفر اللي الشاشات بتقرا منها: السكريبت ده بيشغّل السيرفر الحقيقي (بعد ما اتبنى)،
       # بيزرع محل مطعم، وبيقرا نفس المسارات اللي الشاشة بتقرا منها، ويقارنها بالملفات اللي تستات
       # الواجهة بتشتغل عليها. أي اختلاف بينجح كفشل — عشان ما نكتبش تاني تست على شكل رد مخترع
@@ -174,7 +178,7 @@ jobs:
         shell: pwsh
         run: |
           $s = "installer/stage/server"
-          $need = @("almrestro-node.exe","start-server.cmd","start-server.vbs","backend/dist/main.js","web/index.html","backend/prisma/schema.prisma","backend/package.json","backend/node_modules/.prisma/client","backend/node_modules/@embedded-postgres/windows-x64",
+          $need = @("almrestro-node.exe","start-server.cmd","start-server.vbs","backend/dist/main.js","backend/dist/assets/qr.js","web/index.html","backend/prisma/schema.prisma","backend/package.json","backend/node_modules/.prisma/client","backend/node_modules/@embedded-postgres/windows-x64",
                     "vcruntime140.dll","vcruntime140_1.dll","msvcp140.dll")
           foreach ($n in $need) { if (-not (Test-Path "$s/$n")) { throw "missing in Setup server bundle: $n" } else { Write-Host "ok  $n" } }
           if (Test-Path "$s/backend/public-key.pem") { Write-Host "ok  public-key.pem (activation enabled)" } else { Write-Warning "public-key.pem missing: trial only" }
@@ -765,37 +769,25 @@ jobs:
           node backend/tools/restaurant-flow.mjs
           if ($LASTEXITCODE -ne 0) { throw "the restaurant flow failed on the installed program" }
 
-      - name: Photograph and print the QR table cards from the installed program
-        # اللي أحمد هيعمله بالحرف: يفتح صفحة الكروت من البرنامج المثبَّت ويطبعها. بناخد صورة من
-        # متصفح حقيقي وبـPDF بمقاس A4 (الـ@page بتاعة الصفحة)، والاتنين بيتحفظوا كأثر للمراجعة.
-        # ولو اللينك اللي في الكروت طلع localhost الجوب بيحمر: الموبايل على الشبكة مش بيوصله.
+      - name: Photograph the customer menu and the table cards from the installed program
+        # اللي أحمد هيعمله بالحرف: يفتح منيو العميل على الموبايل، ويضيف للسلة، ويفتح صفحة كروت
+        # الترابيزات ويطبعها. السكريبت بياخد الصور بمقاس 390×844 للـPDF A4 من متصفح حقيقي
+        # (CDP)، وبيقف أحمر لو أي كارت طلع من غير QR أو العنوان طلع localhost.
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $base = 'http://localhost:3200'
           $out = 'C:\ProgramData\almarwa-cards-proof'
           New-Item -ItemType Directory -Force -Path $out | Out-Null
-          $login = Invoke-RestMethod -Method Post -Uri "$base/auth/login" -ContentType 'application/json' -Body (@{ username = 'admin'; password = 'Shop-Pass-2026!' } | ConvertTo-Json)
-          $tok = $login.token
-          $acts = Invoke-RestMethod -Uri "$base/activities" -Headers @{ Authorization = "Bearer $tok" }
-          $act = $acts.current
-          if (-not $act) { $act = $acts.activities[0].id }
-          $h = @{ Authorization = "Bearer $tok"; 'x-activity' = "$act" }
-          $link = Invoke-RestMethod -Uri "$base/dining/cards-link" -Headers $h
-          Write-Host "cards link: $($link.url)"
-          if ($link.url -match 'localhost|127\.0\.0\.1') { throw "the cards link points at localhost: $($link.url)" }
-          $local = "$base" + ($link.url -replace '^https?://[^/]+', '')
-          $page = Invoke-WebRequest -Uri $local -UseBasicParsing
-          Write-Host "cards page: status $($page.StatusCode), bytes $($page.RawContentLength)"
-          if ($page.Content -notmatch 'data-cards') { throw 'the cards page has no card data' }
-          "cards link: $($link.url)`ncards page: $($page.StatusCode), $($page.RawContentLength) bytes" | Out-File -FilePath (Join-Path $out 'cards-proof.txt') -Encoding utf8
-          $page.Content | Out-File -FilePath (Join-Path $out 'cards-page.html') -Encoding utf8
           $edge = "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe"
           if (-not (Test-Path $edge)) { $edge = "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe" }
-          if (-not (Test-Path $edge)) { throw 'Edge is not installed on this runner, so the print proof cannot be made' }
-          & $edge --headless=new --disable-gpu --hide-scrollbars --window-size=1400,2400 --virtual-time-budget=10000 --screenshot="$(Join-Path $out 'cards-page.png')" $local
-          & $edge --headless=new --disable-gpu --no-pdf-header-footer --virtual-time-budget=10000 --print-to-pdf="$(Join-Path $out 'cards-print.pdf')" $local
-          Start-Sleep -Seconds 2
+          if (-not (Test-Path $edge)) { throw 'Edge is not installed on this runner, so the screenshots cannot be made' }
+          $env:SHOTS_BASE = 'http://localhost:3200'
+          $env:SHOTS_OUT = $out
+          $env:BROWSER = $edge
+          $env:SHOTS_USER = 'admin'
+          $env:SHOTS_PASS = 'Shop-Pass-2026!'
+          node backend/tools/menu-shots.mjs
+          if ($LASTEXITCODE -ne 0) { throw 'the menu/cards screenshots failed on the installed program' }
           Get-ChildItem $out | ForEach-Object { Write-Host "proof: $($_.Name) $($_.Length) bytes" }
 
       - uses: actions/upload-artifact@v4

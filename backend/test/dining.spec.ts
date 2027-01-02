@@ -456,6 +456,10 @@ describe('المطعم: ترابيزات وطلبات ومطبخ ووصفات و
     const cards = await request(h).get(`/cards?k=${key}`);
     expect(cards.status).toBe(200);
     expect(cards.text).toContain('data-cards');
+    // الصفحة لازم تتقفل صح: data-shop="..." — علامة قفل غلط بتخلي المتصفح ياكل الـ<script>
+    // اللي بعدها، فالصفحة تطلع من غير ولا كارت ولا QR (وده اللي حصل فعلًا).
+    expect(/data-shop="[^"]*">/.test(cards.text)).toBe(true);
+    expect(cards.text).toContain('<script src="/cards/qr.js"></script>');
     expect(cards.text).toContain('Cafe-Guest');
     expect(cards.text).toContain(`/m/${tok}`);
     expect((await request(h).get('/cards/qr.js')).status).toBe(200);
