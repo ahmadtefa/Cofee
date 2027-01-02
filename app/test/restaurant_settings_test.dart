@@ -68,11 +68,14 @@ void main() {
 
     await t.enterText(find.byKey(const Key('prepKitchen')), '20');
     await t.enterText(find.byKey(const Key('wastePct')), '5');
+    await t.enterText(find.byKey(const Key('wastePctBar')), '2');
     await t.tap(find.byKey(const Key('saveRestaurantSettings')));
     await t.pumpAndSettle();
 
     expect(api.savedSettings?['prepMinutesKitchen'], '20');
-    expect(api.savedSettings?['wasteAllowancePct'], '5');
+    // نسبة هالك منفصلة لكل محطة: المطبخ غير البار
+    expect(api.savedSettings?['wastePctKitchen'], '5');
+    expect(api.savedSettings?['wastePctBar'], '2');
   });
 
   testWidgets('عدد الترابيزات لكل قسم بيظهر بكل أقسام السيرفر وأرقامها', (t) async {
