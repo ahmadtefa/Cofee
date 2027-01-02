@@ -146,6 +146,8 @@ model Item {
   activityId             Int
   activity               Activity          @relation(fields: [activityId], references: [id], onDelete: Cascade)
   name                   String
+  /// الاسم بالإنجليزي (اختياري): العميل بيدور بالعربي أو بالإنجليزي في منيو الـQR.
+  nameEn                 String?
   /// The item's own code, when the shop uses one. It is what matches this
   /// item to the office's item when it has no barcode.
   code                   String?

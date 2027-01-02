@@ -5,14 +5,16 @@
  *   SHOTS_BASE=http://localhost:3200 SHOTS_OUT=C:\proof BROWSER=<chrome.exe> \
  *   SHOTS_USER=admin SHOTS_PASS=Shop-Pass-2026! node tools/menu-shots.mjs
  *
- * بياخد: المنيو بمقاس موبايل (390×844)، ورقة اختيار السكر، السلة بعد إضافة صنفين،
- * وصفحة الكروت 1400×1000 + PDF بمقاس A4 من نفس الـ@page بتاعتها.
+ * بياخد: المنيو بمقاس موبايل (390×844)، وهو بتنزل (الشريط الثابت والتصنيف المتعلَّم)،
+ * ورقة اختيار السكر، السلة بعد إضافة صنفين، البحث، وصفحة الكروت 1400×1000 + PDF A4.
+ * بيرفع صورة لصنف واحد قبل التصوير عشان يثبت إن الصورة بتوصل للمنيو فعلًا.
  * مابيلمسش أي توكن ترابيزة (مايعملش rotate) — التوكن بيتقري من صفحة الكروت نفسها.
  */
 import { spawn } from 'node:child_process';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { deflateSync } from 'node:zlib';
 
 const BASE = (process.env.SHOTS_BASE ?? 'http://localhost:3200').replace(/\/$/, '');
 const OUT = process.env.SHOTS_OUT ?? join(tmpdir(), 'menu-shots');
@@ -40,6 +42,48 @@ async function api(path, { token, activity, method = 'GET', body } = {}) {
   const data = await json(r);
   if (!r.ok) throw new Error(`${method} ${path} -> ${r.status}: ${typeof data === 'string' ? data.slice(0, 160) : JSON.stringify(data).slice(0, 160)}`);
   return data;
+}
+
+/** PNG صغير بصورة حقيقية (مربع بلونين) عشان نثبت إن الصورة بتوصل للمنيو وبتترسم. */
+function samplePng(size = 96) {
+  const raw = Buffer.alloc((size * 3 + 1) * size);
+  let p = 0;
+  for (let y = 0; y < size; y++) {
+    raw[p++] = 0; // filter: none
+    for (let x = 0; x < size; x++) {
+      const warm = (x + y) % (size * 2) < size;
+      raw[p++] = warm ? 0xE8 : 0x20;
+      raw[p++] = warm ? 0xA8 : 0x3B;
+      raw[p++] = warm ? 0x4C : 0x60;
+    }
+  }
+  const chunk = (type, data) => {
+    const len = Buffer.alloc(4); len.writeUInt32BE(data.length);
+    const body = Buffer.concat([Buffer.from(type, 'ascii'), data]);
+    const crc = Buffer.alloc(4); crc.writeUInt32BE(crc32(body) >>> 0);
+    return Buffer.concat([len, body, crc]);
+  };
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(size, 0); ihdr.writeUInt32BE(size, 4);
+  ihdr[8] = 8; ihdr[9] = 2; ihdr[10] = 0; ihdr[11] = 0; ihdr[12] = 0;
+  return Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    chunk('IHDR', ihdr), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0)),
+  ]).toString('base64');
+}
+let crcTable = null;
+function crc32(buf) {
+  if (!crcTable) {
+    crcTable = new Int32Array(256);
+    for (let n = 0; n < 256; n++) {
+      let c = n;
+      for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+      crcTable[n] = c;
+    }
+  }
+  let c = -1;
+  for (const b of buf) c = crcTable[(c ^ b) & 0xff] ^ (c >>> 8);
+  return c ^ -1;
 }
 
 /** عميل صغير لبروتوكول DevTools: كل أمر بيرجع promise، والأحداث بتتسجل. */
@@ -90,7 +134,7 @@ async function main() {
 
   // ---- الدخول ولينك الكروت (ومنه بنجيب توكن الترابيزة، من غير ما نغيّره) ----
   const login = await api('/auth/login', { method: 'POST', body: { username: USER, password: PASS } });
-  let token = login.token;
+  const token = login.token;
   if (!token) throw new Error('الدخول فشل: مفيش توكن');
   const acts = await api('/activities', { token });
   const activity = acts.current ?? acts.activities?.[0]?.id;
@@ -106,14 +150,43 @@ async function main() {
   note('لينك الكروت', true, link.url);
   note('عدد الكروت', cards.length > 0, `${cards.length} كارت، أول عنوان ${new URL(cards[0].orderUrl).host}`);
   const menuPath = new URL(cards[0].orderUrl).pathname;
+  const menuToken = menuPath.split('/').pop();
 
-  // منيو الترابيزة زي ما الصفحة بتجيبه: بنختار منه صنف باختيار سكر (المشروبات) وصنفين
-  // من غير اختيارات (للسلة)، بدل ما نضغط عشوائي ونلوّث السلة.
-  const menu = await fetch(`${BASE}/menu/${menuPath.split('/').pop()}`).then(json);
-  const flat = (menu.groups ?? []).flatMap((g) => g.items ?? []);
-  const sugarIdx = flat.findIndex((it) => (it.optionGroups ?? []).some((g) => String(g.name).includes('سكر')));
-  const plain = flat.map((it, i) => ({ it, i })).filter(({ it }) => !(it.optionGroups ?? []).length).slice(0, 2).map(({ i }) => i);
-  note('اختيار السكر', sugarIdx >= 0, sugarIdx >= 0 ? `الصنف: ${flat[sugarIdx].name}` : 'مفيش صنف باختيار سكر في المنيو');
+  // حساب مفتوح على الترابيزة (زي ما الكاشيير بيعمله) عشان طلب العميل ينزل على حسابها وتظهر حالته
+  try {
+    const grid = await api('/dining/tables', { token, activity });
+    const area = grid.find((a) => a.name === cards[0].area);
+    const table = area?.tables?.find((t) => t.number === cards[0].number);
+    if (table && !table.busy) await api(`/dining/tables/${table.id}/open`, { token, activity, method: 'POST', body: { guests: 2 } });
+    note('حساب مفتوح على الترابيزة', !!table, table ? `ترابيزة ${table.number} — ${table.busy ? 'كانت مفتوحة' : 'اتفتح'}` : 'الترابيزة مش موجودة في الشبكة');
+  } catch (e) {
+    note('حساب مفتوح على الترابيزة', false, String(e.message ?? e).slice(0, 140));
+  }
+
+  // ---- منيو الترابيزة زي ما الصفحة بتجيبه ----
+  const readMenu = () => fetch(`${BASE}/menu/${menuToken}`).then(json);
+  let menu = await readMenu();
+  const flat = () => (menu.groups ?? []).flatMap((g) => g.items ?? []);
+  const sugarIdx = () => flat().findIndex((it) => (it.optionGroups ?? []).some((g) => String(g.name).includes('سكر')));
+  const plainIdx = () => flat().map((it, i) => ({ it, i })).filter(({ it }) => !(it.optionGroups ?? []).length).slice(0, 2).map(({ i }) => i);
+
+  // صورة صنف + اسم إنجليزي: بنرفعهم قبل التصوير عشان الصورة تبان في أول صورة للمنيو
+  const shotItem = flat().find((it) => it.pricePiasters > 0 && it.kind !== 'PLAY_TICKET') ?? flat()[0];
+  if (shotItem) {
+    try {
+      await api(`/items/${shotItem.id}/image`, { token, activity, method: 'PUT', body: { data: samplePng() } });
+      await api(`/items/${shotItem.id}`, {
+        token, activity, method: 'PUT',
+        body: { ...shotItem, nameEn: shotItem.nameEn || 'Iced Coffee Large' },
+      });
+      menu = await readMenu();
+      const after = flat().find((it) => it.id === shotItem.id);
+      note('صورة الصنف في المنيو', !!after?.imageV, after?.imageV ? `«${after.name}» لها صورة (نسخة ${after.imageV})` : 'الصورة مش واصلة للمنيو');
+      note('الاسم الإنجليزي', !!after?.nameEn, after?.nameEn ? after.nameEn : 'مش واصل');
+    } catch (e) {
+      note('صورة الصنف في المنيو', false, String(e.message ?? e).slice(0, 160));
+    }
+  }
 
   // ---- المتصفح ----
   const { child, wsUrl, headless } = await launchBrowser();
@@ -160,16 +233,33 @@ async function main() {
     if (!items) throw new Error('المنيو مافتحش: مفيش أصناف في الصفحة');
     const heading = await evaluate("document.getElementById('shop').textContent + ' | ' + document.getElementById('table').textContent");
     const cats = await evaluate("[].slice.call(document.querySelectorAll('main h3')).map(function(h){return h.textContent;}).join(' / ')");
+    const pics = await evaluate("(function(){var i=document.querySelectorAll('.item img.th');var ok=0;i.forEach(function(x){if(x.naturalWidth>0)ok++;});return i.length+'|'+ok;})()");
+    const [imgCount, imgLoaded] = String(pics).split('|');
     await shot('menu-mobile.png');
     note('المنيو', true, `${items} صنف ظاهر — ${heading}`);
     note('التصنيفات', cats.length > 0, cats.slice(0, 160));
+    note('صور الأصناف في الصفحة', Number(imgLoaded) > 0, `${imgCount} صورة، اتحمّل منها ${imgLoaded}`);
+
+    // ---- الشريط الثابت وهو بتنزل ----
+    await evaluate("window.scrollTo(0, Math.min(1200, document.body.scrollHeight/3)); 'ok'");
+    await sleep(500);
+    const stuck = await evaluate(`(function(){
+      var t=document.getElementById('tools'), r=t.getBoundingClientRect();
+      var on=document.querySelector('#cats button.on');
+      return (Math.abs(r.top) < 6 ? 'stuck' : 'top=' + Math.round(r.top)) + '|' + (on ? on.textContent : 'مفيش');
+    })()`);
+    const [stickState, activeChip] = String(stuck).split('|');
+    await shot('menu-scrolled.png');
+    note('شريط التصنيفات ثابت', stickState === 'stuck', `الحالة: ${stickState} — التصنيف المتعلَّم: ${activeChip}`);
+    await evaluate("window.scrollTo(0,0); 'ok'");
 
     // ---- ورقة الاختيارات (السكر) ----
+    const si = sugarIdx();
     let sheetName = '';
-    if (sugarIdx >= 0) {
+    if (si >= 0) {
       sheetName = await evaluate(`(function(){
         var rows=[].slice.call(document.querySelectorAll('.item'));
-        var row=rows[${sugarIdx}]; if(!row) return '';
+        var row=rows[${si}]; if(!row) return '';
         var b=row.querySelector('button'); if(!b) return '';
         b.click();
         var sh=document.getElementById('sheet');
@@ -189,9 +279,10 @@ async function main() {
     }
 
     // ---- السلة بعد إضافة صنفين (من غير اختيارات: ضغطة واحدة بتضيف) ----
+    const pi = plainIdx();
     const cartText = await evaluate(`(function(){
       var rows=[].slice.call(document.querySelectorAll('.item'));
-      ${JSON.stringify(plain)}.forEach(function(i){ var b=rows[i] && rows[i].querySelector('button'); if(b) b.click(); });
+      ${JSON.stringify(pi)}.forEach(function(i){ var b=rows[i] && rows[i].querySelector('button'); if(b) b.click(); });
       var bar=document.getElementById('cartBar');
       return (bar && !bar.hidden ? document.getElementById('cartSum').textContent : '') + '|' + (bar && !bar.hidden);
     })()`);
@@ -199,6 +290,39 @@ async function main() {
     await sleep(400);
     await shot('menu-cart.png');
     note('السلة', visible === 'true', sum || 'شريط السلة مش ظاهر');
+
+    // ---- إرسال الطلب من الموبايل (زي العميل بالحرف) ----
+    await evaluate("(function(){var b=document.getElementById('send'); if(b) b.click(); return 'ok';})()");
+    let stage = '';
+    for (let i = 0; i < 40; i++) {
+      stage = await evaluate("(function(){var s=document.getElementById('status'); return (s && !s.hidden) ? document.getElementById('stage').textContent : '';})()").catch(() => '');
+      if (stage) break;
+      await sleep(250);
+    }
+    await sleep(400);
+    await evaluate("(function(){var s=document.getElementById('status'); if(s && !s.hidden) s.scrollIntoView({block:'center'}); return 'ok';})()");
+    await sleep(400);
+    await shot('menu-sent.png');
+    note('إرسال الطلب', !!stage, stage ? `حالة الطلب عند العميل: ${stage}` : 'شاشة الحالة مش ظاهرة بعد الإرسال');
+
+    // ---- البحث (عربي وإنجليزي) ----
+    const search = await evaluate(`(function(){
+      var q=document.getElementById('q'); if(!q) return 'مفيش خانة بحث';
+      function tryTerm(t){
+        q.value=t; q.dispatchEvent(new Event('input',{bubbles:true}));
+        return document.querySelectorAll('.item').length;
+      }
+      var ar=tryTerm('بيتزا');
+      var en=tryTerm('coffee');
+      q.value=''; q.dispatchEvent(new Event('input',{bubbles:true}));
+      return ar+'|'+en;
+    })()`);
+    const [arHits, enHits] = String(search).split('|');
+    await evaluate("(function(){var q=document.getElementById('q');q.value='بيتزا';q.dispatchEvent(new Event('input',{bubbles:true}));return 'ok';})()");
+    await sleep(400);
+    await shot('menu-search.png');
+    await evaluate("(function(){var q=document.getElementById('q');q.value='';q.dispatchEvent(new Event('input',{bubbles:true}));return 'ok';})()");
+    note('البحث', Number(arHits) > 0 && Number(enHits) > 0, `«بيتزا»: ${arHits} نتيجة، «coffee»: ${enHits} نتيجة`);
 
     // ---- صفحة الكروت + PDF ----
     await viewport(1400, 1000, false);
@@ -210,6 +334,12 @@ async function main() {
       await sleep(250);
     }
     note('كروت مرسومة', drawn > 0, `${drawn} كارت على الصفحة`);
+    const qrSizes = await evaluate(`(function(){
+      var svg=document.querySelector('.grid .card .qrbig svg'); if(!svg) return 'مفيش QR';
+      var r=svg.getBoundingClientRect(); var mm=Math.round(r.width/ (96/25.4));
+      return Math.round(r.width)+'x'+Math.round(r.height)+'px (~'+mm+'mm)';
+    })()`);
+    note('مقاس كود QR', /\d+mm/.test(String(qrSizes)) && !String(qrSizes).includes('~0mm'), String(qrSizes));
     await sleep(500);
     await shot('cards-page.png');
     const pdf = await cdp.send('Page.printToPDF', { printBackground: true, preferCSSPageSize: true }, S);

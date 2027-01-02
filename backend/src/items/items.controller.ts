@@ -301,7 +301,7 @@ export class ItemsController {
         if (twin) fail(`الباركود «${barcode}» شكله كمان ملصق ميزان للصنف «${twin.name}».`, 'اختار باركود تاني، أو غيّر كود الميزان بتاع الصنف التاني.');
       }
     }
-    return this.db.item.create({ data: { activityId: act(),  name: b.name, code: (b.code ?? '').trim() || null, barcode, unit: b.unitType === 'WEIGHT' ? 'كجم' : (b.unit ?? 'قطعة'), unitType: b.unitType === 'WEIGHT' ? 'WEIGHT' : 'PIECE', categoryId: b.categoryId ?? null,
+    return this.db.item.create({ data: { activityId: act(),  name: b.name, nameEn: (b.nameEn ?? '').trim() || null, code: (b.code ?? '').trim() || null, barcode, unit: b.unitType === 'WEIGHT' ? 'كجم' : (b.unit ?? 'قطعة'), unitType: b.unitType === 'WEIGHT' ? 'WEIGHT' : 'PIECE', categoryId: b.categoryId ?? null,
       costPiasters: b.costPiasters ?? 0, pricePiasters: b.pricePiasters, wholesalePricePiasters: this.wholesale(b.wholesalePricePiasters),
       minStock: b.minStock ?? 0, hasExpiry: b.hasExpiry === true, shelf: this.shelf(b.shelf), scaleCode, supplierId: supplierId ?? null,
       marginSalePct: this.marginPct(b.marginSalePct) ?? null, marginWholesalePct: this.marginPct(b.marginWholesalePct) ?? null,
@@ -369,7 +369,7 @@ export class ItemsController {
     const priceMoved = before !== null && b.pricePiasters !== undefined && before.pricePiasters !== b.pricePiasters;
     if (priceMoved) await this.db.itemPriceLog.create({ data: { activityId: act(), itemId: id, userId: r.user.sub, oldPiasters: before!.pricePiasters, newPiasters: b.pricePiasters, source: 'EDIT' } });
     const costMoved = before !== null && b.costPiasters !== undefined && before.costPiasters !== b.costPiasters;
-    const done = await this.db.item.update({ where: { id }, data: { ...(priceMoved ? { priceChangedAt: new Date() } : {}), name: b.name, code: b.code === undefined ? undefined : ((b.code ?? '').trim() || null), barcode, unit: b.unitType === 'WEIGHT' ? 'كجم' : b.unit, unitType: b.unitType, categoryId: b.categoryId,
+    const done = await this.db.item.update({ where: { id }, data: { ...(priceMoved ? { priceChangedAt: new Date() } : {}), name: b.name, nameEn: b.nameEn === undefined ? undefined : ((b.nameEn ?? '').trim() || null), code: b.code === undefined ? undefined : ((b.code ?? '').trim() || null), barcode, unit: b.unitType === 'WEIGHT' ? 'كجم' : b.unit, unitType: b.unitType, categoryId: b.categoryId,
       costPiasters: b.costPiasters, pricePiasters: b.pricePiasters, wholesalePricePiasters: this.wholesale(b.wholesalePricePiasters),
       minStock: b.minStock, active: b.active, ...(b.hasExpiry === undefined ? {} : { hasExpiry: b.hasExpiry === true }), shelf: this.shelf(b.shelf), scaleCode, supplierId,
       marginSalePct: this.marginPct(b.marginSalePct), marginWholesalePct: this.marginPct(b.marginWholesalePct), marginInstMonthlyPct: this.marginPct(b.marginInstMonthlyPct),

@@ -429,6 +429,27 @@ async function main() {
     return `فتح ${path} من غير توكن`;
   });
 
+  await step('صورة الصنف والاسم الإنجليزي بيوصلوا لمنيو العميل', async () => {
+    must(cardOrderUrl, 'مفيش توكن ترابيزة من خطوة الكروت');
+    const menuToken = new URL(cardOrderUrl).pathname.split('/').pop();
+    const items = await req('GET', '/items', { token });
+    const it = items.find((i) => i.kind === 'SOLD' && i.pricePiasters > 0);
+    must(it, 'مفيش صنف بيع' );
+    // أصغر PNG صالح (1×1): السيرفر بيرفض أي حاجة مش PNG/JPG
+    const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+    await req('PUT', `/items/${it.id}/image`, { token, body: { data: png } });
+    await req('PUT', `/items/${it.id}`, { token, body: { ...it, nameEn: 'Test Item EN' } });
+    const menu = await fetch(`${BASE}/menu/${menuToken}`).then(j);
+    const inMenu = (menu.groups ?? []).flatMap((g) => g.items ?? []).find((x) => x.id === it.id);
+    must(inMenu, 'الصنف مش في منيو العميل');
+    must(inMenu.imageV, 'صورة الصنف مش واصلة للمنيو (imageV فاضي)');
+    must(inMenu.nameEn === 'Test Item EN', `الاسم الإنجليزي مش واصل (${inMenu.nameEn})`);
+    const img = await fetch(`${BASE}/menu/${menuToken}/image/${it.id}`);
+    must(img.ok, `صورة المنيو مش بتترجع (${img.status})`);
+    must(String(img.headers.get('content-type') ?? '').startsWith('image/'), `نوع الصورة غلط (${img.headers.get('content-type')})`);
+    return `«${it.name}» عليها صورة في المنيو (${img.headers.get('content-type')})`;
+  });
+
   await step('تذكرة لعب كصنف ← تقرير التذاكر', async () => {
     const items = await req('GET', '/items', { token });
     const ticket = items.find((i) => i.kind === 'PLAY_TICKET');

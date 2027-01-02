@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post, Req } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, Req, Res } from '@nestjs/common';
 import { Public } from '../auth/guard';
 import { PrismaService } from '../prisma.service';
 import { DiningService } from '../dining/dining.service';
@@ -61,21 +61,43 @@ export class MenuController {
     const items = await this.db.item.findMany({
       where: { activityId: act(), active: true, kind: { in: ['SOLD', 'PLAY_TICKET'] } },
       orderBy: { name: 'asc' },
-      select: { id: true, name: true, pricePiasters: true, categoryId: true, unitType: true, unit: true,
+      select: { id: true, name: true, nameEn: true, pricePiasters: true, categoryId: true, unitType: true, unit: true,
+        image: { select: { updatedAt: true } },
         optionGroups: { orderBy: { sortOrder: 'asc' }, select: { id: true, name: true, required: true, multiple: true,
           options: { where: { active: true }, orderBy: { id: 'asc' }, select: { id: true, name: true, priceDeltaPiasters: true, isDefault: true } } } } },
     });
     const shop = await this.db.setting.findUnique({ where: { key: 'shopName' } });
+    // صورة الصنف بتتبعت كنسخة (imageV) والمنيو بيجيبها من /menu/<token>/image/<id>:
+    // base64 جوه الرد كان هيتقل الصفحة على الموبايل، والكاش بيتصرف لو الصورة اتغيرت.
+    const withImage = items.map(({ image, ...it }: any) => ({ ...it, imageV: image ? image.updatedAt.getTime() : null }));
     const groups = cats
-      .map(c => ({ id: c.id, name: c.name, items: items.filter(i => i.categoryId === c.id) }))
+      .map(c => ({ id: c.id, name: c.name, items: withImage.filter(i => i.categoryId === c.id) }))
       .filter(g => g.items.length);
-    const uncategorised = items.filter(i => !i.categoryId);
+    const uncategorised = withImage.filter(i => !i.categoryId);
     if (uncategorised.length) groups.push({ id: 0, name: 'أصناف تانية', items: uncategorised });
     const session = await this.db.tableSession.findFirst({ where: { tableId: table.id, status: 'OPEN' }, select: { id: true } });
     return { shopName: shop?.value ?? 'المطعم', tableNumber: table.number, area: table.area.name, sessionOpen: !!session, groups };
   }
 
   /** حالة الطلب للعميل: اتسجل / بيتجهز / جاهز، والوقت المتوقع لكل قسم. */
+  /** صورة الصنف اللي العميل يشوفها في المنيو: صفحة عامة، والكود اللي بيحميها هو كود الترابيزة. */
+  @Public() @Get('menu/:token/image/:itemId')
+  async image(@Param('token') token: string, @Param('itemId') itemId: string, @Res() res: any) {
+    await this.table(token);
+    const id = Number(itemId);
+    const row = Number.isInteger(id) ? await this.db.itemImage.findUnique({ where: { itemId: id } }) : null;
+    const item = row ? await this.db.item.findFirst({ where: { id, active: true, kind: { in: ['SOLD', 'PLAY_TICKET'] } }, select: { id: true } }) : null;
+    if (!row || !item) { res.status(404).json({ message: 'مفيش صورة للصنف ده.' }); return; }
+    const buf = Buffer.from(row.data, 'base64');
+    const png = buf.subarray(0, 4).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47]));
+    res.setHeader('Content-Type', png ? 'image/png' : 'image/jpeg');
+    res.setHeader('Content-Length', String(buf.length));
+    // الكاش يوم: الصورة بتتغير بنسخة جديدة في اللينك نفسها (imageV)
+    res.setHeader('Cache-Control', 'public, max-age=86400');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.end(buf);
+  }
+
   @Public() @Get('menu/:token/status') async status(@Param('token') token: string) {
     const table = await this.table(token);
     // آخر حساب على الترابيزة (مفتوح أو مقفول): المقفول بيفتح شاشة التقييم بعد ما العميل يخلص

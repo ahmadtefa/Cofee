@@ -15,6 +15,10 @@ const PAGE = `<!doctype html>
 <title>المنيو</title><link rel="stylesheet" href="/m/app.css"></head>
 <body>
 <header><div id="shop">المنيو</div><div id="table" class="sub"></div></header>
+<div id="tools" class="tools">
+  <input id="q" type="search" placeholder="دوّر على صنف… (عربي أو إنجليزي)" autocomplete="off">
+  <div id="cats" class="cats"></div>
+</div>
 <button id="billBtn" class="ghost" style="margin:0 12px 8px">شوف حسابي</button>
 <section id="bill" class="card" hidden><div class="row"><b>حسابك</b><span id="billTable"></span></div><div id="billLines"></div><div id="billTotal" style="font-weight:900;margin-top:8px"></div></section>
 <div id="offline" class="card warn" hidden>مش قادر أوصل للمطعم. اتأكد إنك على واي فاي المكان، وبعدها حدّث الصفحة.
@@ -46,6 +50,18 @@ main{padding:12px 12px 0}h3{margin:16px 4px 8px;font-size:15px;color:var(--navy)
 /* المتصفح بيدي [hidden] واجهة المستخدم، وCSS بتاعنا بيعمل display على .bar/.sheet —
    فشريط «أرسل الطلب» كان بيبان فاضي قبل ما العميل يضيف أي صنف. */
 [hidden]{display:none!important}
+/* بحث + تصنيفات ثابتة فوق: العميل بيدور بسرعة والتصنيف الحالي متعلّم عليه */
+.tools{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 12px 6px;box-shadow:0 2px 8px #12233a14}
+.tools input{width:100%;border:1px solid #cfd8e6;border-radius:12px;padding:11px 14px;font-size:15px;background:#fff;color:var(--ink)}
+.tools input::-webkit-search-cancel-button{-webkit-appearance:none}
+.cats{display:flex;gap:8px;overflow-x:auto;margin-top:8px;padding-bottom:4px;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.cats button{border:1px solid #cfd8e6;background:#fff;color:var(--ink);border-radius:999px;padding:7px 14px;font-size:14px;white-space:nowrap}
+.cats button.on{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:700}
+.item .th{width:56px;height:56px;border-radius:10px;object-fit:cover;flex:0 0 auto;background:#EEF2F8}
+.item .th.empty{display:flex;align-items:center;justify-content:center;color:#B9C4D4;font-size:22px}
+.item .nm .en{display:block;font-size:12px;color:#5b6b80;font-weight:400;margin-top:2px}
+.none{color:#5b6b80;text-align:center;padding:24px 8px;font-size:14px}
 .item{background:#fff;border-radius:12px;padding:12px;margin-bottom:8px;display:flex;align-items:center;gap:10px;box-shadow:0 1px 2px #0001}
 .item .nm{flex:1}.item .pr{font-weight:700;color:var(--blue)}
 .item button{border:0;background:var(--blue);color:#fff;border-radius:10px;width:36px;height:36px;font-size:20px;line-height:1}
@@ -80,19 +96,68 @@ function find(id){var out=null;(menu.groups||[]).forEach(function(g){g.items.for
 function optsOf(it){return (it.optionGroups||[]);}
 function render(){
   var main=q('menu'); main.innerHTML='';
+  var term=normText(q('q')?q('q').value:'');
+  var shown=0;
   (menu.groups||[]).forEach(function(g){
-    var h=document.createElement('h3'); h.textContent=g.name; main.appendChild(h);
-    g.items.forEach(function(it){
-      var d=document.createElement('div'); d.className='item';
+    var items=g.items.filter(function(it){ return !term || hit(it,g,term); });
+    if(!items.length) return;
+    var h=document.createElement('h3'); h.textContent=g.name; h.id='cat-'+g.id; main.appendChild(h);
+    items.forEach(function(it){
+      shown++;
+      var d=document.createElement('div'); d.className='item'; d.id='item-'+it.id;
+      // الصورة: لو الصنف له صورة بنجيبها من السيرفر بنسختها، ولو مفيش بنحط مكان فاضي مرتب
+      var th;
+      if(it.imageV){
+        th=document.createElement('img'); th.className='th'; th.alt=''; th.loading='lazy';
+        th.src='/menu/'+token+'/image/'+it.id+'?v='+it.imageV;
+        th.onerror=function(){ var p=document.createElement('div'); p.className='th empty'; p.textContent='🍽'; if(th.parentNode) th.parentNode.replaceChild(p,th); };
+      } else { th=document.createElement('div'); th.className='th empty'; th.textContent='🍽'; }
       var nm=document.createElement('div'); nm.className='nm'; nm.textContent=it.name;
+      if(it.nameEn){ var en=document.createElement('span'); en.className='en'; en.textContent=it.nameEn; nm.appendChild(en); }
       var pr=document.createElement('div'); pr.className='pr'; pr.textContent=money(it.pricePiasters);
       var b=document.createElement('button'); b.textContent='+';
       b.onclick=function(){ if(optsOf(it).length) openSheet(it); else add(it,[]); };
-      d.appendChild(nm); d.appendChild(pr); d.appendChild(b);
+      d.appendChild(th); d.appendChild(nm); d.appendChild(pr); d.appendChild(b);
       main.appendChild(d);
     });
   });
+  if(!shown){ var n=document.createElement('div'); n.className='none'; n.textContent='مفيش صنف بالاسم ده. جرّب كلمة تانية أو اختار من التصنيفات فوق.'; main.appendChild(n); }
+  spy();
 }
+// بحث عربي وإنجليزي: تشكيل وتطويل وأشكال الحروف بتتشال، و«ا/أ/إ» و«ي/ى» و«ه/ة» واحد
+function normText(s){
+  return String(s||'').toLowerCase()
+    .replace(/[\u064B-\u0652\u0670\u0640]/g,'')
+    .replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي')
+    .trim();
+}
+function hit(it,g,term){
+  var hay=normText([it.name,it.nameEn,g.name].join(' '));
+  return term.split(/\s+/).every(function(w){ return hay.indexOf(w)>=0; });
+}
+// شريط التصنيفات الثابت: الضغط بينزّل للقسم، والتصنيف الحالي بيتعلّم عليه وانت بتنزل
+function buildChips(){
+  var box=q('cats'); if(!box) return; box.innerHTML='';
+  (menu.groups||[]).forEach(function(g){
+    var b=document.createElement('button'); b.textContent=g.name; b.setAttribute('data-g',String(g.id));
+    b.onclick=function(){
+      var h=document.getElementById('cat-'+g.id); if(!h) return;
+      var y=h.getBoundingClientRect().top+window.scrollY-((q('tools')?q('tools').offsetHeight:0)+8);
+      window.scrollTo({top:y<0?0:y,behavior:'smooth'});
+    };
+    box.appendChild(b);
+  });
+}
+function spy(){
+  var heads=[].slice.call(document.querySelectorAll('main h3'));
+  if(!heads.length) return;
+  var top=(q('tools')?q('tools').offsetHeight:0)+10, cur=heads[0];
+  heads.forEach(function(h){ if(h.getBoundingClientRect().top<=top+4) cur=h; });
+  var id=String(cur.id||'').replace('cat-','');
+  [].slice.call(document.querySelectorAll('#cats button')).forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-g')===id); });
+}
+window.addEventListener('scroll', spy, {passive:true});
+window.addEventListener('resize', spy);
 function add(it,optionIds){
   var sig=it.id+':'+optionIds.slice().sort().join('.');
   var row=cart.filter(function(c){return c.sig===sig;})[0];
@@ -178,11 +243,14 @@ function load(){
     q('offline').hidden=true;
     var saved=fetchStored('cart'); if(saved&&saved.length){cart=saved;}
     render(); sync();
+    buildChips(); spy();
     if(fetchStored('pending')) flush();
     if(menu.sessionOpen){q('status').hidden=false;poll();}
     checkRated();
   }).catch(function(){q('offline').hidden=false;});
 }
+// البحث بيفلتر على طول وهو بيكتب
+q('q').oninput=function(){ render(); };
 // «شوف حسابي»: الإجمالي للعميل هو بس، في أي وقت، من غير أي موافقة من الكاشيير
 q('billBtn').onclick=function(){
   fetch('/menu/'+token+'/bill').then(function(r){return r.json();}).then(function(b){

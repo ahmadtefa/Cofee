@@ -143,7 +143,7 @@ class _ItemsScreenState extends State<ItemsScreen> {
 
   Future<void> _edit([Map<String, dynamic>? it]) async {
     if (paired) return _refuse(it == null ? PairedText.addItem : PairedText.priceEdit);
-    final name = TextEditingController(text: it?['name']), bc = TextEditingController(text: it?['barcode'] ?? ''),
+    final name = TextEditingController(text: it?['name']), nameEn = TextEditingController(text: it?['nameEn'] ?? ''), bc = TextEditingController(text: it?['barcode'] ?? ''),
         shelf = TextEditingController(text: it?['shelf'] ?? ''), scaleCode = TextEditingController(text: it?['scaleCode'] ?? ''),
         code = TextEditingController(text: it?['code'] ?? ''),
         price = TextEditingController(text: it == null ? '' : fmtMoney(it['pricePiasters']).replaceAll(',', '')),
@@ -208,6 +208,8 @@ class _ItemsScreenState extends State<ItemsScreen> {
             ])),
           ]),
           TextField(controller: name, decoration: const InputDecoration(labelText: 'الاسم')),
+          TextField(key: const Key('nameEnField'), controller: nameEn, textDirection: TextDirection.ltr,
+            decoration: const InputDecoration(labelText: 'الاسم بالإنجليزي (اختياري - بيظهر في منيو العميل ويتدوّر بيه)')),
           TextField(controller: bc, decoration: const InputDecoration(labelText: 'الباركود (اختياري - أي طول، حتى 4 أرقام)')),
           DropdownButtonFormField<int?>(
             initialValue: cat,
@@ -287,7 +289,7 @@ class _ItemsScreenState extends State<ItemsScreen> {
     if (ok != true || !mounted) return;
     final p = parseMoney(price.text), c = parseMoney(cost.text.isEmpty ? '0' : cost.text);
     if (p == null || c == null) { toast(context, 'السعر غير صحيح. اكتب أرقام فقط مثل 25 أو 25.50.', error: true); return; }
-    final body = {'name': name.text, 'code': code.text.trim(), 'barcode': bc.text.trim(), 'pricePiasters': p, 'costPiasters': c, 'minStock': int.tryParse(min.text) ?? 0,
+    final body = {'name': name.text, 'nameEn': nameEn.text.trim(), 'code': code.text.trim(), 'barcode': bc.text.trim(), 'pricePiasters': p, 'costPiasters': c, 'minStock': int.tryParse(min.text) ?? 0,
       'hasExpiry': expiry, 'categoryId': cat, 'shelf': shelf.text.trim(), if (suppliers != null) 'supplierId': supplier, if (weight) 'scaleCode': scaleCode.text.trim(), if (it == null) 'unitType': weight ? 'WEIGHT' : 'PIECE',
       // النسب اللي الصنف اتعمل بيها؛ فاضية = ياخد نسبة الإعدادات
       // مصدر السعر: محسوب من النسبة (AUTO) أو محدد بإيد (MANUAL). أي تعديل يدوي على السعر يخليه MANUAL.
