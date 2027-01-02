@@ -72,7 +72,7 @@ describe('items import and export', () => {
   it('export writes the same columns the import reads, and hides cost from a user who may not see it', async () => {
     const ex = await request(h).get('/items/export').set(auth()).expect(200);
     const rows = parseCsv(ex.body.csv);
-    expect(rows[0]).toEqual(['الاسم', 'الباركود', 'التصنيف', 'سعر البيع', 'التكلفة', 'الرصيد', 'حد الطلب', 'الوحدة', 'المكان']);
+    expect(rows[0]).toEqual(['الاسم', 'الاسم بالإنجليزي', 'الباركود', 'التصنيف', 'سعر البيع', 'التكلفة', 'الرصيد', 'حد الطلب', 'الوحدة', 'المكان']);
     expect(rows.find(r => r[0] === 'سكر')![3]).toBe('40.00');
     await request(h).post('/users').set(auth()).send({ username: 'store', password: 'store12345', fullName: 'أمين', role: 'CASHIER', perms: ['items_edit'] }).expect(201);
     await db.user.update({ where: { username: 'store' }, data: { mustChangePassword: false } });

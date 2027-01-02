@@ -55,15 +55,9 @@ export class CatalogService {
     // الحكم من الأصناف نفسها مش من العلامة: العلامة في نسخ قديمة كانت بتتكتب قبل التحميل،
     // فبقت تقول «اتحمّل خلاص» والمنيو فاضي (عيب أحمد: صنف واحد والقايمة الجاهزة مش موجودة).
     const fromCatalog = await runInActivity(id, () => this.catalogPresentCount());
-    // بنكمّل بس لما العلامة تقول إن القائمة الجاهزة اتحمّلت قبل كده (2:...) والأصناف مش موجودة.
-    // محل عنده أصنافه هو وملوش علامة: مالناش دعوة بيه — ما ننزّلش عليه قائمة مطعم.
-    if (items > 0 && fromCatalog === 0 && markedWithCount) {
-      console.warn(`[catalog] النشاط ${id} فيه ${items} صنف ومفيش ولا صنف من القائمة الجاهزة — بنكمّل التحميل`);
-      const r = await runInActivity(id, () => this.load('RESTAURANT'));
-      const after = await this.db.item.count({ where: { activityId: id } });
-      await this.db.setting.upsert({ where: { key }, create: { key, value: `2:${after}` }, update: { value: `2:${after}` } });
-      return { loaded: true as const, reason: 'catalog-missing', ...r };
-    }
+    // مفيش تحميل تلقائي على نشاط فيه أصناف: صاحب المحل اللي يقرر من زرار
+    // «حمّل الأصناف الجاهزة» في شاشة الأصناف (التحميل التلقائي كان بيضيف قائمة مطعم
+    // على أي محل عنده أصنافه هو، ويكسر تستات ومحلات مش مطاعم).
     if (items > 0) {
       // الأسماء الإنجليزية بتتضاف للقايمة اللي اتحمّلت قبل كده (مرة واحدة، ولو فاضية بس)
       const filled = await runInActivity(id, () => this.fillEnglishNames()).catch(() => 0);

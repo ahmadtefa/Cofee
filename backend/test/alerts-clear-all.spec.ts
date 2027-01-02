@@ -42,7 +42,7 @@ describe('alerts: clear all', () => {
     const after = await request(h()).get('/alerts').set(auth()).expect(200);
     expect(after.body.count).toBe(0);
     expect(after.body.rows).toEqual([]);
-    expect(after.body.counts).toEqual({ out: 0, low: 0, installment: 0 });
+    expect(after.body.counts).toEqual({ out: 0, low: 0, installment: 0, expiry: 0, expired: 0 });
 
     // والمسح تاني وهو فاضي: مابيغلطش ومابيرجّعش حاجة
     const again = await request(h()).post('/alerts/clear').set(auth()).send({}).expect(201);
