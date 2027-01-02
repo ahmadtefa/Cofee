@@ -237,43 +237,50 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
 
     // مكان صفحة التنبيهات في القايمة، عشان زر «افتح التنبيهات» في المخزون يودّي عليها
     var alertsIdx = -1;
+    // ترتيب القايمة (أحمد): الشغل اليومي فوق، التقارير والفلوس في النص، الإعدادات آخر حاجة.
+    // المجموعات الخمسة بينهم فواصل رفيعة، وكل بند بيظهر بس لصاحب الصلاحية.
     final pages = <(String, IconData, Widget)>[
-      // المطعم: أول حاجة الكاشير يشوفها هي الترابيزات (أحمد: شاشة اللايت مش شاشة مطعم)
-      if (api.can('sell') || api.can('dining_order') || api.can('dining_serve')) ('الترابيزات', Icons.table_restaurant_outlined, TablesScreen(api: api)),
-      // صفحة البداية بالأرقام — بعد الترابيزات
+      // ١) الشغل اليومي
       if (api.can('sell')) ('الرئيسية', Icons.home_outlined, HomeScreen(api: api,
         onNewSale: () => goTo('بيع سريع'),
         onOpenShift: () => goTo('الوردية'))),
-      // «بيع سريع»: تيك أواي ودليفري واللي واقف على البار — مش شاشة المطعم الأساسية
+      if (api.can('sell') || api.can('dining_order') || api.can('dining_serve')) ('الترابيزات', Icons.table_restaurant_outlined, TablesScreen(api: api)),
       if (api.can('sell')) ('بيع سريع', Icons.point_of_sale, CashierScreen(api: api, kayan: _kayan)),
-      if (api.can('reports')) ('المدير', Icons.insights_outlined, ManagerScreen(api: api)),
-      if (api.can('settings')) ('إعدادات المطعم', Icons.tune, RestaurantSettingsScreen(api: api)),
-      if (api.can('sell') || api.can('dining_serve')) ('الكابتن', Icons.room_service_outlined, CaptainScreen(api: api)),
+      if (api.can('sell') || api.can('shifts_all')) ('الوردية', Icons.access_time, ShiftScreen(api: api)),
+      // ٢) المحطات
       if (api.can('sell') || api.can('dining_serve')) ('المطبخ', Icons.soup_kitchen_outlined, KitchenScreen(api: api, station: 'KITCHEN')),
       if (api.can('sell') || api.can('dining_serve')) ('البار', Icons.local_cafe_outlined, KitchenScreen(api: api, station: 'DRINKS')),
+      if (api.can('sell') || api.can('dining_serve')) ('الكابتن', Icons.room_service_outlined, CaptainScreen(api: api)),
+      // ٣) الأصناف والمخزون
       if (api.can('items_edit')) ('الأصناف', Icons.inventory_2, ItemsScreen(api: api)),
-      // الوصفات في مكانها الخاص (أحمد: عايزها في القايمة مش جوه كارت الصنف)
       if (api.can('items_edit') || api.can('cost')) ('الوصفات', Icons.restaurant_menu, RecipesScreen(api: api)),
-      // A tab for each store; only once the till is paired with the office, since before that there is one shop store.
-      if (api.can('sell') && _kayan.state.configured) ('المخازن', Icons.warehouse_outlined, StoresScreen(api: api)),
       if (api.can('stock_manage')) ('المخزون', Icons.warehouse, StockScreen(api: api,
         onOpenAlerts: () { if (alertsIdx >= 0 && mounted) setState(() => i = alertsIdx); })),
-      if (api.can('sell') || api.can('shifts_all')) ('الوردية', Icons.access_time, ShiftScreen(api: api)),
       if (api.can('purchase')) ('الشراء', Icons.shopping_cart_outlined, PurchasesScreen(api: api)),
       if (api.can('reports')) ('فواتير البيع', Icons.receipt_long, InvoicesScreen(api: api)),
+      if (api.can('sell') && _kayan.state.configured) ('المخازن', Icons.warehouse_outlined, StoresScreen(api: api)),
+      // ٤) التقارير والفلوس
       if (api.can('purchase')) (alertCount > 0 ? 'التنبيهات ($alertCount)' : 'التنبيهات', Icons.notification_important_outlined, AlertsScreen(api: api)),
       if (api.can('reports')) ('التقارير', Icons.bar_chart, ReportsScreen(api: api)),
       if (api.can('reports')) ('المصروفات', Icons.payments_outlined, ExpensesScreen(api: api)),
-      // الخزنة والبنك: متقترن بالمروه بتقول إن الحسابات هناك، ومابتفتحش حساب موازي هنا
       if (api.can('reports')) ('الخزنة والبنك', Icons.savings_outlined, AccountsScreen(api: api, linked: _kayan.state.configured)),
-      // a key per kind: without it Flutter reuses the customers screen's state and the suppliers list shows customers
+      if (api.can('reports')) ('المدير', Icons.insights_outlined, ManagerScreen(api: api)),
       if (api.can('reports')) ('العملاء', Icons.people_alt_outlined, PartiesScreen(key: const ValueKey('parties-CUSTOMER'), api: api, kind: 'CUSTOMER')),
       if (api.can('reports')) ('الموردون', Icons.local_shipping_outlined, PartiesScreen(key: const ValueKey('parties-SUPPLIER'), api: api, kind: 'SUPPLIER')),
-      if (owner) ('سجل العمليات', Icons.fact_check_outlined, AuditScreen(api: api)),
+      // ٥) الإعدادات آخر حاجة
+      if (api.can('settings')) ('إعدادات المطعم', Icons.tune, RestaurantSettingsScreen(api: api)),
       if (owner) ('المستخدمون', Icons.group, UsersScreen(api: api)),
       if (owner) ('الطباعة', Icons.print_outlined, PrintingScreen(api: api)),
+      if (owner) ('سجل العمليات', Icons.fact_check_outlined, AuditScreen(api: api)),
       if (owner) ('الإعدادات', Icons.settings, SettingsScreen(api: api, prefs: widget.prefs)),
     ];
+    // بداية كل مجموعة: فاصل رفيع قبلها (ماعدا الأولى)
+    final groupStarts = <int>{
+      pages.indexWhere((p) => p.$1 == 'المطبخ'),
+      pages.indexWhere((p) => p.$1 == 'الأصناف'),
+      pages.indexWhere((p) => p.$1.startsWith('التنبيهات')),
+      pages.indexWhere((p) => p.$1 == 'إعدادات المطعم'),
+    };
     alertsIdx = pages.indexWhere((p) => p.$1.startsWith('التنبيهات'));
     pageTitles = [for (final p in pages) p.$1];
     if (i >= pages.length) i = 0;
@@ -347,7 +354,9 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
               ]))
           : const SizedBox.shrink()),
         Expanded(child: ListView(padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8), children: [
-          for (var n = 0; n < pages.length; n++)
+          for (var n = 0; n < pages.length; n++) ...[
+            if (groupStarts.contains(n) && n > 0)
+              const Padding(padding: EdgeInsets.symmetric(horizontal: 6, vertical: 4), child: Divider(color: Colors.white24, height: 1)),
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 2),
               child: Material(
@@ -364,6 +373,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
                 ),
               ),
             ),
+          ],
         ])),
         if (pr != null) ListenableBuilder(listenable: pr, builder: (_, __) => Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, children: [
               railBtn(Icons.remove, 'تصغير الخط', stepScale(pr.scale, -1) == null ? null : pr.smaller, key: const Key('fontMinus')),

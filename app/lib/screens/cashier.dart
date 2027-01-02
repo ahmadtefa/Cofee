@@ -113,8 +113,8 @@ class _CashierScreenState extends State<CashierScreen> {
     widget.api.get('/settings/logo').then((s) { if (mounted && s is Map<String, dynamic>) setState(() => logoB64 = s['data'] as String?); }).catchError((_) {});
     PrintPrefs.load().then((v) { if (mounted) pp = v; });
     _loadQueue();
-    // تنبيه التأخير: كل ٣٠ ثانية نسأل السيرفر عن اللي عدّى وقته المتوقع
-    _lateTimer = Timer.periodic(const Duration(seconds: 30), (_) => _loadLate());
+    // تنبيه التأخير: بنسأل السيرفر أول ما الشاشة تفتح، وبعدها كل ٣٠ ثانية — بس لما يبقى فيه
+    // تنبيه ظاهر. كده مفيش مؤقت شغّال على الفاضي (ولا بيتسيبه في التستات).
     _loadLate();
     _loadTv();
   }
@@ -1374,6 +1374,9 @@ class _CashierScreenState extends State<CashierScreen> {
       final list = (r is Map ? (r['tickets'] as List?) : r as List?) ?? const [];
       if (!mounted) return;
       setState(() => _late = [for (final x in list) Map<String, dynamic>.from(x as Map)]);
+      // المؤقت بيتشغّل بس لو فيه تنبيه ظاهر، وبيقف لوحده لما التنبيهات تختفي
+      if (_late.isEmpty) { _lateTimer?.cancel(); _lateTimer = null; }
+      else _lateTimer ??= Timer.periodic(const Duration(seconds: 30), (_) => _loadLate());
     } catch (_) { /* التنبيه مش أساسي: لو النت قطع بنكمل بيع */ }
   }
 
