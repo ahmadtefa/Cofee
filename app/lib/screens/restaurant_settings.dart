@@ -94,6 +94,26 @@ class _RestaurantSettingsScreenState extends State<RestaurantSettingsScreen> {
     return v;
   }
 
+  /// لينك شاشة المحطة: السيرفر بيعمل توكن للمحطة، وهنا بنعرض اللينك كامل بعنوان الجهاز
+  Future<void> _stationLink(String station) async {
+    try {
+      final r = await widget.api.get('/station/link?station=$station') as Map<String, dynamic>;
+      final url = '${widget.api.baseUrl}${r['path']}';
+      if (!mounted) return;
+      await showDialog<void>(context: context, builder: (ctx) => AlertDialog(
+        title: Text(station == 'DRINKS' ? 'لينك شاشة البار' : 'لينك شاشة المطبخ'),
+        content: SizedBox(width: 420, child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Text('افتح اللينك ده في متصفح التابلت اللي في المحطة (نفس الشبكة):', style: TextStyle(fontSize: 12)),
+          const SizedBox(height: 8),
+          SelectableText(url, key: const Key('stationLinkUrl'), textDirection: TextDirection.ltr),
+        ])),
+        actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('تم'))],
+      ));
+    } catch (e) {
+      if (mounted) setState(() => error = '$e');
+    }
+  }
+
   Future<void> _save() async {
     final k = _int(kitchenMin, min: 1, max: 240);
     final d = _int(drinksMin, min: 1, max: 240);
@@ -142,6 +162,19 @@ class _RestaurantSettingsScreenState extends State<RestaurantSettingsScreen> {
         LabeledField('المطبخ (دقائق)', TextField(key: const Key('prepKitchen'), controller: kitchenMin, keyboardType: TextInputType.number)),
         LabeledField('المشروبات (دقائق)', TextField(key: const Key('prepDrinks'), controller: drinksMin, keyboardType: TextInputType.number)),
         const Text('الطلب اللي يعدّي الوقت ده بيتعلّم «متأخر» ويضرب تنبيه في شاشة المطبخ.', style: TextStyle(fontSize: 12, color: Brand.textSecondary)),
+        const Divider(height: 24),
+        const Text('شاشات المحطات على الشبكة', style: TextStyle(fontWeight: FontWeight.bold)),
+        const SizedBox(height: 4),
+        const Text('افتح شاشة المطبخ أو البار على تابلت أو شاشة تانية في نفس الشبكة: خد اللينك وافتحه في المتصفح. '
+            'الصفحة بتحدّث لوحدها كل ٥ ثواني وبتضرب صوت لما تيجي تذكرة، والموظف بيضغط «جاهز» من الشاشة نفسها.',
+          style: TextStyle(fontSize: 12, color: Brand.textSecondary)),
+        const SizedBox(height: 8),
+        Wrap(spacing: 8, children: [
+          OutlinedButton.icon(key: const Key('kitchenLinkBtn'), icon: const Icon(Icons.soup_kitchen_outlined),
+            label: const Text('لينك شاشة المطبخ'), onPressed: () => _stationLink('KITCHEN')),
+          OutlinedButton.icon(key: const Key('barLinkBtn'), icon: const Icon(Icons.local_cafe_outlined),
+            label: const Text('لينك شاشة البار'), onPressed: () => _stationLink('DRINKS')),
+        ]),
       ]),
       const SizedBox(height: 14),
       _Card(title: 'سماحية الهالك', children: [
