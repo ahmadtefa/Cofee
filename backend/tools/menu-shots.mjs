@@ -107,6 +107,14 @@ async function main() {
   note('عدد الكروت', cards.length > 0, `${cards.length} كارت، أول عنوان ${new URL(cards[0].orderUrl).host}`);
   const menuPath = new URL(cards[0].orderUrl).pathname;
 
+  // منيو الترابيزة زي ما الصفحة بتجيبه: بنختار منه صنف باختيار سكر (المشروبات) وصنفين
+  // من غير اختيارات (للسلة)، بدل ما نضغط عشوائي ونلوّث السلة.
+  const menu = await fetch(`${BASE}/menu/${menuPath.split('/').pop()}`).then(json);
+  const flat = (menu.groups ?? []).flatMap((g) => g.items ?? []);
+  const sugarIdx = flat.findIndex((it) => (it.optionGroups ?? []).some((g) => String(g.name).includes('سكر')));
+  const plain = flat.map((it, i) => ({ it, i })).filter(({ it }) => !(it.optionGroups ?? []).length).slice(0, 2).map(({ i }) => i);
+  note('اختيار السكر', sugarIdx >= 0, sugarIdx >= 0 ? `الصنف: ${flat[sugarIdx].name}` : 'مفيش صنف باختيار سكر في المنيو');
+
   // ---- المتصفح ----
   const { child, wsUrl, headless } = await launchBrowser();
   note('المتصفح', true, `${headless} — ${BROWSER}`);
@@ -157,16 +165,19 @@ async function main() {
     note('التصنيفات', cats.length > 0, cats.slice(0, 160));
 
     // ---- ورقة الاختيارات (السكر) ----
-    const sheetName = await evaluate(`(function(){
-      var rows=[].slice.call(document.querySelectorAll('.item'));
-      for (var i=0;i<rows.length;i++){
-        var b=rows[i].querySelector('button'); if(!b) continue;
+    let sheetName = '';
+    if (sugarIdx >= 0) {
+      sheetName = await evaluate(`(function(){
+        var rows=[].slice.call(document.querySelectorAll('.item'));
+        var row=rows[${sugarIdx}]; if(!row) return '';
+        var b=row.querySelector('button'); if(!b) return '';
         b.click();
         var sh=document.getElementById('sheet');
-        if (sh && !sh.hidden) { var h=sh.querySelector('h3'); return (h?h.textContent:'?') + '|' + [].slice.call(sh.querySelectorAll('.gname')).map(function(x){return x.textContent;}).join(','); }
-      }
-      return '';
-    })()`);
+        if(!sh || sh.hidden) return '';
+        var h=sh.querySelector('h3');
+        return (h?h.textContent:'?') + '|' + [].slice.call(sh.querySelectorAll('.gname')).map(function(x){return x.textContent;}).join(', ');
+      })()`);
+    }
     if (sheetName) {
       await sleep(400);
       await shot('menu-options.png');
@@ -177,23 +188,10 @@ async function main() {
       note('ورقة الاختيارات', false, 'مفيش صنف بيفتح ورقة اختيارات (السكر/الحجم)');
     }
 
-    // ---- السلة بعد إضافة صنفين ----
+    // ---- السلة بعد إضافة صنفين (من غير اختيارات: ضغطة واحدة بتضيف) ----
     const cartText = await evaluate(`(function(){
-      var rows=[].slice.call(document.querySelectorAll('.item')), n=0;
-      for (var i=0;i<rows.length && n<2;i++){
-        var b=rows[i].querySelector('button'); if(!b) continue;
-        b.click();
-        var sh=document.getElementById('sheet');
-        if (sh && !sh.hidden) {
-          for (var guard=0; guard<6; guard++){
-            var empty=[].slice.call(document.querySelectorAll('#sheet .opts')).filter(function(g){return !g.querySelector('.chip.on');});
-            if (!empty.length) break;
-            var c=empty[0].querySelector('.chip'); if(!c) break; c.click();
-          }
-          var ok=document.querySelector('#sheet .ok'); if(ok) ok.click();
-        }
-        n++;
-      }
+      var rows=[].slice.call(document.querySelectorAll('.item'));
+      ${JSON.stringify(plain)}.forEach(function(i){ var b=rows[i] && rows[i].querySelector('button'); if(b) b.click(); });
       var bar=document.getElementById('cartBar');
       return (bar && !bar.hidden ? document.getElementById('cartSum').textContent : '') + '|' + (bar && !bar.hidden);
     })()`);
