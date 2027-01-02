@@ -118,7 +118,18 @@ jobs:
         with: { flutter-version: '3.50.2', channel: stable, cache: true }
       - run: flutter pub get
       - run: flutter analyze --no-fatal-infos
-      - run: flutter test
+      # SHOT_DIR: أوراق الطباعة (إيصال ٨٠ مم، فاتورة ترابيزة، ملصق) بتتكتب كـPDF من نفس كود
+      # البرنامج عشان تتراجع بالعين وتتقارن بالورق اللي طالع من الطابعة.
+      - name: Tests (and the print sheets as PDF proof)
+        run: flutter test
+        env:
+          SHOT_DIR: ${{ github.workspace }}/app/build/print-proof
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: print-sheets
+          path: app/build/print-proof
+          if-no-files-found: warn
       - run: flutter build web --release
   windows-setup:
     runs-on: windows-latest
