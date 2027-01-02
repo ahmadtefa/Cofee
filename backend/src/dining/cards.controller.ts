@@ -77,12 +77,15 @@ const CSS = `@page{size:A4;margin:8mm}
 /* شريط الطباعة: مسافة فوق ومحاذاة في الوسط — الزرار كان بيتقطع من حد الشاشة */
 .noprint{display:flex;align-items:center;gap:10px;padding:6mm 4mm 0}
 .noprint button{font:700 16px system-ui;padding:10px 18px;border:0;border-radius:8px;background:#203B60;color:#fff;cursor:pointer}
-.noprint span{color:#5b6b80;font-size:13px}`;
+.noprint span{color:#5b6b80;font-size:13px}
+.warn{margin:0 4mm 4mm;border:2px solid #E0A100;background:#FFF9E8;color:#5b4500;border-radius:4mm;padding:4mm;font-size:14px;font-weight:700}
+@media print{.warn{border-color:#000;background:#fff;color:#000}}`;
 
-const PAGE = (cards: { number: number; area: string; orderUrl: string; wifi: string | null; ssid: string | null }[], shop: string) => `<!doctype html>
+const PAGE = (cards: { number: number; area: string; orderUrl: string; wifi: string | null; ssid: string | null }[], shop: string, lan: boolean) => `<!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>كروت الترابيزات</title>
 <link rel="stylesheet" href="/cards/app.css"></head><body>
 <div class="noprint"><button onclick="window.print()">اطبع الكروت</button><span>A4 — كروت الترابيزات وواي فاي المكان</span></div>
+${lan ? '' : '<div class="warn">الجهاز ده مش على شبكة محلية (مفيش عنوان زي ١٩٢.١٦٨ أو ١٠) — الكروت دي مش هتفتح من الموبايل. وصّل الجهاز على راوتر المحل واطبعها تاني.</div>'}
 <div class="grid" id="grid" data-cards='${JSON.stringify(cards).replace(/&/g, '&amp;').replace(/'/g, '&#39;')}' data-shop="${attr(shop)}"></div>
 <script src="/cards/qr.js"></script><script src="/cards/app.js"></script>
 </body></html>`;
@@ -146,8 +149,10 @@ export class CardsController {
       where: { active: true, ...(areaId ? { areaId: Number(areaId) } : {}) },
       include: { area: true }, orderBy: [{ areaId: 'asc' }, { number: 'asc' }],
     });
+    // لو الجهاز نفسه مش على شبكة محلية، الكروت مش هتفتح من أي موبايل — بنقولها بوضوح فوق الصفحة
+    const onLan = !isLocalAddress(host) || !!lanAddress();
     return PAGE(tables.map(t => ({ number: t.number, area: t.area.name,
-      orderUrl: `http://${host}:${port}/m/${t.token}`, wifi, ssid })), shopRow?.value ?? 'المطعم');
+      orderUrl: `http://${host}:${port}/m/${t.token}`, wifi, ssid })), shopRow?.value ?? 'المطعم', onLan);
   }
 
   /**
@@ -160,7 +165,7 @@ export class CardsController {
     const protocol = req.secure || req.protocol === 'https' ? 'https' : 'http';
     const host = cardHost(hostHeader);
     const port = cardPort(hostHeader, protocol);
-    return { url: `http://${host}:${port}/cards?k=${key}`, host, port: Number(port),
+    return { url: `http://${host}:${port}/cards?k=${key}`, host, port: Number(port), lan: !!lanAddress(),
       tables: await this.db.diningTable.count({ where: { active: true } }) };
   }
 

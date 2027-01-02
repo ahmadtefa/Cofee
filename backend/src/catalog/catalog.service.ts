@@ -50,8 +50,10 @@ export class CatalogService {
     // علامة بالشكل الجديد وعدد أصناف صفر معناها إن صاحب المحل مسحهم بنفسه، وده حقه، مانرجّعهمش.
     const markedWithCount = typeof flagged === 'string' && flagged.startsWith('2:');
     if (items > 0) {
+      // الأسماء الإنجليزية بتتضاف للقايمة اللي اتحمّلت قبل كده (مرة واحدة، ولو فاضية بس)
+      const filled = await runInActivity(id, () => this.fillEnglishNames()).catch(() => 0);
       if (!markedWithCount) await this.db.setting.upsert({ where: { key }, create: { key, value: `2:${items}` }, update: { value: `2:${items}` } });
-      return { loaded: false as const, reason: 'has-items' };
+      return { loaded: false as const, reason: 'has-items', englishNames: filled };
     }
     if (markedWithCount) return { loaded: false as const, reason: 'owner-emptied' };
     if (flagged != null) {
@@ -63,6 +65,29 @@ export class CatalogService {
     const after = await this.db.item.count({ where: { activityId: id } });
     await this.db.setting.upsert({ where: { key }, create: { key, value: `2:${after}` }, update: { value: `2:${after}` } });
     return { loaded: true as const, ...r };
+  }
+
+  /** الأسماء الإنجليزية للقايمة الجاهزة على الأصناف اللي لسه فاضية (ما بنلمسش اسم كتبه المحل). */
+  /** تعبئة الأسماء الإنجليزية لكل الأنشطة عند فتح البرنامج (مرة واحدة، للأصناف اللي اسمها الإنجليزي فاضي). */
+  async backfillAll() {
+    const acts = await this.db.activity.findMany({ select: { id: true } });
+    let filled = 0;
+    for (const a of acts) filled += await runInActivity(a.id, () => this.fillEnglishNames()).catch(() => 0);
+    return filled;
+  }
+
+  private async fillEnglishNames() {
+    const want = new Map(RESTAURANT_ITEMS.filter(i => i.nameEn).map(i => [i.name, i.nameEn as string]));
+    if (!want.size) return 0;
+    const rows = await this.db.item.findMany({ where: { nameEn: null }, select: { id: true, name: true } });
+    let filled = 0;
+    for (const r of rows) {
+      const en = want.get(r.name);
+      if (!en) continue;
+      await this.db.item.update({ where: { id: r.id }, data: { nameEn: en } });
+      filled++;
+    }
+    return filled;
   }
 
   private async load(template: string) {
@@ -101,8 +126,13 @@ export class CatalogService {
     // أصناف البيع
     for (const it of RESTAURANT_ITEMS) {
       const found = await this.db.item.findFirst({ where: { name: it.name } });
-      if (found) { idOf.set(it.name, found.id); skipped++; continue; }
-      const created = await this.db.item.create({ data: { activityId: act(), name: it.name, kind: it.kind ?? 'SOLD', station: it.station,
+      if (found) {
+        // نسخة قديمة اتحمّلت قبل ما الأسماء الإنجليزية تتضاف: بنكمّلها لو فاضية (وما بنلمسش
+        // اسم كتبه صاحب المحل بنفسه)
+        if (!found.nameEn && it.nameEn) await this.db.item.update({ where: { id: found.id }, data: { nameEn: it.nameEn } });
+        idOf.set(it.name, found.id); skipped++; continue;
+      }
+      const created = await this.db.item.create({ data: { activityId: act(), name: it.name, nameEn: it.nameEn || null, kind: it.kind ?? 'SOLD', station: it.station,
         pricePiasters: it.pricePiasters, costPiasters: it.costPiasters, categoryId: cat.get(it.category) ?? null } });
       idOf.set(it.name, created.id); items++;
     }

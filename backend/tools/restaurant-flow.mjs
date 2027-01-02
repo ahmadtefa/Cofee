@@ -392,12 +392,17 @@ async function main() {
     const link = await req('GET', '/dining/cards-link', { token });
     must(link?.url && String(link.url).includes('/cards?k='), `مفيش لينك كروت: ${JSON.stringify(link).slice(0, 140)}`);
     const linkUrl = new URL(link.url);
-    must(!['localhost', '127.0.0.1', '::1'].includes(linkUrl.hostname), `لينك الكروت عنوانه مش شبكة: ${link.url}`);
+    const loop = ['localhost', '127.0.0.1', '::1'].includes(linkUrl.hostname);
+    // على جهاز ليه عنوان شبكة: الكارت لازم يشاور عليه. وعلى جهاز مفيهوش شبكة خالص
+    // (زي جهاز مش متوصل براوتر): الصفحة لازم تنبّه إن الكروت مش هتفتح من موبايل.
+    if (link.lan === false) must(loop, `البرنامج بيقول مفيش شبكة بس العنوان ${linkUrl.hostname}`);
+    else must(!loop, `لينك الكروت عنوانه مش شبكة: ${link.url}`);
     const res = await fetch(`${BASE}${linkUrl.pathname}${linkUrl.search}`);
     must(res.ok, `صفحة الكروت ما فتحتش (${res.status})`);
     const html = await res.text();
     must(html.includes('data-cards'), 'الصفحة مفيهاش بيانات الكروت');
     must(html.includes('اطبع الكروت'), 'مفيش زرار طباعة في الصفحة');
+    if (link.lan === false) must(html.includes('مش على شبكة محلية'), 'مفيش تنبيه إن الجهاز مش على شبكة في صفحة الكروت');
     // مكتبة الـQR ملف ثابت جنب الكود: لو ماتنسخش مع البناء، الصفحة بتفتح والكروت بتطلع من غير QR.
     const qrjs = await fetch(`${BASE}/cards/qr.js`);
     must(qrjs.ok, `مكتبة الـQR مش على السيرفر (${qrjs.status}) — الكروت هتطلع من غير كود`);
@@ -412,11 +417,11 @@ async function main() {
     for (const c of cards) {
       must(c.number && c.area, 'كارت من غير رقم ترابيزة أو قسم');
       const cu = new URL(c.orderUrl);
-      must(!['localhost', '127.0.0.1', '::1'].includes(cu.hostname), `QR الترابيزة ${c.number} عنوانه ${cu.hostname}`);
+      if (link.lan !== false) must(!['localhost', '127.0.0.1', '::1'].includes(cu.hostname), `QR الترابيزة ${c.number} عنوانه ${cu.hostname}`);
       must(cu.pathname.startsWith('/m/'), `QR الترابيزة ${c.number} مش على /m/: ${c.orderUrl}`);
     }
     cardOrderUrl = cards[0].orderUrl;
-    return `${cards.length} كارت، أول عنوان ${new URL(cardOrderUrl).host}`;
+    return `${cards.length} كارت، أول عنوان ${new URL(cardOrderUrl).host}${link.lan === false ? ' (الجهاز مش على شبكة — الصفحة بتنبه)' : ''}`;
   });
 
   await step('QR الكارت بيفتح منيو الترابيزة من غير دخول', async () => {

@@ -491,6 +491,14 @@ describe('المطعم: ترابيزات وطلبات ومطبخ ووصفات و
     const h = app.getHttpServer();
     const seeded = (await request(h).post('/catalog/seed').set(auth()).send({ template: 'RESTAURANT' })).body;
     expect(seeded.raw).toBeGreaterThan(20); expect(seeded.items).toBeGreaterThan(20); expect(seeded.recipes).toBeGreaterThan(15);
+    // الأسماء الإنجليزية: كل صنف له مقابل واضح، ومفيش اسم متكرر ولا فاضي في اللي مكتوب
+    const ens = RESTAURANT_ITEMS.map(i => i.nameEn ?? '').filter(Boolean);
+    expect(ens.length).toBe(RESTAURANT_ITEMS.length);
+    expect(new Set(ens).size).toBe(ens.length);
+    expect(ens.every(e => /[A-Za-z]/.test(e) && e.trim() === e)).toBe(true);
+    // والأسماء وصلت الأصناف نفسها في قاعدة البيانات (والمنيو بيقرا منها)
+    const lat = (await request(h).get('/items').set(auth())).body.find((i: any) => i.name === 'لاتيه');
+    expect(lat.nameEn).toBe('Latte');
     const again = (await request(h).post('/catalog/seed').set(auth()).send({ template: 'RESTAURANT' })).body;
     expect(again.items).toBe(0); expect(again.raw).toBe(0); expect(again.recipes).toBe(0);
     // الكابتشينو: ٨ جم بن (٦٠ جنيه/كجم) + ١٢٠ مل لبن (٣٥ جنيه/لتر) + كوب = ١٠٥٠ قرش

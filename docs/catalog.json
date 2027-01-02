@@ -1357,6 +1357,7 @@
  "items": [
   {
    "name": "شاي أسود بكيس",
+   "nameEn": "Black Tea (Tea Bag)",
    "section": "مشروبات ساخنة",
    "station": "DRINKS",
    "kind": "SOLD",
@@ -1422,6 +1423,7 @@
   },
   {
    "name": "شاي بالنعناع",
+   "nameEn": "Mint Tea",
    "section": "مشروبات ساخنة",
    "station": "DRINKS",
    "kind": "SOLD",
@@ -1497,6 +1499,7 @@
   },
   {
    "name": "شاي أخضر",
+   "nameEn": "Green Tea",
    "section": "مشروبات ساخنة",
    "station": "DRINKS",
    "kind": "SOLD",
@@ -1562,6 +1565,7 @@
   },
   {
    "name": "إسبريسو — شوت واحد",
+   "nameEn": "Espresso (Single Shot)",
    "section": "مشروبات ساخنة",
    "station": "DRINKS",
    "kind": "SOLD",
@@ -1597,6 +1601,7 @@
   },
   {
    "name": "إسبريسو — شوتين",
+   "nameEn": "Espresso (Double Shot)",
    "section": "مشروبات ساخنة",
    "station": "DRINKS",
    "kind": "SOLD",
@@ -1632,6 +1637,7 @@
   },
   {
    "name": "قهوة تركي",
+   "nameEn": "Turkish Coffee",
    "section": "مشروبات ساخنة",
    "station": "DRINKS",
    "kind": "SOLD",
@@ -1687,6 +1693,7 @@
   },
   {
    "name": "نسكافيه",
+   "nameEn": "Nescafé",
    "section": "مشروبات ساخنة",
    "station": "DRINKS",
    "kind": "SOLD",
@@ -1763,6 +1770,7 @@
   },
   {
    "name": "أمريكانو",
+   "nameEn": "Americano",
    "section": "مشروبات ساخنة",
    "station": "DRINKS",
    "kind": "SOLD",
@@ -1818,6 +1826,7 @@
   },
   {
    "name": "قهوة فلتر",
+   "nameEn": "Filter Coffee",
    "section": "مشروبات ساخنة",
    "station": "DRINKS",
    "kind": "SOLD",
@@ -1873,6 +1882,7 @@
   },
   {
    "name": "كابتشينو",
+   "nameEn": "Cappuccino",
    "section": "مشروبات ساخنة",
    "station": "DRINKS",
    "kind": "SOLD",
@@ -1939,6 +1949,7 @@
   },
   {
    "name": "لاتيه",
+   "nameEn": "Latte",
    "section": "مشروبات ساخنة",
    "station": "DRINKS",
    "kind": "SOLD",
@@ -2005,6 +2016,7 @@
   },
   {
    "name": "قرفة باللبن",
+   "nameEn": "Cinnamon Milk",
    "section": "مشروبات ساخنة",
    "station": "DRINKS",
    "kind": "SOLD",
@@ -2070,6 +2082,7 @@
   },
   {
    "name": "هوت شوكليت",
+   "nameEn": "Hot Chocolate",
    "section": "مشروبات ساخنة",
    "station": "DRINKS",
    "kind": "SOLD",
@@ -2145,6 +2158,7 @@
   },
   {
    "name": "موكا",
+   "nameEn": "Mocha",
    "section": "مشروبات ساخنة",
    "station": "DRINKS",
    "kind": "SOLD",
@@ -2221,6 +2235,7 @@
   },
   {
    "name": "سحلب",
+   "nameEn": "Sahlab",
    "section": "مشروبات ساخنة",
    "station": "DRINKS",
    "kind": "SOLD",
@@ -2286,6 +2301,7 @@
   },
   {
    "name": "عصير برتقال (من مركز)",
+   "nameEn": "Orange Juice (from concentrate)",
    "section": "مشروبات باردة",
    "station": "DRINKS",
    "kind": "SOLD",
@@ -2361,6 +2377,7 @@
   },
   {
    "name": "عصير تفاح (من مركز)",
+   "nameEn": "Apple Juice (from concentrate)",
    "section": "مشروبات باردة",
    "station": "DRINKS",
    "kind": "SOLD",
@@ -2426,6 +2443,7 @@
   },
   {
    "name": "عصير برتقال طازج",
+   "nameEn": "Fresh Orange Juice",
    "section": "مشروبات باردة",
    "station": "DRINKS",
    "kind": "SOLD",
@@ -2482,6 +2500,7 @@
   },
   {
    "name": "عصير ليمون طازج",
+   "nameEn": "Fresh Lemon Juice",
    "section": "مشروبات باردة",
    "station": "DRINKS",
    "kind": "SOLD",
@@ -2558,6 +2577,7 @@
   },
   {
    "name": "عصير مانجو طازج",
+   "nameEn": "Fresh Mango Juice",
    "section": "مشروبات باردة",
    "station": "DRINKS",
    "kind": "SOLD",
@@ -2634,6 +2654,7 @@
   },
   {
    "name": "عصير مانجو (مجمد)",
+   "nameEn": "Mango Juice (frozen)",
    "section": "مشروبات باردة",
    "station": "DRINKS",
    "kind": "SOLD",
@@ -2710,6 +2731,7 @@
   },
   {
    "name": "شاي مثلج",
+   "nameEn": "Iced Tea",
    "section": "مشروبات باردة",
    "station": "DRINKS",
    "kind": "SOLD",
@@ -2795,6 +2817,7 @@
   },
   {
    "name": "آيس كوفي",
+   "nameEn": "Iced Coffee",
    "section": "مشروبات باردة",
    "station": "DRINKS",
    "kind": "SOLD",
@@ -2871,6 +2894,7 @@
   },
   {
    "name": "آيس لاتيه",
+   "nameEn": "Iced Latte",
    "section": "مشروبات باردة",
    "station": "DRINKS",
    "kind": "SOLD",
@@ -2947,6 +2971,7 @@
   },
   {
    "name": "ميلك شيك فانيليا",
+   "nameEn": "Vanilla Milkshake",
    "section": "مشروبات باردة",
    "station": "DRINKS",
    "kind": "SOLD",
@@ -3022,6 +3047,7 @@
   },
   {
    "name": "سموذي فراولة",
+   "nameEn": "Strawberry Smoothie",
    "section": "مشروبات باردة",
    "station": "DRINKS",
    "kind": "SOLD",
@@ -3105,6 +3131,7 @@
   },
   {
    "name": "ليمون بالنعناع",
+   "nameEn": "Lemon & Mint",
    "section": "مشروبات باردة",
    "station": "DRINKS",
    "kind": "SOLD",
@@ -3190,6 +3217,7 @@
   },
   {
    "name": "كولا (بستمكس)",
+   "nameEn": "Cola (Post-Mix)",
    "section": "مشروبات غازية",
    "station": "DRINKS",
    "kind": "SOLD",
@@ -3255,6 +3283,7 @@
   },
   {
    "name": "كولا كانز",
+   "nameEn": "Cola (Can)",
    "section": "مشروبات غازية",
    "station": "NONE",
    "kind": "SOLD",
@@ -3278,6 +3307,7 @@
   },
   {
    "name": "صودا كانز",
+   "nameEn": "Soda (Can)",
    "section": "مشروبات غازية",
    "station": "NONE",
    "kind": "SOLD",
@@ -3301,6 +3331,7 @@
   },
   {
    "name": "مياه معدنية",
+   "nameEn": "Mineral Water",
    "section": "مشروبات غازية",
    "station": "NONE",
    "kind": "SOLD",
@@ -3324,6 +3355,7 @@
   },
   {
    "name": "فول مدمس بالزيت والطحينة",
+   "nameEn": "Foul Medames with Oil & Tahini",
    "section": "فطار",
    "station": "KITCHEN",
    "kind": "SOLD",
@@ -3397,6 +3429,7 @@
   },
   {
    "name": "طعمية — ٤ قطع",
+   "nameEn": "Falafel (4 Pieces)",
    "section": "فطار",
    "station": "KITCHEN",
    "kind": "SOLD",
@@ -3490,6 +3523,7 @@
   },
   {
    "name": "بيض عيون — ٢ بيضة",
+   "nameEn": "Fried Eggs (2)",
    "section": "فطار",
    "station": "KITCHEN",
    "kind": "SOLD",
@@ -3553,6 +3587,7 @@
   },
   {
    "name": "طبق جبنة بيضاء",
+   "nameEn": "White Cheese Plate",
    "section": "فطار",
    "station": "KITCHEN",
    "kind": "SOLD",
@@ -3616,6 +3651,7 @@
   },
   {
    "name": "فطير مشلتت بالعسل",
+   "nameEn": "Feteer Meshaltet with Honey",
    "section": "فطار",
    "station": "KITCHEN",
    "kind": "SOLD",
@@ -3659,6 +3695,7 @@
   },
   {
    "name": "ساندوتش تونة",
+   "nameEn": "Tuna Sandwich",
    "section": "ساندوتشات",
    "station": "KITCHEN",
    "kind": "SOLD",
@@ -3804,6 +3841,7 @@
   },
   {
    "name": "ساندوتش دجاج",
+   "nameEn": "Chicken Sandwich",
    "section": "ساندوتشات",
    "station": "KITCHEN",
    "kind": "SOLD",
@@ -3949,6 +3987,7 @@
   },
   {
    "name": "ساندوتش جبنة",
+   "nameEn": "Cheese Sandwich",
    "section": "ساندوتشات",
    "station": "KITCHEN",
    "kind": "SOLD",
@@ -4004,6 +4043,7 @@
   },
   {
    "name": "ساندوتش برجر لحم",
+   "nameEn": "Beef Burger Sandwich",
    "section": "ساندوتشات",
    "station": "KITCHEN",
    "kind": "SOLD",
@@ -4100,6 +4140,7 @@
   },
   {
    "name": "ساندوتش برجر فراخ",
+   "nameEn": "Chicken Burger Sandwich",
    "section": "ساندوتشات",
    "station": "KITCHEN",
    "kind": "SOLD",
@@ -4195,6 +4236,7 @@
   },
   {
    "name": "ساندوتش شاورما فراخ",
+   "nameEn": "Chicken Shawarma Sandwich",
    "section": "ساندوتشات",
    "station": "KITCHEN",
    "kind": "SOLD",
@@ -4300,6 +4342,7 @@
   },
   {
    "name": "ساندوتش شاورما لحم",
+   "nameEn": "Beef Shawarma Sandwich",
    "section": "ساندوتشات",
    "station": "KITCHEN",
    "kind": "SOLD",
@@ -4385,6 +4428,7 @@
   },
   {
    "name": "ساندوتش فول وطعمية",
+   "nameEn": "Foul & Falafel Sandwich",
    "section": "ساندوتشات",
    "station": "KITCHEN",
    "kind": "SOLD",
@@ -4438,6 +4482,7 @@
   },
   {
    "name": "بيتزا مارجريتا — عجين نيابوليتان",
+   "nameEn": "Margherita Pizza (Neapolitan Dough)",
    "section": "بيتزا ومعجنات",
    "station": "KITCHEN",
    "kind": "SOLD",
@@ -4533,6 +4578,7 @@
   },
   {
    "name": "بيتزا باللحمة المفرومة",
+   "nameEn": "Minced Beef Pizza",
    "section": "بيتزا ومعجنات",
    "station": "KITCHEN",
    "kind": "SOLD",
@@ -4698,6 +4744,7 @@
   },
   {
    "name": "بيتزا فراخ باربكيو",
+   "nameEn": "BBQ Chicken Pizza",
    "section": "بيتزا ومعجنات",
    "station": "KITCHEN",
    "kind": "SOLD",
@@ -4813,6 +4860,7 @@
   },
   {
    "name": "كرواسون",
+   "nameEn": "Croissant",
    "section": "بيتزا ومعجنات",
    "station": "KITCHEN",
    "kind": "SOLD",
@@ -4846,6 +4894,7 @@
   },
   {
    "name": "فطيرة جبنة",
+   "nameEn": "Cheese Pie",
    "section": "بيتزا ومعجنات",
    "station": "KITCHEN",
    "kind": "SOLD",
@@ -4889,6 +4938,7 @@
   },
   {
    "name": "فطيرة سبانخ",
+   "nameEn": "Spinach Pie",
    "section": "بيتزا ومعجنات",
    "station": "KITCHEN",
    "kind": "SOLD",
@@ -4952,6 +5002,7 @@
   },
   {
    "name": "دجاج باربكيو",
+   "nameEn": "BBQ Chicken",
    "section": "مشويات",
    "station": "KITCHEN",
    "kind": "SOLD",
@@ -5045,6 +5096,7 @@
   },
   {
    "name": "ستيك لحم مشوي",
+   "nameEn": "Grilled Beef Steak",
    "section": "مشويات",
    "station": "KITCHEN",
    "kind": "SOLD",
@@ -5120,6 +5172,7 @@
   },
   {
    "name": "شيش طاووق",
+   "nameEn": "Shish Tawook",
    "section": "مشويات",
    "station": "KITCHEN",
    "kind": "SOLD",
@@ -5213,6 +5266,7 @@
   },
   {
    "name": "كفتة مشوية",
+   "nameEn": "Grilled Kofta",
    "section": "مشويات",
    "station": "KITCHEN",
    "kind": "SOLD",
@@ -5296,6 +5350,7 @@
   },
   {
    "name": "سلطة طبقية في كوب",
+   "nameEn": "Layered Salad Cup",
    "section": "مقبلات وسلطات",
    "station": "KITCHEN",
    "kind": "SOLD",
@@ -5449,6 +5504,7 @@
   },
   {
    "name": "كول سلو",
+   "nameEn": "Coleslaw",
    "section": "مقبلات وسلطات",
    "station": "KITCHEN",
    "kind": "SOLD",
@@ -5572,6 +5628,7 @@
   },
   {
    "name": "بطاطس محمرة",
+   "nameEn": "French Fries",
    "section": "مقبلات وسلطات",
    "station": "KITCHEN",
    "kind": "SOLD",
@@ -5625,6 +5682,7 @@
   },
   {
    "name": "كاتشب زيادة",
+   "nameEn": "Extra Ketchup",
    "section": "مقبلات وسلطات",
    "station": "NONE",
    "kind": "SOLD",
@@ -5648,6 +5706,7 @@
   },
   {
    "name": "مايونيز زيادة",
+   "nameEn": "Extra Mayonnaise",
    "section": "مقبلات وسلطات",
    "station": "NONE",
    "kind": "SOLD",
@@ -5671,6 +5730,7 @@
   },
   {
    "name": "بارفيه فواكه وزبادي",
+   "nameEn": "Fruit & Yogurt Parfait",
    "section": "حلويات",
    "station": "KITCHEN",
    "kind": "SOLD",
@@ -5734,6 +5794,7 @@
   },
   {
    "name": "تشيز كيك",
+   "nameEn": "Cheesecake",
    "section": "حلويات",
    "station": "KITCHEN",
    "kind": "SOLD",
@@ -5807,6 +5868,7 @@
   },
   {
    "name": "آيس كريم — كوب",
+   "nameEn": "Ice Cream Cup",
    "section": "حلويات",
    "station": "DRINKS",
    "kind": "SOLD",
@@ -5840,6 +5902,7 @@
   },
   {
    "name": "تذكرة لعب ٣٠ دقيقة",
+   "nameEn": "Play Ticket 30 Minutes",
    "section": "تذاكر لعب",
    "station": "NONE",
    "kind": "PLAY_TICKET",
@@ -5852,6 +5915,7 @@
   },
   {
    "name": "تذكرة لعب ٦٠ دقيقة",
+   "nameEn": "Play Ticket 60 Minutes",
    "section": "تذاكر لعب",
    "station": "NONE",
    "kind": "PLAY_TICKET",
@@ -5864,6 +5928,7 @@
   },
   {
    "name": "تذكرة لعب ٩٠ دقيقة",
+   "nameEn": "Play Ticket 90 Minutes",
    "section": "تذاكر لعب",
    "station": "NONE",
    "kind": "PLAY_TICKET",

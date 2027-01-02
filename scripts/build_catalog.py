@@ -7,6 +7,7 @@ from cat_items_drinks import DRINKS
 from cat_items_food import FOOD
 from cat_options import GROUPS
 from cat_waste import WASTE
+from cat_names_en import NAMES_EN
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCS = os.path.join(ROOT, 'docs')
@@ -60,7 +61,7 @@ for name, section, station, price, daily, comps, groups in DRINKS + FOOD:
         if g not in GROUPS:
             raise SystemExit(f'مجموعة اختيار مش موجودة: {g}')
     kind = 'PLAY_TICKET' if section == 'تذاكر لعب' else 'SOLD'
-    ITEMS.append(dict(name=name, section=section, station=station, kind=kind, pricePiasters=round(price * 100),
+    ITEMS.append(dict(name=name, nameEn=NAMES_EN.get(name, ''), section=section, station=station, kind=kind, pricePiasters=round(price * 100),
                       dailyQty=daily, costPiasters=round(cost_total), components=rows, groups=groups,
                       profitPiasters=round(price * 100) - round(cost_total)))
 
@@ -227,7 +228,7 @@ T.append(' * وصفة الصنف بالوحدة الأساسية للمادة، 
 T.append(' */')
 T.append('')
 T.append("export interface SeedRaw { name: string; unit: string; weight: boolean; costPiasters: number; category: string; packBase: number; openingStock: number }")
-T.append("export interface SeedItem { name: string; pricePiasters: number; costPiasters: number; category: string; station: 'KITCHEN' | 'DRINKS' | 'NONE'; kind?: 'SOLD' | 'PLAY_TICKET' }")
+T.append("export interface SeedItem { name: string; nameEn?: string; pricePiasters: number; costPiasters: number; category: string; station: 'KITCHEN' | 'DRINKS' | 'NONE'; kind?: 'SOLD' | 'PLAY_TICKET' }")
 T.append("export interface SeedRecipe { item: string; parts: { component: string; qtyPerUnit: number; wastePct: number; wastePrepPct: number; wasteCookPct: number; basis: 'R' | 'C' | 'D' | 'N' }[] }")
 T.append("export interface SeedOptionGroup { item: string; group: string; name: string; required: boolean; multiple: boolean; options: { name: string; priceDeltaPiasters: number; isDefault: boolean }[] }")
 T.append('')
@@ -243,7 +244,8 @@ T.append('/** أصناف البيع، وتكلفتها محسوبة من الو�
 T.append('export const RESTAURANT_ITEMS: SeedItem[] = [')
 for it in ITEMS:
     kind = f", kind: {q(it['kind'])}" if it['kind'] != 'SOLD' else ''
-    T.append(f"  {{ name: {q(it['name'])}, pricePiasters: {it['pricePiasters']}, costPiasters: {it['costPiasters']}, category: {q(it['section'])}, station: {q(it['station'])}{kind} }},")
+    name_en = f", nameEn: {q(it['nameEn'])}" if it.get('nameEn') else ''
+    T.append(f"  {{ name: {q(it['name'])}, pricePiasters: {it['pricePiasters']}, costPiasters: {it['costPiasters']}, category: {q(it['section'])}, station: {q(it['station'])}{kind}{name_en} }},")
 T.append('];')
 T.append('')
 T.append('/** الوصفات: الكمية بالوحدة الأساسية للمادة، والهالك نسبة مئوية. */')

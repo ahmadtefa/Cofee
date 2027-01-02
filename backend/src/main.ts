@@ -10,6 +10,7 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { mountWeb } from './web';
 import { harden } from './hardening';
+import { CatalogService } from './catalog/catalog.service';
 import { slowLog } from './common/slow-log';
 import { PrismaService } from './prisma.service';
 import { ensureScaleCodeIndex } from './items/scale-code-index';
@@ -48,6 +49,12 @@ async function boot() {
   try { exposure = (await app.get(PrismaService).setting.findUnique({ where: { key: 'networkExposure' } }))?.value ?? 'lan'; } catch { /* أول تشغيل */ }
   const plan = planExposure(exposure);
   for (const line of plan.lines) console.log(`EXPOSURE: ${line}`);
+  // الأسماء الإنجليزية للقائمة الجاهزة: بتتكمّل قبل ما السيرفر يبقى متاح، عشان منيو العميل
+  // مايطلعش من غيرها في نسخة اتحمّلت قبل ما الأسماء تتضاف.
+  try {
+    const filled = await app.get(CatalogService).backfillAll();
+    if (filled) console.log(`[catalog] اتضافت أسماء إنجليزية لـ${filled} صنف.`);
+  } catch (e: any) { console.warn('[catalog] تعبئة الأسماء الإنجليزية فشلت:', e?.message ?? e); }
   await app.listen(port, plan.host);
   // 127.0.0.1 و0.0.0.0 الاتنين IPv4 بس. ويندوز بيسأل ::1 الأول لما حد يكتب localhost، فالشورت كت اللي
   // السيتاب بيعمله و«localhost:3200» في المتصفح بيقفوا يستنوا على عنوان مفيش حد بيرد عليه — البرنامج
