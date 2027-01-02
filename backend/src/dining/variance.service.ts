@@ -36,8 +36,18 @@ export class VarianceService {
     const soldUnits = new Map<number, number>();
     for (const l of soldLines) soldUnits.set(l.itemId, (soldUnits.get(l.itemId) ?? 0) + l.qty);
     const recipes = await this.db.recipeComponent.findMany({ select: { itemId: true, componentId: true, qtyPerUnit: true, wastePct: true, wastePrepPct: true, wasteCookPct: true } });
-    // سماحية الهالك الافتراضية للمحل (من إعدادات المطعم): بتتطبّق على المكوّنات اللي وصفاتها مالها سماحية مسجلة
-    const globalWaste = Math.max(0, Math.min(50, Number((await this.db.setting.findUnique({ where: { key: 'wasteAllowancePct' } }))?.value ?? 0) || 0));
+    // سماحية الهالك: نسبة للمطبخ ونسبة للبار (إعدادات المطعم). النسبة الواحدة القديمة
+    // (wasteAllowancePct) بتتحول للاتنين لو الخانتين الجداد لسه فاضيين، فمفيش قيمة بتضيع.
+    const pct = (v: unknown) => Math.max(0, Math.min(50, Number(v ?? 0) || 0));
+    const wasteRows = await this.db.setting.findMany({ where: { key: { in: ['wasteAllowancePct', 'wastePctKitchen', 'wastePctBar', 'defaultStation'] } } });
+    const wv = (k: string) => wasteRows.find(r => r.key === k)?.value;
+    const legacyWaste = pct(wv('wasteAllowancePct'));
+    const kitchenWaste = wv('wastePctKitchen') != null ? pct(wv('wastePctKitchen')) : legacyWaste;
+    const barWaste = wv('wastePctBar') != null ? pct(wv('wastePctBar')) : legacyWaste;
+    const defStation = wv('defaultStation') === 'DRINKS' ? 'DRINKS' : wv('defaultStation') === 'NONE' ? 'NONE' : 'KITCHEN';
+    // محطة كل صنف بيتباع: NONE بياخد المحطة الافتراضية
+    const soldItems = await this.db.item.findMany({ where: { kind: { not: 'RAW' } }, select: { id: true, station: true } });
+    const stationOf = new Map(soldItems.map(i => [i.id, i.station === 'NONE' ? defStation : i.station]));
     const allowance = new Map<number, number>();
     for (const r of recipes) {
       const units = soldUnits.get(r.itemId) ?? 0;
@@ -46,7 +56,9 @@ export class VarianceService {
       const own = (r.wastePrepPct || r.wasteCookPct)
         ? Math.round(((1 + r.wastePrepPct / 100) * (1 + r.wasteCookPct / 100) - 1) * 100)
         : r.wastePct;
-      const combined = own > 0 ? own : globalWaste;
+      // نسبة المحطة بتاعة الصنف اللي الوصفة بتاعته: مطبخ ولا بار
+      const byStation = stationOf.get(r.itemId) === 'DRINKS' ? barWaste : kitchenWaste;
+      const combined = own > 0 ? own : byStation;
       allowance.set(r.componentId, (allowance.get(r.componentId) ?? 0) + Math.round((r.qtyPerUnit * units * combined) / 100));
     }
     // المعدود: آخر جرد مُرحَّل جوّه الفترة

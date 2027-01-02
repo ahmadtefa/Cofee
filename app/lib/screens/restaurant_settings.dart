@@ -17,7 +17,8 @@ class RestaurantSettingsScreen extends StatefulWidget {
 class _RestaurantSettingsScreenState extends State<RestaurantSettingsScreen> {
   final kitchenMin = TextEditingController();
   final drinksMin = TextEditingController();
-  final wastePct = TextEditingController();
+  final wastePct = TextEditingController();      // نسبة هالك المطبخ
+  final wasteBarPct = TextEditingController();   // نسبة هالك البار
   final servicePct = TextEditingController();
   final vatPct = TextEditingController();
   final wifiSsid = TextEditingController();
@@ -35,7 +36,7 @@ class _RestaurantSettingsScreenState extends State<RestaurantSettingsScreen> {
 
   @override
   void dispose() {
-    for (final c in [kitchenMin, drinksMin, wastePct, servicePct, vatPct, wifiSsid, wifiPass, ...tables.values]) { c.dispose(); }
+    for (final c in [kitchenMin, drinksMin, wastePct, wasteBarPct, servicePct, vatPct, wifiSsid, wifiPass, ...tables.values]) { c.dispose(); }
     super.dispose();
   }
 
@@ -67,7 +68,9 @@ class _RestaurantSettingsScreenState extends State<RestaurantSettingsScreen> {
       setState(() {
         kitchenMin.text = '${s['prepMinutesKitchen'] ?? 15}';
         drinksMin.text = '${s['prepMinutesDrinks'] ?? 10}';
-        wastePct.text = '${s['wasteAllowancePct'] ?? 0}';
+        // النسبة القديمة الواحدة بتتحول للاتنين لحد ما تتعدل كل واحدة لوحدها
+        wastePct.text = '${s['wastePctKitchen'] ?? s['wasteAllowancePct'] ?? 0}';
+        wasteBarPct.text = '${s['wastePctBar'] ?? s['wasteAllowancePct'] ?? 0}';
         servicePct.text = '${s['servicePct'] ?? 0}';
         vatPct.text = '${s['vatPct'] ?? 0}';
         vatRegistered = '${s['vatRegistered'] ?? '0'}' == '1';
@@ -118,16 +121,17 @@ class _RestaurantSettingsScreenState extends State<RestaurantSettingsScreen> {
     final k = _int(kitchenMin, min: 1, max: 240);
     final d = _int(drinksMin, min: 1, max: 240);
     final w = _int(wastePct, max: 50);
+    final wb = _int(wasteBarPct, max: 50);
     final sv = _int(servicePct, max: 100);
     final vt = _int(vatPct, max: 100);
-    if (k == null || d == null || w == null || sv == null || vt == null) {
+    if (k == null || d == null || w == null || wb == null || sv == null || vt == null) {
       setState(() => error = 'فيه رقم غير صحيح: وقت التجهيز من ١ لـ٢٤٠ دقيقة، سماحية الهالك لحد ٥٠٪، الخدمة والضريبة لحد ١٠٠٪.');
       return;
     }
     setState(() { saving = true; error = null; saved = null; });
     try {
       await widget.api.put('/settings', {
-        'prepMinutesKitchen': '$k', 'prepMinutesDrinks': '$d', 'wasteAllowancePct': '$w',
+        'prepMinutesKitchen': '$k', 'prepMinutesDrinks': '$d', 'wastePctKitchen': '$w', 'wastePctBar': '$wb',
         'servicePct': '$sv', 'vatRegistered': vatRegistered ? '1' : '0', 'vatPct': '$vt',
       });
       if (wifiSsid.text.trim().isNotEmpty) {
@@ -178,7 +182,8 @@ class _RestaurantSettingsScreenState extends State<RestaurantSettingsScreen> {
       ]),
       const SizedBox(height: 14),
       _Card(title: 'سماحية الهالك', children: [
-        LabeledField('النسبة الافتراضية %', TextField(key: const Key('wastePct'), controller: wastePct, keyboardType: TextInputType.number)),
+        LabeledField('نسبة الهالك — المطبخ %', TextField(key: const Key('wastePct'), controller: wastePct, keyboardType: TextInputType.number)),
+        LabeledField('نسبة الهالك — البار %', TextField(key: const Key('wastePctBar'), controller: wasteBarPct, keyboardType: TextInputType.number)),
         const Text('بتتطبّق على المكوّنات اللي وصفاتها مالها سماحية مسجلة. الفرق اللي بعدها يبقى «فرق غير مفسَّر».', style: TextStyle(fontSize: 12, color: Brand.textSecondary)),
       ]),
       const SizedBox(height: 14),
