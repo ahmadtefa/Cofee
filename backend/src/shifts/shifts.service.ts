@@ -50,7 +50,17 @@ export class ShiftsService {
     const cashSales = (a._sum.cashPiasters ?? 0) - (a._sum.changePiasters ?? 0);
     const refundCash = (r._sum.refundCashPiasters ?? 0) + (r2._sum.refundCashPiasters ?? 0);
     const expenses = ex._sum.amountPiasters ?? 0, party = pe._sum.drawerPiasters ?? 0, drawerPurchases = dp._sum.paidPiasters ?? 0;
+    // كل واحد حصّل كام في الوردية: الكابتن بقى بيحصّل زي الكاشير، وصاحب المحل عايز نصيب كل واحد
+    const perUser = await this.db.sale.groupBy({ by: ['userId'], where: { shiftId },
+      _sum: { totalPiasters: true, cashPiasters: true, changePiasters: true, cardPiasters: true }, _count: true });
+    const names = await this.db.user.findMany({ where: { id: { in: perUser.map(x => x.userId) } }, select: { id: true, fullName: true, username: true } });
+    const byUser = perUser.map(x => {
+      const u = names.find(n => n.id === x.userId);
+      return { userId: x.userId, name: u?.fullName || u?.username || `مستخدم ${x.userId}`, salesCount: x._count,
+        totalPiasters: x._sum.totalPiasters ?? 0, cashPiasters: (x._sum.cashPiasters ?? 0) - (x._sum.changePiasters ?? 0), cardPiasters: x._sum.cardPiasters ?? 0 };
+    }).sort((a, b) => b.totalPiasters - a.totalPiasters);
     return {
+      byUser,
       shiftId, openedAt: s!.openedAt, floatPiasters: s!.floatPiasters, salesCount: a._count, salesTotalPiasters: a._sum.totalPiasters ?? 0,
       cashSalesPiasters: cashSales, cardSalesPiasters: a._sum.cardPiasters ?? 0, creditSalesPiasters: a._sum.creditPiasters ?? 0,
       cashRefundsPiasters: refundCash, drawerExpensesPiasters: expenses, customerSupplierCashPiasters: party, drawerPurchasesPiasters: drawerPurchases,
