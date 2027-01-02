@@ -416,14 +416,15 @@ export class DiningService {
    * بالتكلفة، فالخامات ما بترجعش للمخزن (اتعملت فعلًا) والتكلفة بتظهر في تقرير الهالك.
    */
   private async wasteLine(tx: any, line: { id: number; itemId: number; qty: number; unitFactor: number }, userId: number, note: string) {
+    // الخامات اتخصمت خلاص وقت الإرسال للمطبخ. هنا بنسجّل «هالك» بالكمية والتكلفة عشان يبان في
+    // تقرير الهالك — من غير ما نخصم المخزون تاني (الصف بيتكتب مباشرة، مش عبر stock.move).
     const parts = await recipeParts(tx, line.itemId);
-    if (parts.length) {
-      for (const p of parts) {
-        const qty = p.qtyPerUnit * line.qty * line.unitFactor;
-        if (qty !== 0) await this.stock.move(tx, p.componentId, 'WRITE_OFF', -qty, userId, note, undefined, line.id, { allowNegative: true });
-      }
-    } else {
-      await this.stock.move(tx, line.itemId, 'WRITE_OFF', -(line.qty * line.unitFactor), userId, note, undefined, line.id, { allowNegative: true });
+    const rows = parts.length
+      ? parts.map(p => ({ itemId: p.componentId, qty: p.qtyPerUnit * line.qty * line.unitFactor }))
+      : [{ itemId: line.itemId, qty: line.qty * line.unitFactor }];
+    for (const r of rows) {
+      if (!r.qty) continue;
+      await tx.stockMove.create({ data: { activityId: act(), itemId: r.itemId, type: 'WRITE_OFF', qty: -r.qty, note, userId, refOrderLineId: line.id } });
     }
   }
 
