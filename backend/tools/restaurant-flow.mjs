@@ -506,6 +506,48 @@ async function main() {
     return `${before} → ${after}`;
   });
 
+  // إلغاء صنف بعد ما اتصرف للمطبخ = هالك (مش رجوع مخزون)، ولازم سبب
+  await step('إلغاء صنف بعد التصريف يسجّل هالك بسبب', async () => {
+    const items = await req('GET', '/items', { token });
+    const cooked = items.filter((i) => i.kind !== 'RAW' && i.pricePiasters > 0 && i.station === 'KITCHEN')[0];
+    must(cooked, 'مفيش صنف مطبخ');
+    // openSomeTable بيفتح الحساب بنفسه — مفيش فتح تاني
+    const { sessionId: sid } = await openSomeTable(token);
+    await req('POST', `/dining/sessions/${sid}/lines`, { token, body: { lines: [{ itemId: cooked.id, qty: 1 }] } });
+    await req('POST', `/dining/sessions/${sid}/send`, { token, body: {} });
+    const bill = await req('GET', `/dining/sessions/${sid}`, { token });
+    const allLines = [
+      ...((bill.rounds ?? []).flatMap((r) => r.lines ?? [])),
+      ...((bill.lines ?? [])),
+    ];
+    const lineId = allLines.find((l) => l.status === 'SENT')?.id ?? allLines[0]?.id;
+    must(lineId, `مفيش سطر في الحساب: ${Object.keys(bill ?? {}).join(',')}`);
+    const noReason = await req('POST', `/dining/lines/${lineId}/cancel`, { token, body: {} });
+    must(noReason?.message, 'الإلغاء عدّى من غير سبب');
+    const ok = await req('POST', `/dining/lines/${lineId}/cancel`, { token, body: { reason: 'العميل غيّر رأيه' } });
+    must(!ok?.message, `الإلغاء بالسبب اترفض: ${ok?.message}`);
+    const waste = await req('GET', '/reports/waste', { token });
+    must((waste?.count ?? 0) > 0, 'تقرير الهالك فاضي بعد الإلغاء');
+    const row = (waste.rows ?? []).find((r) => `${r.reason}`.includes('العميل غيّر رأيه'));
+    must(row, 'الهالك مش مسجل بسبب الإلغاء');
+    return `${waste.count} سطر هالك، السبب «${row.reason}»`;
+  });
+
+  // تحويل الترابيزة كلها لترابيزة تانية
+  await step('تحويل الترابيزة كلها لترابيزة تانية', async () => {
+    const { table, sessionId } = await openSomeTable(token);
+    const grid = await req('GET', '/dining/tables', { token });
+    const free = grid.flatMap((a) => a.tables.map((t) => ({ ...t }))).find((t) => !t.busy && t.id !== table.id);
+    must(free, 'مفيش ترابيزة فاضية للتحويل');
+    const moved = await req('POST', `/dining/sessions/${sessionId}/transfer`, { token, body: { toTableId: free.id } });
+    must(!moved?.message, `التحويل اترفض: ${moved?.message}`);
+    const after = await req('GET', '/dining/tables', { token });
+    const old = after.flatMap((a) => a.tables).find((t) => t.id === table.id);
+    const neu = after.flatMap((a) => a.tables).find((t) => t.id === free.id);
+    must(!old.busy && neu.busy, `الترابيزات ما اتبدلتش (قديمة ${old.busy} / جديدة ${neu.busy})`);
+    return `من ${moved.from} إلى ${moved.to}`;
+  });
+
   await step('جرد: مسودة ← عدّ ← فروق', async () => {
     const st = await req('POST', '/stocktakes', { token, body: { note: 'تمرين' } });
     const number = st?.number ?? st?.id;
