@@ -264,7 +264,7 @@ void main() {
     // ٩) الرئيسية
     await shootPage('الرئيسية', 'restaurant-09-home', waitFor: find.byKey(const Key('newSaleBig')));
     // ١٠) شاشة البيع: بيع كاش بسعر واحد، من غير «جملة» ولا «تقسيط»
-    await shootPage('البيع', 'restaurant-10-sales', waitFor: find.byKey(const Key('scan')));
+    await shootPage('بيع سريع', 'restaurant-10-sales', waitFor: find.byKey(const Key('scan')));
     await tester.enterText(find.byKey(const Key('scan')), 'بيتزا');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle(const Duration(seconds: 2));

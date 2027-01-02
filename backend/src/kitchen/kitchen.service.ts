@@ -108,12 +108,17 @@ export class KitchenService {
       include: { session: { include: { table: true } } }, orderBy: { id: 'asc' },
     });
     const limits = { KITCHEN: await this.prepMinutes('KITCHEN'), DRINKS: await this.prepMinutes('DRINKS') };
+    // أسماء الأصناف على التذكرة: تنبيه الكاشير لازم يقول إيه المتأخر مش رقم بس
+    const lineRows = rows.length
+      ? await this.db.orderLine.findMany({ where: { ticketId: { in: rows.map(r => r.id) }, status: 'SENT' }, select: { ticketId: true, name: true, qty: true } })
+      : [];
     const now = Date.now();
     const tickets = rows.map(t => {
       const minutes = Math.max(0, Math.round((now - (t.startedAt ?? t.createdAt).getTime()) / 60000));
       const limit = limits[t.station as 'KITCHEN' | 'DRINKS'] ?? limits.KITCHEN;
-      return { ticketId: t.id, station: t.station, tableNumber: t.session.table.number, sessionId: t.sessionId, minutes, limit, lateBy: minutes - limit };
-    }).filter(t => t.lateBy > 0);
+      const items = lineRows.filter(l => l.ticketId === t.id).map(l => `${l.name} × ${l.qty}`);
+      return { ticketId: t.id, station: t.station, tableNumber: t.session.table.number, sessionId: t.sessionId, minutes, limit, lateBy: minutes - limit, items };
+    }).filter(t => t.lateBy > 0).sort((a, b) => b.lateBy - a.lateBy);
     return { count: tickets.length, limits, tickets };
   }
 

@@ -238,13 +238,14 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     // مكان صفحة التنبيهات في القايمة، عشان زر «افتح التنبيهات» في المخزون يودّي عليها
     var alertsIdx = -1;
     final pages = <(String, IconData, Widget)>[
-      // صفحة البداية: أرقام كبيرة وزرار واحد «بيع جديد»
-      if (api.can('sell')) ('الرئيسية', Icons.home_outlined, HomeScreen(api: api,
-        onNewSale: () => goTo('البيع'),
-        onOpenShift: () => goTo('الوردية'))),
-      if (api.can('sell')) ('البيع', Icons.point_of_sale, CashierScreen(api: api, kayan: _kayan)),
-      // المطعم والكافيه: الترابيزات، المطبخ، البار
+      // المطعم: أول حاجة الكاشير يشوفها هي الترابيزات (أحمد: شاشة اللايت مش شاشة مطعم)
       if (api.can('sell') || api.can('dining_order') || api.can('dining_serve')) ('الترابيزات', Icons.table_restaurant_outlined, TablesScreen(api: api)),
+      // صفحة البداية بالأرقام — بعد الترابيزات
+      if (api.can('sell')) ('الرئيسية', Icons.home_outlined, HomeScreen(api: api,
+        onNewSale: () => goTo('بيع سريع'),
+        onOpenShift: () => goTo('الوردية'))),
+      // «بيع سريع»: تيك أواي ودليفري واللي واقف على البار — مش شاشة المطعم الأساسية
+      if (api.can('sell')) ('بيع سريع', Icons.point_of_sale, CashierScreen(api: api, kayan: _kayan)),
       if (api.can('reports')) ('المدير', Icons.insights_outlined, ManagerScreen(api: api)),
       if (api.can('settings')) ('إعدادات المطعم', Icons.tune, RestaurantSettingsScreen(api: api)),
       if (api.can('sell') || api.can('dining_serve')) ('الكابتن', Icons.room_service_outlined, CaptainScreen(api: api)),

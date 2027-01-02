@@ -88,7 +88,7 @@ void main() {
     await t.enterText(find.byKey(const Key('newpass2')), 'newpass123');
     await t.tap(find.byKey(const Key('changeBtn')));
     await t.pumpAndSettle();
-    expect(find.text('البيع'), findsWidgets);
+    expect(find.text('بيع سريع'), findsWidgets);
     // the program opens on the home page: one tap takes the till
     expect(find.byKey(const Key('newSaleBig')), findsOneWidget);
     await t.tap(find.byKey(const Key('nav-البيع')));
