@@ -273,6 +273,26 @@ void main() {
     await shootPage('الأصناف', 'restaurant-12-items', waitFor: find.byKey(const Key('addItem')));
     // ١٢ب) شاشة الوصفات: كل وصفة بمحطتها وتكلفتها وربحها
     await shootPage('الوصفات', 'restaurant-29-recipes', waitFor: find.byKey(const Key('recipesCount')));
+    // ١٢ج) تعديل وصفة: خانة اسم الصنف ظاهرة جوه الشاشة، ونموذج «وصفة جديدة»
+    try {
+      final row = find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key as ValueKey<String>).value.startsWith('recipeRow-'));
+      if (row.evaluate().isNotEmpty) {
+        await tester.tap(row.first, warnIfMissed: false);
+        await tester.pumpAndSettle(const Duration(seconds: 3));
+        await _shot(tester, 'restaurant-30-recipe-edit');
+        await tester.pageBack();
+        await tester.pumpAndSettle(const Duration(seconds: 2));
+      }
+      if (find.byKey(const Key('newRecipe')).evaluate().isNotEmpty) {
+        await tester.tap(find.byKey(const Key('newRecipe')), warnIfMissed: false);
+        await tester.pumpAndSettle(const Duration(seconds: 3));
+        await _shot(tester, 'restaurant-31-new-recipe');
+        await tester.pageBack();
+        await tester.pumpAndSettle(const Duration(seconds: 2));
+      }
+    } catch (e) {
+      stdout.writeln('[shot-error] recipe edit / new recipe: $e');
+    }
     // ١٥) المخزون
     await shootPage('المخزون', 'restaurant-15-stock', waitFor: find.textContaining('المخزون'));
     // ١٦) الوردية

@@ -191,6 +191,30 @@ async function main() {
   const d4 = await day(1, { float: 600, sales: [{ lines: [[7, 1], [16, 1]], pay: 'cash' }, { lines: [[24, 1]], pay: 'cash' }, { lines: [[34, 1], [35, 1]], pay: 'cash' }, { lines: [[43, 1]], pay: 'cash' }, { lines: [[53, 1], [54, 1]], pay: 'cash' }, { lines: [[62, 1], [63, 1]], pay: 'cash' }, { lines: [[17, 1]], pay: 'cash' }] });
   const buy4 = await purchase(1, suppliers[3], [{ itemId: raw[3].id, qty: raw[3].unitType === 'WEIGHT' ? 8000 : 40, costPiasters: rawCost(raw[3]) }], 0, 'OUTSIDE');
 
+  // ---------------- رصيد يغطي يوم شغل: كل صنف عليه كمية وتكلفة ----------------
+  // كل صنف (خام أو جاهز للبيع) لازم يكون له رصيد فعلي أكبر من صفر وتكلفة أكبر من صفر،
+  // والخامات تكفي يوم شغل كامل مش شوية جرامات.
+  const nowItems = await req('GET', '/items');
+  let topped = 0;
+  for (const it of nowItems) {
+    if (it.active === false) continue;
+    if (it.kind === 'RAW') {
+      const target = it.unitType === 'WEIGHT' ? 25000 : 150;
+      if (it.stock < target) {
+        await req('POST', '/stock/receive', { itemId: it.id, qty: target - it.stock, ...(it.costPiasters > 0 ? { costPiasters: it.costPiasters } : {}) });
+        topped++;
+      }
+    } else if (it.stock < 12) {
+      const cost = it.costPiasters > 0 ? it.costPiasters : Math.max(100, Math.round(it.pricePiasters / 2));
+      await req('POST', '/stock/receive', { itemId: it.id, qty: 12 - it.stock, costPiasters: cost });
+      topped++;
+    }
+  }
+  const after = await req('GET', '/items');
+  const stillZero = after.filter((i) => i.active !== false && (i.stock <= 0 || i.costPiasters <= 0));
+  must(stillZero.length === 0, `أصناف لسه رصيدها أو تكلفتها صفر: ${stillZero.map((i) => i.name).join(', ')}`);
+  console.log('رصيد اتظبط لـ', topped, 'صنف — كل الأصناف عليها كمية وتكلفة');
+
   // ---------------- طلبات مفتوحة على الترابيزات + حالات المطبخ ----------------
   startWindow(0);
   const grid = await req('GET', '/dining/tables');

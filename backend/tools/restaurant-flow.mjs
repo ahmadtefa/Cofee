@@ -494,6 +494,31 @@ async function main() {
     return `«${target.name}» خصم ${before - after} من «${comp.component?.name ?? compId}»`;
   });
 
+  await step('تعديل وصفة: الاسم والمحطة ووقت التحضير من غير باقي الحقول', async () => {
+    const items = await req('GET', '/items', { token });
+    const target = items.find((i) => i.kind === 'SOLD' && i.pricePiasters > 0);
+    must(target, 'مفيش صنف بيتباع');
+    const r = await req('PUT', `/items/${target.id}`, { token, body: { name: target.name, station: target.station ?? 'NONE', prepMinutes: 3 } });
+    must(!r?.message, `تعديل الوصفة اترفض: ${r?.message}`);
+    must(r.prepMinutes === 3, `وقت التحضير ماتحفظش (${r.prepMinutes})`);
+    must(r.pricePiasters === target.pricePiasters, 'السعر اتغير من غير ما نطلبه');
+    return `«${target.name}»: وقت التحضير ${r.prepMinutes} دقيقة والسعر زي ما هو`;
+  });
+
+  await step('وصفة جديدة تعمل الصنف والوصفة مع بعض', async () => {
+    const rawItems = (await req('GET', '/items', { token })).filter((i) => i.kind === 'RAW' && (i.stock ?? 0) > 0);
+    must(rawItems.length >= 1, 'مفيش خامة فيها رصيد');
+    const name = `طبق تمرين ${Date.now() % 100000}`;
+    const made = await req('POST', '/items', { token, body: { name, pricePiasters: 4500, station: 'KITCHEN', prepMinutes: 7, kind: 'SOLD' } });
+    must(made?.id, `الصنف الجديد ماتعملش: ${JSON.stringify(made).slice(0, 160)}`);
+    const saved = await req('PUT', `/items/${made.id}/recipe`, { token, body: { parts: [{ componentId: rawItems[0].id, qtyPerUnit: 2 }] } });
+    must(!saved?.message, `الوصفة ماتحفظتش: ${saved?.message}`);
+    const got = await req('GET', `/items/${made.id}/recipe`, { token });
+    must((got?.parts ?? []).length === 1, 'الوصفة الجديدة مش موجودة');
+    await req('PUT', `/items/${made.id}`, { token, body: { active: false } });
+    return `«${name}» اتعمل بوصفة من ${rawItems[0].name}`;
+  });
+
   await step('تسجيل هالك من المخزون', async () => {
     const items = await req('GET', '/items', { token });
     const raw = items.find((i) => i.kind === 'RAW' && (i.stock ?? 0) > 10);
