@@ -120,10 +120,13 @@ jobs:
       - run: flutter analyze --no-fatal-infos
       # SHOT_DIR: أوراق الطباعة (إيصال ٨٠ مم، فاتورة ترابيزة، ملصق) بتتكتب كـPDF من نفس كود
       # البرنامج عشان تتراجع بالعين وتتقارن بالورق اللي طالع من الطابعة.
-      - name: Tests (and the print sheets as PDF proof)
+      - run: flutter test
+      # أوراق الطباعة كـPDF من نفس كود الطباعة. SHOT_DIR بيتحدد للتست ده بس: باقي التستات
+      # فيها لقطات شاشة بتتكتب على القرص لما SHOT_DIR موجود، ومش عايزينها تشتغل هنا.
+      - name: Print sheets as PDF proof (receipt, table bill, label)
         run: |
           mkdir -p build/print-proof
-          flutter test
+          flutter test test/print_proof_test.dart
         env:
           SHOT_DIR: ${{ github.workspace }}/app/build/print-proof
       - uses: actions/upload-artifact@v4
