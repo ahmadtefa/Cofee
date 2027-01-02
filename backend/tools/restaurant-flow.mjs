@@ -596,6 +596,46 @@ async function main() {
     must(sum && typeof sum === 'object' && !sum.message, 'مفيش ملخص وردية');
     return `الملخص رجع (${JSON.stringify(sum).length} حرف)`;
   });
+
+  await step('قفل الوردية: المتوقع = المعدود والخزنة اتزودت', async () => {
+    const sum = await req('GET', '/shift/summary', { token });
+    must(sum && !sum.message, 'مفيش ملخص وردية');
+    const expected = sum.expectedPiasters ?? sum.expected ?? 0;
+    const accBefore = (await req('GET', '/accounts', { token }))?.accounts ?? [];
+    const safeBefore = accBefore.find((a) => a.type === 'SAFE')?.balancePiasters ?? 0;
+    const closed = await req('POST', '/shift/close', { token, body: { countedPiasters: expected, confirmOpenTables: true } });
+    must(!closed?.message, `قفل الوردية اترفض: ${closed?.message}`);
+    must(closed.countedPiasters === closed.expectedPiasters, `الفرق مش صفر (${closed.countedPiasters} / ${closed.expectedPiasters})`);
+    const accAfter = (await req('GET', '/accounts', { token }))?.accounts ?? [];
+    const safeAfter = accAfter.find((a) => a.type === 'SAFE')?.balancePiasters ?? 0;
+    must(safeAfter >= safeBefore, `الخزنة نقصت (${safeBefore} → ${safeAfter})`);
+    return `متوقع ${(closed.expectedPiasters / 100).toFixed(2)} = معدود، الخزنة ${(safeBefore / 100).toFixed(2)} → ${(safeAfter / 100).toFixed(2)}`;
+  });
+
+  await step('نسخة احتياطية ← استرجاع والأرقام هي هي', async () => {
+    const before = await req('GET', '/reports/stock-value', { token });
+    const accBefore = (await req('GET', '/accounts', { token }))?.accounts ?? [];
+    const salesBefore = (await req('GET', '/sales', { token }))?.length ?? 0;
+    const made = await req('POST', '/backup/now', { token, body: {} });
+    must(made?.file, `النسخة ماتعملتش: ${JSON.stringify(made).slice(0, 160)}`);
+    const file = await req('GET', `/backup/file/${encodeURIComponent(made.file)}`, { token });
+    must(file?.data, 'ملف النسخة فاضي');
+    const imp = await req('POST', '/backup/import', { token, body: { data: file.data } });
+    must(imp?.file, `الاستيراد رفض: ${JSON.stringify(imp).slice(0, 160)}`);
+    const res = await req('POST', '/backup/restore', { token, body: { file: imp.file } });
+    must(!res?.message, `الاسترجاع رفض: ${res?.message}`);
+    const after = await req('GET', '/reports/stock-value', { token });
+    must(after.stockValueAtCostPiasters === before.stockValueAtCostPiasters, `قيمة المخزون اتغيرت (${before.stockValueAtCostPiasters} → ${after.stockValueAtCostPiasters})`);
+    const accAfter = (await req('GET', '/accounts', { token }))?.accounts ?? [];
+    must(accAfter.length === accBefore.length, 'عدد الحسابات اتغير');
+    for (const a of accBefore) {
+      const b = accAfter.find((x) => x.id === a.id);
+      must(b && b.balancePiasters === a.balancePiasters, `رصيد «${a.name}» اتغير`);
+    }
+    const salesAfter = (await req('GET', '/sales', { token }))?.length ?? 0;
+    must(salesAfter === salesBefore, `عدد الفواتير اتغير (${salesBefore} → ${salesAfter})`);
+    return `المخزون ${(after.stockValueAtCostPiasters / 100).toFixed(2)} والفواتير ${salesAfter} والحسابات زي ما هي`;
+  });
 }
 
 try {
