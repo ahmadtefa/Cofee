@@ -77,10 +77,13 @@ class _RecipesScreenState extends State<RecipesScreen> {
     final items = await widget.api.get('/items');
     final list = (items is Map ? items['items'] : items) as List? ?? const [];
     final withRecipe = {for (final r in all) r['id']};
-    final candidates = [
-      for (final i in list)
-        if ('${(i as Map)['kind']}' != 'RAW' && !withRecipe.contains(i['id'])) Map<String, dynamic>.from(i as Map)
-    ];
+    final candidates = <Map<String, dynamic>>[];
+    for (final raw in list) {
+      final i = Map<String, dynamic>.from(raw as Map);
+      if ('${i['kind']}' == 'RAW') continue;      // المواد الخام مالهاش وصفة
+      if (withRecipe.contains(i['id'])) continue; // عندها وصفة خلاص
+      candidates.add(i);
+    }
     if (!mounted) return;
     final picked = await showDialog<Map<String, dynamic>>(
       context: context,
