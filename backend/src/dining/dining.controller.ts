@@ -43,6 +43,10 @@ export class DiningController {
   @Need('sell') @Post('dining/lines/:id/cancel') cancelLine(@Param('id', ParseIntPipe) id: number, @Body() b: any, @Req() r: any) {
     return this.d.cancelLine(r.user.sub, id, { reason: b?.reason, manager: r.user.perms.includes('void_inv') });
   }
+  /** تحويل الترابيزة كلها لترابيزة تانية (العميل غيّر مكانه). */
+  @Need('sell') @Post('dining/sessions/:id/transfer') transfer(@Param('id', ParseIntPipe) id: number, @Body() b: any, @Req() r: any) {
+    return this.d.transferSession(r.user.sub, id, Number(b?.toTableId));
+  }
   @NeedAny('sell', 'void_inv') @Post('dining/sessions/:id/cancel') cancelSession(@Param('id', ParseIntPipe) id: number, @Body() b: any, @Req() r: any) {
     return this.d.cancelSession(r.user.sub, id, b?.reason);
   }

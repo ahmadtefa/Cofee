@@ -168,6 +168,38 @@ export class ReportsController {
     };
   }
 
+  /**
+   * تقرير الهالك: كل حركة إعدام/إلغاء بعد التصريف بسطرها — التاريخ، الصنف، الكمية، التكلفة، والسبب.
+   * السبب والترابيزة بيكتبهم البرنامج في ملاحظة الحركة وقت الإلغاء.
+   */
+  @Need('reports') @Get('waste') async wasteReport(@Query('from') from?: string, @Query('to') to?: string) {
+    const q = range(from, to);
+    const rows = await this.db.stockMove.findMany({
+      where: { activityId: act(), type: 'WRITE_OFF', at: { gte: q.start, lt: q.end } },
+      orderBy: [{ at: 'desc' }, { id: 'desc' }], take: 1000,
+      select: { id: true, at: true, qty: true, note: true, userId: true, item: { select: { id: true, name: true, unitType: true, costPiasters: true } } },
+    });
+    const userIds = [...new Set(rows.map(r => r.userId).filter((x): x is number => x != null))];
+    const names = new Map((userIds.length ? await this.db.user.findMany({ where: { id: { in: userIds } }, select: { id: true, fullName: true, username: true } }) : []).map(u => [u.id, u.fullName || u.username]));
+    const out = rows.map(r => {
+      const qty = Math.abs(r.qty);
+      const cost = costOf(r.item.unitType === 'WEIGHT', r.item.costPiasters, qty);
+      // «هالك إلغاء — <السبب> — ترابيزة N»
+      const m = /هالك إلغاء(?: حساب)? — (.+?) — ترابيزة (\d+)/.exec(r.note ?? '');
+      return { id: r.id, at: r.at, itemId: r.item.id, name: r.item.name, unitType: r.item.unitType, qty,
+        costPiasters: cost, reason: m ? m[1] : (r.note ?? ''), tableNumber: m ? Number(m[2]) : null,
+        by: names.get(r.userId) ?? null, note: r.note ?? null };
+    });
+    const total = out.reduce((n, r) => n + r.costPiasters, 0);
+    const byReason = new Map<string, { reason: string; count: number; costPiasters: number }>();
+    for (const r of out) {
+      const cur = byReason.get(r.reason) ?? { reason: r.reason, count: 0, costPiasters: 0 };
+      cur.count++; cur.costPiasters += r.costPiasters; byReason.set(r.reason, cur);
+    }
+    return { from: q.from, to: q.to, count: out.length, totalPiasters: total, rows: out,
+      byReason: [...byReason.values()].sort((a, b) => b.costPiasters - a.costPiasters) };
+  }
+
   /** Dead stock: active items with no sale in the period (best-selling is by-item, sorted by value). */
   @Need('reports') @Get('dead-stock') async deadStock(@Query('from') from?: string, @Query('to') to?: string) {
     const q = range(from, to);

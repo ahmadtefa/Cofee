@@ -388,7 +388,12 @@ export class DiningService {
         await audit(tx, { userId, action: 'order_cancel_after_prep', ref: String(line.id),
           detail: `إلغاء «${line.name}» (كمية ${line.qty}) بعد بدء التحضير: ${(opts.reason ?? '').trim()}`.slice(0, 200) });
       }
-      if (line.status === 'SENT') await this.returnStock(tx, line, userId, `إلغاء طلب ترابيزة ${line.round.session.table.number}`);
+      // إلغاء بعد ما الطلب اتصرف = هالك حقيقي: الخامات اتصرفت وما رجعتش للمخزن،
+      // وبتتسجل حركة «هالك» بالتكلفة والسبب عشان تبان في تقرير الهالك (مش في سماحية فروق الجرد).
+      if (line.status === 'SENT') {
+        if (!(opts.reason ?? '').trim()) fail('إلغاء صنف اتصرف للمطبخ محتاج سبب.', 'اختار سبب الإلغاء: العميل غيّر رأيه / خطأ في الطلب / تأخير / غير ذلك.');
+        await this.wasteLine(tx, line, userId, `هالك إلغاء — ${(opts.reason ?? '').trim()} — ترابيزة ${line.round.session.table.number}`);
+      }
       await tx.orderLine.update({ where: { id: line.id }, data: { status: 'CANCELLED', cancelledAt: new Date() } });
       await audit(tx, { userId, action: 'order_cancel', ref: String(line.id),
         detail: `إلغاء «${line.name}» (كمية ${line.qty}) ${line.status === 'SENT' ? 'بعد الإرسال' : 'قبل الإرسال'}${(opts.reason ?? '').trim() ? `: ${(opts.reason ?? '').trim()}` : ''}`.slice(0, 200) });
@@ -397,6 +402,40 @@ export class DiningService {
         if (left === 0) await tx.kitchenTicket.update({ where: { id: ticket.id }, data: { status: 'CANCELLED' } });
       }
       return { ok: true };
+    });
+  }
+
+  /**
+   * تسجيل هالك لسطر اتلغى بعد ما اتصرف: نفس الكميات اللي اتخصمت بتتسجل حركة «هالك» (WRITE_OFF)
+   * بالتكلفة، فالخامات ما بترجعش للمخزن (اتعملت فعلًا) والتكلفة بتظهر في تقرير الهالك.
+   */
+  private async wasteLine(tx: any, line: { id: number; itemId: number; qty: number; unitFactor: number }, userId: number, note: string) {
+    const parts = await recipeParts(tx, line.itemId);
+    if (parts.length) {
+      for (const p of parts) {
+        const qty = p.qtyPerUnit * line.qty * line.unitFactor;
+        if (qty !== 0) await this.stock.move(tx, p.componentId, 'WRITE_OFF', -qty, userId, note, undefined, line.id, { allowNegative: true });
+      }
+    } else {
+      await this.stock.move(tx, line.itemId, 'WRITE_OFF', -(line.qty * line.unitFactor), userId, note, undefined, line.id, { allowNegative: true });
+    }
+  }
+
+  /** تحويل الترابيزة كلها لترابيزة تانية: نفس الحساب والسطور والتذاكر، والترابيزة القديمة تفضى. */
+  async transferSession(userId: number, sessionId: number, toTableId: number) {
+    return this.tx(async (tx: any) => {
+      const session = await tx.tableSession.findFirst({ where: { id: sessionId, status: 'OPEN' }, include: { table: true } });
+      if (!session) fail('الحساب مش موجود أو مقفول.', 'رجّع لشبكة الترابيزات وافتح الحساب من جديد.');
+      const target = await tx.diningTable.findFirst({ where: { id: toTableId }, include: { area: true } });
+      if (!target) fail('الترابيزة الجديدة مش موجودة.', 'اختار ترابيزة من الشبكة.');
+      if (target.id === session.tableId) fail('الترابيزة دي هي نفسها.', 'اختار ترابيزة تانية.');
+      const busy = await tx.tableSession.findFirst({ where: { tableId: toTableId, status: 'OPEN' }, select: { id: true } });
+      if (busy) fail(`الترابيزة ${target.number} عليها حساب مفتوح.`, 'اختار ترابيزة فاضية، أو اقفل حسابها الأول.');
+      // التذاكر بتشاور على الحساب، فبتاخد رقم الترابيزة الجديد لوحدها من غير أي تعديل على المطبخ
+      await tx.tableSession.update({ where: { id: sessionId }, data: { tableId: toTableId } });
+      await audit(tx, { userId, action: 'table_transfer', ref: String(sessionId),
+        detail: `تحويل حساب من ترابيزة ${session.table.number} لترابيزة ${target.number}` });
+      return { ok: true, sessionId, from: session.table.number, to: target.number, area: target.area?.name ?? null };
     });
   }
 
@@ -421,8 +460,11 @@ export class DiningService {
       const started = await tx.kitchenTicket.count({ where: { sessionId, status: { in: ['READY', 'SERVED'] } } });
       if (started) fail('في طلبات جاهزة أو اتقدمت على الحساب.', 'اعمل مرتجع بعد التحصيل بدل إلغاء الحساب.');
       const lines = await tx.orderLine.findMany({ where: { round: { sessionId }, status: { in: ['DRAFT', 'SENT'] } } });
+      if (lines.some((l: any) => l.status === 'SENT') && !(reason ?? '').trim())
+        fail('إلغاء حساب فيه أصناف اتصرفت محتاج سبب.', 'اختار سبب الإلغاء: العميل غيّر رأيه / خطأ في الطلب / تأخير / غير ذلك.');
       for (const l of lines) {
-        if (l.status === 'SENT') await this.returnStock(tx, l, userId, `إلغاء حساب ترابيزة ${session.table.number}`);
+        // اللي اتصرف للمطبخ بيبقى هالك (الخامات اتصرفت)، واللي لسه مسودة بيتلغي من غير أي حركة
+        if (l.status === 'SENT') await this.wasteLine(tx, l, userId, `هالك إلغاء حساب — ${(reason ?? '').trim()} — ترابيزة ${session.table.number}`);
         await tx.orderLine.update({ where: { id: l.id }, data: { status: 'CANCELLED', cancelledAt: new Date() } });
       }
       await tx.kitchenTicket.updateMany({ where: { sessionId, status: { in: ['NEW', 'READY'] } }, data: { status: 'CANCELLED' } });
