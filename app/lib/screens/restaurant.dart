@@ -151,7 +151,7 @@ class _TablesScreenState extends State<TablesScreen> {
           ],
           if (canCards) ...[
             const SizedBox(width: 6),
-            TextButton.icon(key: const Key('printTableCards'), tooltip: 'كروت QR تتطبع وتتحط على الترابيزات',
+            TextButton.icon(key: const Key('printTableCards'),
               onPressed: _openCards, icon: const Icon(Icons.qr_code_2, size: 18), label: const Text('كروت QR')),
           ],
         ])),

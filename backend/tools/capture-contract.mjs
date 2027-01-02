@@ -128,6 +128,8 @@ function normalize(value) {
     return out;
   }
   if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(value)) return '<date>';
+  // تاريخ يوم كامل («from»/«to» في التقارير الافتراضية = النهاردة): الشكل مش اليوم
+  if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)) return '<date>';
   if (typeof value === 'string' && /^\d{1,3}(\.\d{1,3}){3}$/.test(value)) return '<ip>';
   return value;
 }
@@ -216,7 +218,10 @@ async function main() {
     if (check) {
       if (!existsSync(file)) drift.push(`${name}: الملف مش موجود (${path})`);
       else {
-        const old = readFileSync(file, 'utf8');
+        const oldRaw = readFileSync(file, 'utf8');
+        // الملف المحفوظ بيتطبع عليه نفس التطبيع، عشان التغيير في قواعد التطبيع نفسه ما يبقاش «انحراف»
+        let old = oldRaw;
+        try { old = `${JSON.stringify(normalize(JSON.parse(oldRaw)), null, 2)}\n`; } catch { /* ملف مكسور: بنقارن زي ما هو */ }
         if (old !== text) {
           const a = old.split('\n'), b = text.split('\n');
           const lines = [];
