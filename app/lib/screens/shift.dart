@@ -137,7 +137,7 @@ class _ShiftScreenState extends State<ShiftScreen> {
           const Divider(),
           const Text('تحصيل كل واحد', style: TextStyle(fontWeight: FontWeight.bold)),
           for (final u in (m['byUser'] as List))
-            Padding(padding: const EdgeInsets.symmetric(vertical: 2), child: Row(key: Key('sumUser-${(u as Map)['userId']}'), children: [
+            Padding(padding: const EdgeInsets.symmetric(vertical: 2), child: Row(key: Key('sumUser-${u['userId']}'), children: [
               Expanded(child: Text('${u['name']}  (${u['salesCount']} فاتورة)')),
               Text('كاش ${fmtMoney(((u['cashPiasters'] as num?) ?? 0).toInt())} · كارت ${fmtMoney(((u['cardPiasters'] as num?) ?? 0).toInt())} · ${fmtMoney(((u['totalPiasters'] as num?) ?? 0).toInt())}',
                 style: const TextStyle(fontWeight: FontWeight.w700)),
