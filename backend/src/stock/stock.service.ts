@@ -47,7 +47,8 @@ export class StockService {
       await tx.item.update({ where: { id: itemId }, data: { stock: { increment: qty } } });
     }
     await tx.stockMove.create({ data: { activityId: act(),  itemId, type, qty, note, refSaleId, refOrderLineId, userId } });
-    if (qty < 0 && (type === 'SALE' || type === 'WRITE_OFF')) await this.consumeBatches(tx, itemId, -qty);
+    let expired: { itemId: number; expiry: Date }[] = [];
+    if (qty < 0 && (type === 'SALE' || type === 'WRITE_OFF')) expired = await this.consumeBatches(tx, itemId, -qty);
     if (qty < 0) {
       // reorder alert: opens once when the item reaches its minimum and stays until a purchase covers it or someone dismisses it
       const it = await tx.item.findUnique({ where: { id: itemId }, select: { stock: true, minStock: true, active: true } });
@@ -56,6 +57,7 @@ export class StockService {
         if (!open) await tx.stockAlert.create({ data: { activityId: act(),  itemId } });
       }
     }
+    return { expired };
   }
 
   /**
@@ -74,13 +76,19 @@ export class StockService {
   /** FEFO: the batch expiring first is sold first. Stock older than batch tracking has no batch and is skipped. */
   private async consumeBatches(tx: Prisma.TransactionClient, itemId: number, qty: number) {
     let left = qty;
+    const expired: { itemId: number; expiry: Date }[] = [];
+    const now = new Date();
+    const todayUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
     const batches = await tx.stockBatch.findMany({ where: { activityId: act(), itemId, qty: { gt: 0 } }, orderBy: { expiry: 'asc' } });
     for (const b of batches) {
       if (left <= 0) break;
       const take = Math.min(b.qty, left);
       await tx.stockBatch.update({ where: { id: b.id }, data: { qty: b.qty - take } });
+      // الدفعة المنتهية بتتخصم عادي (مفيش منع)، بس بنرجّعها عشان الكاشير يشوف تحذير واضح
+      if (b.expiry && new Date(b.expiry).getTime() < todayUtc) expired.push({ itemId, expiry: b.expiry });
       left -= take;
     }
+    return expired;
   }
 
   /** Batches of expiry-tracked items expiring within [days] (plus any already expired). The «قربت تنتهي» report. */

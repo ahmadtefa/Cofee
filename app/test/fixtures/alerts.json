@@ -3,7 +3,9 @@
   "counts": {
     "out": 0,
     "low": 0,
-    "installment": 0
+    "installment": 0,
+    "expiry": 0,
+    "expired": 0
   },
   "rows": []
 }

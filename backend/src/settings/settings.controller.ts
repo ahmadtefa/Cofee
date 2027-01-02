@@ -18,7 +18,7 @@ const DEFAULTS: Record<string, string> = { shopName: 'المحل', receiptFooter
   // المحطة الافتراضية للصنف اللي محطته «بدون»: التذكرة لازم تروح مكان بدل ما تضيع
   defaultStation: 'KITCHEN',
   // نسبة الهالك لكل محطة لوحدها (المطبخ غير البار)
-  wastePctKitchen: '0', wastePctBar: '0',
+  wastePctKitchen: '0', wastePctBar: '0', expiryAlertDays: '30',
   wasteApprovalAbove: '0', stocktakeVarianceWarnPct: '5', ...SCALE_DEFAULTS, ...PRICE_DEFAULTS };
 
 /** The discount ceiling every caller reads the same way: an explicit mode wins; a shop that saved a

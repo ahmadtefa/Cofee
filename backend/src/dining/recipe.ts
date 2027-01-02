@@ -1,3 +1,4 @@
+import { fail } from '../common/errors';
 /**
  * وصفة الصنف: كل وحدة من الصنف بتاكل كمية من المواد الخام.
  * الكمية بالوحدة الأساسية للمادة (جرام للموزون، قطعة للقطعة)، والتكلفة بتتحسب من تكلفة المادة.
@@ -5,12 +6,35 @@
 
 export interface RecipePart { componentId: number; qtyPerUnit: number }
 
-/** المكونات اللي بتتخصم لوحدة واحدة من الصنف. */
+/**
+ * المكونات اللي بتتخصم لوحدة واحدة من الصنف — مفكوكة لآخر مستوى.
+ *
+ * مكوّن ليه وصفة بيتحوّل لمكوناته (بكميته × كمية الوصفة)، لحد ما نوصل لمواد خام.
+ * ولو الوصفة بتلف على نفسها (مكوّن بيرجع للصنف الأصلي أو دورة مقفولة) بنرفض برسالة واضحة
+ * بدل ما نلف في حلقة لا نهائية.
+ */
 export async function recipeParts(tx: any, itemId: number): Promise<RecipePart[]> {
-  const rows = await tx.recipeComponent.findMany({ where: { itemId }, select: { componentId: true, qtyPerUnit: true } });
+  const out = new Map<number, number>();
+  const hasRecipe = async (id: number) => (await tx.recipeComponent.count({ where: { itemId: id } })) > 0;
+  const walk = async (id: number, factor: number, path: number[]): Promise<void> => {
+    const rows = await tx.recipeComponent.findMany({ where: { itemId: id }, select: { componentId: true, qtyPerUnit: true } });
+    for (const r of rows) {
+      const qty = r.qtyPerUnit * factor;
+      if (await hasRecipe(r.componentId)) {
+        if (path.includes(r.componentId))
+          fail('فيه وصفة بتلف على نفسها: مكوّن بيرجع لنفس الصنف أو لدورة مقفولة.', 'شيل المكوّن اللي بيلف من الوصفة، وبعدين احفظ.');
+        await walk(r.componentId, qty, [...path, r.componentId]);
+      } else {
+        out.set(r.componentId, (out.get(r.componentId) ?? 0) + qty);
+      }
+    }
+  };
+  await walk(itemId, 1, [itemId]);
   // ترتيب ثابت بالـcomponentId: كل الطلبات بتقفل صفوف المخزون بنفس الترتيب، فمفيش deadlock بين طلبين
   // بيخصموا نفس المواد بترتيب مختلف (اتشاف تحت حمل ٥٠–٢٠٠ مستخدم متزامن).
-  return rows.map((r: any) => ({ componentId: r.componentId, qtyPerUnit: r.qtyPerUnit }))
+  return [...out.entries()]
+    .map(([componentId, qtyPerUnit]) => ({ componentId, qtyPerUnit: Math.round(qtyPerUnit) }))
+    .filter(p => p.qtyPerUnit !== 0)
     .sort((a: RecipePart, b: RecipePart) => a.componentId - b.componentId);
 }
 

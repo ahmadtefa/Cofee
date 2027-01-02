@@ -249,6 +249,8 @@ export class SalesService {
           downPiasters: cash + card, count, every, firstDueAt: first, userId, installments: { create: schedule(credit, count, first, every) } } });
       }
       // فاتورة مطعم: المخزون اتخصم وقت إرسال الطلب للمطبخ، فمفيش خصم تاني هنا
+      // تحذير الصلاحية: لو الخصم وقع على دفعة منتهية بنرجّعه في رد الفاتورة (تحذير، مش منع)
+      const expiryWarnings: { itemId: number; expiry: Date }[] = [];
       if (!opts?.stockPosted) {
         for (const l of [...lines].sort((a, b) => a.itemId - b.itemId)) {
           // تذكرة اللعب بتتباع من غير مخزون: ملهاش رصيد تتخصم منه
@@ -258,10 +260,10 @@ export class SalesService {
             // صنف معمول: مفيش رصيد للصنف نفسه، المواد الخام هي اللي بتتخصم
             for (const p of parts) {
               const qty = p.qtyPerUnit * l.qty * l.unitFactor;
-              if (qty !== 0) await this.stock.move(tx, p.componentId, 'SALE', -qty, userId, undefined, sale.id);
+              if (qty !== 0) { const mv = await this.stock.move(tx, p.componentId, 'SALE', -qty, userId, undefined, sale.id); if (mv?.expired?.length) expiryWarnings.push(...mv.expired); }
             }
           } else {
-            await this.stock.move(tx, l.itemId, 'SALE', -l.qty * l.unitFactor, userId, undefined, sale.id);
+            { const mv = await this.stock.move(tx, l.itemId, 'SALE', -l.qty * l.unitFactor, userId, undefined, sale.id); if (mv?.expired?.length) expiryWarnings.push(...mv.expired); }
           }
         }
       }
@@ -275,7 +277,7 @@ export class SalesService {
           detail: `بيع بتكلفة صفر: ${blind.map(x => `${byId.get(x)!.name} (${input.lines.filter(l => l.itemId === x).reduce((a, l) => a + l.qty, 0)})`).join('، ')}` });
       if (cappedDisc > 0 && (overPctCap || overAmountCap))
         await audit(tx, { userId, action: 'discount_over', ref: String(sale.number), detail: `خصم ${cappedDisc / 100} على إجمالي ${grossAll / 100} (أكبر من ${capMode === 'AMOUNT' ? `${maxAmount / 100} جنيه` : `${maxPct}%`})`, amountPiasters: cappedDisc });
-      return sale;
+      return { ...sale, expiryWarnings };
     });
     // the office hears about the sale at once, not on the queue's next turn
     this.kayan.nudge();

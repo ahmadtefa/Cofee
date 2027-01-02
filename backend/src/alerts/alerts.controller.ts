@@ -28,6 +28,7 @@ export class AlertsController {
    */
   private alertKey(r: any): string {
     if (r.kind === 'INSTALLMENT') return `inst:${r.id}`;
+    if (r.kind === 'EXPIRY' || r.kind === 'EXPIRED') return `exp:${r.id}`;
     return `item:${r.item?.id ?? r.id}`;
   }
 
@@ -75,7 +76,20 @@ export class AlertsController {
     const inst = late.map(i => ({ id: i.id, createdAt: i.dueAt, kind: 'INSTALLMENT', item: null, stock: 0, minStock: 0, suggestedQty: 0,
       supplierId: null, supplierName: null, partyId: i.plan.partyId, partyName: i.plan.party.name, phone: i.plan.party.phone,
       amountPiasters: i.amountPiasters, dueAt: i.dueAt, seq: i.seq }));
-    return [...rows, ...extra, ...inst];
+    // الصلاحية في نفس الجرس: اللي قرب ينتهي (خلال المدة من الإعدادات) واللي انتهى خلاص (أقوى)
+    const days = Math.max(1, Math.min(365, Number((await this.db.setting.findUnique({ where: { key: 'expiryAlertDays' } }))?.value ?? 30) || 30));
+    const nowD = new Date();
+    const todayUtc = Date.UTC(nowD.getFullYear(), nowD.getMonth(), nowD.getDate());
+    const until = new Date(todayUtc + days * 86_400_000);
+    const batches = await this.db.stockBatch.findMany({ where: { qty: { gt: 0 }, expiry: { lte: until } }, orderBy: { expiry: 'asc' }, take: 200,
+      include: { item: { select: { id: true, name: true, unitType: true, barcode: true, shelf: true } } } });
+    const expiryRows = batches.map((b: any) => {
+      const left = Math.round((new Date(b.expiry).getTime() - todayUtc) / 86_400_000);
+      return { id: b.id, createdAt: b.expiry, kind: left < 0 ? 'EXPIRED' : 'EXPIRY',
+        item: { id: b.item.id, name: b.item.name, unitType: b.item.unitType, barcode: b.item.barcode, shelf: b.item.shelf },
+        stock: b.qty, minStock: 0, suggestedQty: 0, supplierId: null, supplierName: null, expiry: b.expiry, daysLeft: left };
+    });
+    return [...rows, ...extra, ...inst, ...expiryRows];
   }
 
   /**
@@ -92,7 +106,8 @@ export class AlertsController {
     if (kept.length !== cleared.size) await this.putClearedKeys(kept);
     const out = rows.filter(r => r.kind === 'OUT').length;
     return { count: rows.length, counts: { out, low: rows.filter(r => r.kind === 'LOW').length,
-      installment: rows.filter(r => r.kind === 'INSTALLMENT').length }, rows };
+      installment: rows.filter(r => r.kind === 'INSTALLMENT').length,
+      expiry: rows.filter(r => r.kind === 'EXPIRY').length, expired: rows.filter(r => r.kind === 'EXPIRED').length }, rows };
   }
 
   /**

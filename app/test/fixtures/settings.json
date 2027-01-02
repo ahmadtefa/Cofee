@@ -28,6 +28,7 @@
   "defaultStation": "KITCHEN",
   "wastePctKitchen": "0",
   "wastePctBar": "0",
+  "expiryAlertDays": "30",
   "wasteApprovalAbove": "0",
   "stocktakeVarianceWarnPct": "5",
   "scalePrefix": "2",
