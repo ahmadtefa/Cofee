@@ -12,13 +12,14 @@ import { activityId as act, runInActivity } from '../common/activity-context';
 // Order matters for restore (parents first): a row is inserted after the rows its foreign keys point at.
 // ActivityBrand comes before Sale (the invoice remembers the brand it was printed with), Stocktake before
 // StocktakeLine, InstallmentPlan after Sale and Party, Installment after its plan, MoneyAccount before AccountMove.
-const TABLES = ['User', 'Setting', 'Category', 'Party', 'Item', 'ItemImage', 'ItemUnit', 'ActivityBrand', 'Shift', 'Sale', 'SaleLine', 'SaleReturn', 'SaleReturnLine', 'Purchase', 'PurchaseLine', 'PurchaseReturn', 'PurchaseReturnLine', 'StockMove', 'ExpenseCategory', 'Expense', 'StockAlert', 'StockBatch', 'PartyEntry', 'Counter', 'DrawerMove', 'ItemPriceLog', 'LoyaltyEvent', 'LoyaltyReset', 'KayanItem', 'CompanyItem', 'CompanyCustomer', 'KayanCount', 'KayanSale', 'KayanReturn', 'MoneyAccount', 'AccountTransfer', 'AccountMove', 'Stocktake', 'StocktakeLine', 'InstallmentPlan', 'Installment', 'KayanOp',
+const TABLES = ['User', 'Setting', 'Category', 'Party', 'Item', 'ItemImage', 'ItemUnit', 'ItemOptionGroup', 'ItemOption', 'ActivityBrand', 'Shift', 'Sale', 'SaleLine', 'SaleReturn', 'SaleReturnLine', 'Purchase', 'PurchaseLine', 'PurchaseReturn', 'PurchaseReturnLine', 'StockMove', 'ExpenseCategory', 'Expense', 'StockAlert', 'StockBatch', 'PartyEntry', 'Counter', 'DrawerMove', 'ItemPriceLog', 'LoyaltyEvent', 'LoyaltyReset', 'KayanItem', 'CompanyItem', 'CompanyCustomer', 'KayanCount', 'KayanSale', 'KayanReturn', 'MoneyAccount', 'AccountTransfer', 'AccountMove', 'Stocktake', 'StocktakeLine', 'InstallmentPlan', 'Installment', 'KayanOp',
   // المطعم: الأقسام والترابيزات والحسابات والطلبات وتذاكر المطبخ والوصفات والشكاوى (بالترتيب: الأب قبل الابن)
   'DiningArea', 'DiningTable', 'TableSession', 'OrderRound', 'KitchenTicket', 'OrderLine', 'RecipeComponent', 'OrderComplaint', 'AuditLog'] as const;
 const DELEGATE: Record<string, string> = { User: 'user', Setting: 'setting', Category: 'category', Party: 'party', PartyEntry: 'partyEntry', Item: 'item', ItemImage: 'itemImage', ItemUnit: 'itemUnit', ActivityBrand: 'activityBrand', Shift: 'shift', Sale: 'sale', SaleLine: 'saleLine', SaleReturn: 'saleReturn', SaleReturnLine: 'saleReturnLine', Purchase: 'purchase', PurchaseLine: 'purchaseLine', PurchaseReturn: 'purchaseReturn', PurchaseReturnLine: 'purchaseReturnLine', StockMove: 'stockMove', ExpenseCategory: 'expenseCategory', Expense: 'expense', StockAlert: 'stockAlert', StockBatch: 'stockBatch', Counter: 'counter', DrawerMove: 'drawerMove', ItemPriceLog: 'itemPriceLog', LoyaltyEvent: 'loyaltyEvent', LoyaltyReset: 'loyaltyReset', KayanItem: 'kayanItem', CompanyItem: 'companyItem', CompanyCustomer: 'companyCustomer', KayanCount: 'kayanCount', KayanSale: 'kayanSale', KayanReturn: 'kayanReturn', MoneyAccount: 'moneyAccount', AccountTransfer: 'accountTransfer', AccountMove: 'accountMove', Stocktake: 'stocktake', StocktakeLine: 'stocktakeLine', InstallmentPlan: 'installmentPlan', Installment: 'installment', KayanOp: 'kayanOp', AuditLog: 'auditLog',
   // المطعم
   DiningArea: 'diningArea', DiningTable: 'diningTable', TableSession: 'tableSession', OrderRound: 'orderRound',
-  KitchenTicket: 'kitchenTicket', OrderLine: 'orderLine', RecipeComponent: 'recipeComponent', OrderComplaint: 'orderComplaint' };
+  KitchenTicket: 'kitchenTicket', OrderLine: 'orderLine', RecipeComponent: 'recipeComponent', OrderComplaint: 'orderComplaint',
+  ItemOptionGroup: 'itemOptionGroup', ItemOption: 'itemOption' };
 const SHARED = ['User', 'Setting'];
 /**
  * Tables the activity proxy in PrismaService does not scope (its list holds only the older models), so every read
@@ -29,7 +30,7 @@ const SHARED = ['User', 'Setting'];
  * - The money accounts and their moves came later, and the instalment, stocktake, brand and office-log documents too.
  */
 const PLAIN = ['KayanItem', 'CompanyItem', 'CompanyCustomer', 'KayanCount', 'KayanSale', 'KayanReturn', 'MoneyAccount', 'AccountTransfer', 'AccountMove', 'Stocktake', 'StocktakeLine', 'InstallmentPlan', 'Installment', 'ActivityBrand', 'KayanOp',
-  'DiningArea', 'DiningTable', 'TableSession', 'OrderRound', 'KitchenTicket', 'OrderLine', 'RecipeComponent', 'OrderComplaint'];
+  'DiningArea', 'DiningTable', 'TableSession', 'OrderRound', 'KitchenTicket', 'OrderLine', 'RecipeComponent', 'OrderComplaint', 'ItemOptionGroup', 'ItemOption'];
 /** Tables a file written before 26/12/2026 does not carry (the backup left them out). Such a file still restores:
  *  the tables it does carry are replaced from it, and the ones it never knew about keep what this machine already
  *  has instead of being emptied behind the owner's back. */
