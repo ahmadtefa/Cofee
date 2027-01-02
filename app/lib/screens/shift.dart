@@ -132,6 +132,17 @@ class _ShiftScreenState extends State<ShiftScreen> {
         if (((m['drawerOutPiasters'] ?? 0) as num) > 0) row('سحب من الدرج', -((m['drawerOutPiasters'] as num).toInt()), key: 'sumDrawerOut'),
         if (((m['drawerPurchasesPiasters'] ?? 0) as num) > 0) row('مشتريات من الدرج', -((m['drawerPurchasesPiasters'] as num).toInt())),
         if ((m['customerSupplierCashPiasters'] as int) != 0) row('دفعات عملاء وموردين نقدي', m['customerSupplierCashPiasters']),
+        // تحصيل كل واحد في الوردية (الكابتن بقى بيحصّل زي الكاشير)
+        if (((m['byUser'] as List?) ?? const []).isNotEmpty) ...[
+          const Divider(),
+          const Text('تحصيل كل واحد', style: TextStyle(fontWeight: FontWeight.bold)),
+          for (final u in (m['byUser'] as List))
+            Padding(padding: const EdgeInsets.symmetric(vertical: 2), child: Row(key: Key('sumUser-${(u as Map)['userId']}'), children: [
+              Expanded(child: Text('${u['name']}  (${u['salesCount']} فاتورة)')),
+              Text('كاش ${fmtMoney(((u['cashPiasters'] as num?) ?? 0).toInt())} · كارت ${fmtMoney(((u['cardPiasters'] as num?) ?? 0).toInt())} · ${fmtMoney(((u['totalPiasters'] as num?) ?? 0).toInt())}',
+                style: const TextStyle(fontWeight: FontWeight.w700)),
+            ])),
+        ],
         const Divider(),
         row('المفروض يكون في الدرج', m['expectedPiasters'], bold: true, key: 'sumExpected'),
       ]))),
