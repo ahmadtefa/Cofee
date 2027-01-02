@@ -153,7 +153,7 @@ class _RecipesScreenState extends State<RecipesScreen> {
               const SizedBox(width: 8),
               const Icon(Icons.chevron_left, size: 18),
             ]),
-          ))),
+          )),
         ])),
       ]),
     );

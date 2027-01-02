@@ -25,6 +25,7 @@
   "qrDupWindowSec": "120",
   "prepMinutesKitchen": "15",
   "prepMinutesDrinks": "10",
+  "defaultStation": "KITCHEN",
   "wasteApprovalAbove": "0",
   "stocktakeVarianceWarnPct": "5",
   "scalePrefix": "2",
